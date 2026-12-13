@@ -1,0 +1,6 @@
+flowchart LR
+  A[Client] step1@-->|lookup| B[Cache]
+  step1@{ step: 1 }
+  class step1 fast
+  classDef fast stroke:blue
+  linkStyle 0 color:red

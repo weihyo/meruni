@@ -1,0 +1,7 @@
+.{
+    .name = .zig_example,
+    .version = "0.0.0",
+    .fingerprint = 0x1d7cddc7bbab551c,
+    .dependencies = .{ .meruni = .{ .path = "../.." } },
+    .paths = .{ "build.zig", "build.zig.zon", "main.zig" },
+}

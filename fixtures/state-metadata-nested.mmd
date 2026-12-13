@@ -1,0 +1,13 @@
+stateDiagram-v2
+state Work {
+  state "Start here" as A:::hot
+  A --> B : keep:::literal
+  --
+  C --> D
+}
+[*] --> Work
+class C cool
+class Work outer
+classDef hot fill:red
+classDef cool fill:blue
+classDef outer fill:green

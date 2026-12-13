@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant A as Client
+    participant B as Server
+    autonumber
+    A->>+B: begin
+    B-)B: check
+    B-->>-A: done
+    A->B
+    activate A
+    A--xB: "&lt;final&gt;"
+    deactivate A

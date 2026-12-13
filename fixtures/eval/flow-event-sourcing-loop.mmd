@@ -1,0 +1,9 @@
+flowchart LR
+  Command[External Command] --> Reducer[State Reducer]
+  Snapshot[State Snapshot] --> Reducer
+  Reducer --> Journal[(Event Log)]
+  Journal --> Projector[Read Model]
+  Journal --> Outbox[Outbox Queue]
+  Outbox --> Effect[Side Effect]
+  Effect -->|重试| Command
+  Effect -->|反馈| Reducer

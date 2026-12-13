@@ -1,0 +1,19 @@
+stateDiagram-v2
+  [*] --> Draft
+  state "Order Review" as RiskCheck <<choice>>
+  Draft --> RiskCheck : submit
+  RiskCheck --> Picking : approved
+  RiskCheck --> Cancelled : rejected
+  state Fulfillment {
+    state Warehouse {
+      Picking --> Packed : scan
+    }
+    Packed --> Shipped : handover
+  }
+  note right of Fulfillment
+    SLA target: 24h
+    auto-escalate on delay
+  end note
+  Shipped --> [*]
+  Cancelled --> [*]
+  Packed --> Cancelled : out_of_stock

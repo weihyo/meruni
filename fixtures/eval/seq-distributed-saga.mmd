@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant O as Order
+  participant P as Pay
+  participant S as Stock
+  participant L as Ship
+  Note left of O: idempotency key
+  O->>+P: reserve funds
+  par parallel checks
+    O-)S: reserve stock
+  and
+    O-)L: quote carrier
+  end
+  critical commit payment
+    P->>P: retry 3DS check
+    P<<-->>O: charge confirmed
+  option timeout
+    Note right of P: trigger refund
+    break abort saga
+      O--xS: compensate stock
+    end
+  end
+  deactivate P
+  Note over O,L: saga finalized with audit trail

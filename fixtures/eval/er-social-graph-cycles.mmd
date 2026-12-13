@@ -1,0 +1,6 @@
+erDiagram
+  "Core Member" zero or more to zero or more "Core Member" : follows
+  "Core Member" one or more to zero or more "R&amp;D Group" : joins
+  "R&amp;D Group" only one optionally to zero or more "Core Member" : moderates
+  "Core Member" ||--o{ POST["Feed Post"] : publishes
+  POST }o..o{ "Core Member" : mentions

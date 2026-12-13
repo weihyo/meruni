@@ -1,0 +1,5 @@
+sequenceDiagram
+  Browser->>API: 请求
+  API->>Cache: 查询
+  Cache-->>API: 命中
+  API-->>Browser: 返回

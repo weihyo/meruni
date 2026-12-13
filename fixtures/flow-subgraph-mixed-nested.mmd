@@ -1,0 +1,13 @@
+flowchart LR
+  External[Start]
+  subgraph outer[Area]
+    direction TD
+    subgraph inner[Route]
+      direction LR
+      parse[Parse] --> check[Validate]
+    end
+    check --> finalize[Finalize]
+  end
+  External --> parse
+  check -->|feedback| External
+  finalize --> result[Finish]

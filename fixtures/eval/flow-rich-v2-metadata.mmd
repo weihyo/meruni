@@ -1,0 +1,10 @@
+flowchart LR
+  GW@{ shape: stadium, label: "`**API Gateway**\nprimary edge`" } e1@==> Auth@{ shape: diamond, label: "Auth Check" }
+  Auth -->|lookup| Cache@{ shape: cyl, label: "Redis Cache" }
+  Auth -.->|async| Queue@{ shape: hex, label: "Task Queue" }
+  Cache o--x Queue
+  e1@{ step: 1, animate: true }
+  classDef hot fill:#fee,stroke:#c33
+  class GW,Auth hot
+  linkStyle 0 stroke:#2563eb
+  click GW "https://example.test/gateway"

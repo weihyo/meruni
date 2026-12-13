@@ -1,0 +1,17 @@
+macOS arm64 (local & CI) and Linux x86-64 (CI): Zig 0.17.1 ReleaseSafe, Node.js, Neovim / LuaJIT, standalone Lua 5.4, C ABI, and CLI verified end-to-end.
+Windows x86-64 (CI): Zig unit tests, CLI, and C ABI DLL runtime verified end-to-end.
+Linux aarch64 GNU: cross-compiled CLI and all four libraries; not executed.
+Zig: 60 tests passed, including bindings/bridge.zig, ANSI formatting, broken-wire injection, 128 generated DAGs, and 11-family fuzz corpus.
+Metadata comparison: 4 tests passed.
+TypeScript declarations & example: tsc --noEmit --strict passed.
+CLI, C ABI, LuaJIT and Node-API: 142 snapshots per entry point.
+CLI: stdout/stderr separation, exit codes, --ansi/--color, --max-input-bytes/--max-cells, invalid UTF-8 and input size boundary passed.
+Node-API / TypeScript demo and standalone Lua 5.4: 9 baseline families and 60 syntax cases, including warnings, custom limits, renderAnsi, and narrow errors.
+Complex evaluation suite: 21 cases across 11 diagram families (including gantt and xychart) passed all invariants (0 missing labels, 0 width violations).
+Pinned reference layouts and semantic checks: 10 passed.
+lovely-mermaid 0.3.3: 29 exact comparisons, 10 checked visual differences, 1 parent metadata difference.
+Syntax audit: 146 inputs, 76 exact. Regenerated audit matches fixtures/parity/syntax-audit.tsv.
+Additional combinations: 274 rendered, 0 refused.
+Complete products: 2544 endpoint pairs traced across 36 diagrams and all four directions.
+Mermaid 066bcec0ef73056b44c8a2a7d9b1d3662aee53dc: 285/286 rendered at natural width and at 80 columns, 5 diagrams with warnings.
+See docs/acceptance.md for commands, performance measurements and coverage limits.

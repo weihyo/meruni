@@ -1,0 +1,243 @@
+name: CI
+
+on:
+  workflow_call:
+    inputs:
+      release_artifact:
+        description: Also test these packaged binaries on the native runners
+        type: string
+        required: false
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            nvim_asset: nvim-linux-x86_64.tar.gz
+            nvim_dir: nvim-linux-x86_64
+            lua54: lua5.4
+          - os: macos-latest
+            nvim_asset: nvim-macos-arm64.tar.gz
+            nvim_dir: nvim-macos-arm64
+            lua54: lua
+    env:
+      LUA54: ${{ matrix.lua54 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Install Neovim
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/v0.13.0/${{ matrix.nvim_asset }}" -o /tmp/nvim.tar.gz
+          mkdir -p "${RUNNER_TEMP}/nvim"
+          tar -xzf /tmp/nvim.tar.gz -C "${RUNNER_TEMP}/nvim"
+          echo "${RUNNER_TEMP}/nvim/${{ matrix.nvim_dir }}/bin" >> "${GITHUB_PATH}"
+
+      - name: Install Lua 5.4 (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.4
+
+      - name: Install Lua 5.4 (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if brew info lua@5.4 >/dev/null 2>&1; then
+            brew install lua@5.4
+            echo "$(brew --prefix lua@5.4)/bin" >> "$GITHUB_PATH"
+          else
+            brew install lua
+          fi
+
+      - name: Check formatting and verify all entry points
+        run: ./verify.sh --release=safe
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: inputs.release_artifact
+        with:
+          name: ${{ inputs.release_artifact }}
+          path: dist
+      - name: Run the packaged CLI and native examples
+        if: inputs.release_artifact
+        shell: bash
+        run: ./scripts/check-release.sh dist
+
+      - name: Import the source archive from a separate Zig project
+        if: runner.os == 'Linux'
+        run: ./scripts/check-zig-package.sh
+
+      - name: Verify layout invariants and gallery sync
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/measure-layout.mjs
+          node scripts/measure-layout.mjs --stability
+          python3 scripts/build-gallery.py
+          git diff --exit-code docs/gallery.md preview.html
+
+      - name: Type-check TypeScript declarations and example (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          npm install --prefix "$tmp" --ignore-scripts --no-audit typescript @types/node
+          "$tmp/node_modules/.bin/tsc" --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --skipLibCheck --types node --typeRoots "$tmp/node_modules/@types" examples/meruni-native.d.cts examples/demo.cts
+
+  verify-windows:
+    name: Verify CLI and C ABI (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Build and test CLI and C ABI on Windows
+        shell: pwsh
+        run: |
+          zig build fmt-check test --release=safe
+          zig build cli abi --release=safe
+          node -e "
+            const assert = require('node:assert/strict');
+            const fs = require('node:fs');
+            const { spawnSync } = require('node:child_process');
+            const cli = 'zig-out/bin/meruni.exe';
+            const ver = spawnSync(cli, ['--version'], { encoding: 'utf8' });
+            assert.equal(ver.status, 0);
+            assert.match(ver.stdout, /^meruni \d+\.\d+\.\d+/);
+            const src = fs.readFileSync('fixtures/request.mmd', 'utf8');
+            const ok = spawnSync(cli, ['--json', '--columns', '26'], { input: src, encoding: 'utf8' });
+            assert.equal(ok.status, 0);
+            const result = JSON.parse(ok.stdout);
+            assert.equal(result.protocol_version, 2);
+            assert.equal(result.frame.width, 26);
+            assert.deepEqual(result.frame.lines.map(l => l.text), JSON.parse(fs.readFileSync('fixtures/cli-26.json', 'utf8')).lines);
+            const narrow = spawnSync(cli, ['--json', '--columns', '25'], { input: src, encoding: 'utf8' });
+            assert.equal(narrow.status, 2);
+            assert.equal(JSON.parse(narrow.stdout).error.code, 'no_fit');
+            assert.ok(fs.existsSync('zig-out/include/meruni.h'));
+            assert.ok(fs.existsSync('zig-out/bin/meruni.dll') || fs.existsSync('zig-out/lib/meruni.dll'));
+          "
+
+      - name: Exercise Windows C ABI DLL at runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          dll="zig-out/bin/meruni.dll"
+          if [ ! -f "$dll" ]; then dll="zig-out/lib/meruni.dll"; fi
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          cat <<'EOF' > "$tmp/check_abi.c"
+          #include <assert.h>
+          #include <stddef.h>
+          #include <stdint.h>
+          #include <stdio.h>
+          #include <string.h>
+          #include <windows.h>
+          #include "meruni.h"
+
+          int main(int argc, char **argv) {
+              assert(argc == 2);
+              HMODULE mod = LoadLibraryA(argv[1]);
+              assert(mod != NULL);
+              #define LOAD(fn) __typeof__(&fn) fn##_ptr = (__typeof__(&fn))(void *)GetProcAddress(mod, #fn); assert(fn##_ptr)
+              LOAD(meruni_options_init);
+              LOAD(meruni_render);
+              LOAD(meruni_frame_size);
+              LOAD(meruni_frame_line);
+              LOAD(meruni_frame_release);
+
+              const uint8_t src[] = "flowchart LR; A --> B";
+              meruni_options opt;
+              meruni_options_init_ptr(&opt);
+              meruni_frame *frame = NULL;
+              meruni_failure failure;
+              assert(meruni_render_ptr(src, sizeof(src)-1, &opt, &frame, &failure));
+              assert(frame && meruni_frame_size_ptr(frame).width == 17);
+              meruni_line line;
+              assert(meruni_frame_line_ptr(frame, 1, &line) && line.span_count > 0);
+              meruni_frame_release_ptr(frame);
+
+              opt.limits.max_input_bytes = 4;
+              assert(!meruni_render_ptr(src, sizeof(src)-1, &opt, &frame, &failure));
+              assert(!frame && failure.has_maximum && failure.maximum == 4);
+              assert(failure.code.len == strlen("limit_exceeded"));
+              assert(!memcmp(failure.code.ptr, "limit_exceeded", failure.code.len));
+              FreeLibrary(mod);
+              puts("Windows C ABI runtime smoke test passed.");
+              return 0;
+          }
+          EOF
+          zig cc -Izig-out/include -Wall -Wextra -Werror "$tmp/check_abi.c" -o "$tmp/check_abi.exe"
+          "$tmp/check_abi.exe" "$dll"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: inputs.release_artifact
+        with:
+          name: ${{ inputs.release_artifact }}
+          path: dist
+      - name: Run the packaged CLI and native examples
+        if: inputs.release_artifact
+        shell: bash
+        run: ./scripts/check-release.sh dist
+
+  cross-compile:
+    # The release job has already built and unpacked these targets.
+    if: ${{ !inputs.release_artifact }}
+    name: Cross-compile (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-linux-gnu
+          - aarch64-linux-gnu
+          - x86_64-windows-gnu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
+        with:
+          cache-key: cross-${{ matrix.target }}
+
+      - name: Cross-compile release artifacts
+        run: zig build -Dtarget=${{ matrix.target }} -Doptimize=ReleaseSafe

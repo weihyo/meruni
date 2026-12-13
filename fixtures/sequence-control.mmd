@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant A as Client
+    participant B as Server
+    A->>B: hello
+    alt ok
+        Note over A,B: 你好
+        loop retry
+            B->>B: check
+        end
+    else error
+        Note left of A: 外侧
+        Note right of B: 结束
+        B--xA: fail
+    end
+    opt finish
+        Note over A: final
+    end

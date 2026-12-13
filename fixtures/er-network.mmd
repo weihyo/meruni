@@ -1,0 +1,6 @@
+erDiagram
+  ACCOUNT ||--o{ ORDER : places
+  ACCOUNT ||..o| PROFILE : owns
+  ORDER }o--|| PROFILE : billed-to
+  REGION ||--|{ OFFICE : covers
+  AUDIT_LOG

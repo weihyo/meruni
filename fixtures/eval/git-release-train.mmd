@@ -1,0 +1,23 @@
+---
+config:
+  gitGraph:
+    mainBranchName: trunk
+---
+gitGraph
+  commit id: "init"
+  branch "release/2.0" order: 2
+  commit id: "rc-prep" tag: "v2.0-rc1"
+  checkout trunk
+  branch "feat/search" order: 1
+  commit id: "index-v1"
+  commit id: "rank-tune" type: HIGHLIGHT
+  checkout trunk
+  merge "feat/search" id: "merge-search"
+  branch hotfix order: 3
+  commit id: "fix-auth" type: REVERSE
+  checkout trunk
+  merge hotfix id: "merge-hotfix"
+  checkout "release/2.0"
+  cherry-pick id: "merge-hotfix" parent: "fix-auth" tag: "backport"
+  checkout trunk
+  merge "release/2.0" id: "ship-2.0" tag: "v2.0.0"

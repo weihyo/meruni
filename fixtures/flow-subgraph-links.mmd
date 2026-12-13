@@ -1,0 +1,11 @@
+flowchart TD
+  before[Start] --> outer
+  subgraph outer["发布组"]
+    direction LR
+    subgraph inner["构建组"]
+      direction TD
+      a[Build] --> END
+    end
+    inner -->|打包| c[Bundle]
+  end
+  outer --> after[Done]

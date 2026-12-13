@@ -1,0 +1,5 @@
+classDiagram
+  class Reader["读者"]
+  class Shelf~T~
+  Reader "1" --> "0..*" Shelf~T~ : 查找
+  Shelf~T~ "*" *-- "1..*" Book : 收录

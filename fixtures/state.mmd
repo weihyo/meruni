@@ -1,0 +1,6 @@
+stateDiagram-v2
+  state "空闲" as Idle
+  state "运行" as Ready
+  [*] --> Idle
+  Idle --> Ready: 启动
+  Ready --> [*]

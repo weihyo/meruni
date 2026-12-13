@@ -1,0 +1,12 @@
+sequenceDiagram
+    box Services
+        participant A@{"type":"boundary","alias":"API"}
+        participant Q@{"type":"queue"} as Jobs
+    end
+    A-)Q: enqueue
+    create actor W as Worker
+    Q->>W: process
+    W-->>Q: done
+    destroy W
+    Q-xW: stop
+    Q-->A: completed

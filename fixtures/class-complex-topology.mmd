@@ -1,0 +1,18 @@
+classDiagram
+namespace Work.Model {
+    class Owner {
+        +name: String
+        +read()
+    }
+    class Book
+    class Cache
+    class Store
+}
+<<interface>> Store
+Owner "s1" *-- "t1" Book : owns
+Owner "s2" ..|> "t2" Cache : refresh
+Book "s3" --> "t3" Store : writes
+Cache "s4" o-- "t4" Store : reads
+Store "s5" --> "t5" Owner : returns
+Owner "s6" -- "t6" Owner : clones
+Book "s7" --> "t7" Store : audits

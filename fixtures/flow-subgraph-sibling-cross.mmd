@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph L[Left]
+    X[Source]
+    X -.->|material| Y
+  end
+  subgraph R[Right]
+    Y[Receiving]
+    Y --> Z[Sink]
+  end
+  Z -->|response| X

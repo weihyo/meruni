@@ -1,0 +1,10 @@
+gitGraph
+    commit id: "init"
+    branch feature
+    commit id: "parser" tag: "beta"
+    checkout main
+    branch docs
+    commit id: "guide"
+    checkout main
+    merge docs id: "merge-docs"
+    merge feature id: "merge-feature" tag: "v1"

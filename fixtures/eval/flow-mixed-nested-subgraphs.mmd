@@ -1,0 +1,17 @@
+flowchart TD
+  Client[调度器] --- Pipeline
+  subgraph Pipeline["构建阶段"]
+    direction LR
+    subgraph Engine["执行引擎"]
+      direction TD
+      Fetch[拉取源码] --> Compile[增量编译]
+    end
+    subgraph Verify["质量门禁"]
+      direction TD
+      Scan[安全扫描] --> Sign[制品签名]
+    end
+    Compile --> Scan
+    Sign --> Archive[产物归档]
+  end
+  Archive --> Deploy[上线发布]
+  Scan -->|告警| Alert[值班通知]

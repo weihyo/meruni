@@ -1,0 +1,119 @@
+// 通用文件检查与 Zig 格式检查；需要 uv、python3 与 zig。
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+min_hk_version = "2.17.0"
+fail_fast = false
+recheck_after_fix = true
+
+local function preCommitCheck(name: String): CommandSpec = new CommandSpec {
+  command = new Command {
+    argv = List("uvx", "--from", "pre-commit-hooks==6.0.0", name, "--", "{{files}}")
+  }
+  effect = "read"
+}
+
+// 修复后暂停提交，审阅 diff 并手动暂存；隔离部分暂存文件中的未暂存改动。
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stage = false
+    fail_on_fix = true
+    stash = "git"
+  }
+}
+
+steps {
+  ["hk-validate"] = Builtins.hk_validate
+  ["unicode-smuggling-guard"] {
+    glob = "**/*"
+    cache = true
+    check = new CommandSpec {
+      command = new Command {
+        argv = List("uvx", "unicode-smuggling-guard==1.4.0", "--", "{{files}}")
+      }
+      effect = "read"
+    }
+  }
+  ["fix-byte-order-marker"] = Builtins.byte_order_marker
+  // hk 的 types = ["text"] 会把 -----BEGIN 开头的文件误判为二进制，须用 glob + types = null 覆盖私钥文件（如 id_ed25519、*.pem）；二进制文件仍由默认 allow_binary = false 过滤。
+  ["detect-private-key"] = (Builtins.detect_private_key) {
+    glob = "**/*"
+    types = null
+    cache = true
+  }
+  // 解析器沿用上游实现，由 uv 隔离提供，无需额外的 hook runner。
+  ["check-toml"] {
+    glob = "**/*.toml"
+    cache = true
+    check = preCommitCheck("check-toml")
+  }
+  ["check-json"] {
+    glob = "**/*.json"
+    cache = true
+    check = preCommitCheck("check-json")
+  }
+  ["check-added-large-files"] = Builtins.check_added_large_files
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-portable-filenames"] = Builtins.check_portable_filenames
+  // 行尾空白可能属于字符串或代码示例，只由理解语法的格式化器处理。
+  ["end-of-file-fixer"] = Builtins.newlines
+  ["mixed-line-ending"] {
+    types = List("text")
+    cache = true
+    // 强制 LF，包括全 CRLF 和孤立 CR；模板复制到其他项目时不依赖仓库脚本。
+    local lfCommand = (mode: String) -> new Command {
+      argv = List("python3", "-c", #"""
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        mode, *files = sys.argv[1:]
+        failed = False
+        for name in files:
+            target = Path(name).resolve()
+            raw = target.read_bytes()
+            if b"\r" not in raw:
+                continue
+            if mode == "check":
+                print(f"包含 CR 换行符: {name}", file=sys.stderr)
+                failed = True
+                continue
+            with TemporaryDirectory(dir=target.parent) as directory:
+                tmp = Path(directory) / "normalized"
+                tmp.write_bytes(raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+                tmp.chmod(target.stat().st_mode & 0o777)
+                tmp.replace(target)
+        sys.exit(failed)
+        """#, mode, "{{files}}")
+    }
+    check = new CommandSpec { command = lfCommand("check"); effect = "read" }
+    fix = new CommandSpec { command = lfCommand("fix"); effect = "write" }
+  }
+  ["check-symlinks"] = Builtins.check_symlinks
+  ["destroyed-symlinks"] = Builtins.destroyed_symlinks
+  ["check-yaml"] {
+    glob = List("**/*.yaml", "**/*.yml")
+    cache = true
+    check = preCommitCheck("check-yaml")
+  }
+  ["check-shebang-scripts-are-executable"] = Builtins.check_shebang_scripts_are_executable
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
+  ["zig-fmt"] {
+    depends = List("end-of-file-fixer", "mixed-line-ending", "fix-byte-order-marker")
+    glob = List("**/*.zig", "**/*.zig.zon")
+    check = new CommandSpec {
+      command = new Command {
+        argv = List("zig", "fmt", "--check", "{{files}}")
+      }
+      effect = "read"
+    }
+    fix = new CommandSpec {
+      command = new Command {
+        argv = List("zig", "fmt", "{{files}}")
+      }
+      effect = "write"
+    }
+  }
+}

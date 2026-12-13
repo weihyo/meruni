@@ -1,0 +1,27 @@
+# Changelog
+
+## Unreleased
+
+## [0.1.0]
+
+Meruni lays out Mermaid diagrams on a Unicode character grid. Use the Zig module in a renderer, load a native library in an editor or terminal, or pipe a diagram to the CLI. Rendering runs offline without a browser.
+
+### First release
+
+- Render flowcharts, sequence, state, class and entity relationship diagrams, mind maps, timelines, Git graphs, pie charts, Gantt charts and XY charts.
+- Parse once and lay out the same diagram at different widths and heights. Measure the result before drawing, follow a connection or map a cell back to the original UTF-8 source.
+- Read text, roles, styles, links and diagnostics from a frame. The CLI also emits ANSI and version 2 JSON.
+- Bound input, memory, layout work and output. Zig and C callers can request cancellation.
+
+### Installation
+
+Use the source archive for Zig. For a prebuilt CLI or native library, download the archive for your OS and CPU and verify it against `SHA256SUMS.txt`. From the unpacked directory, run `bin/meruni --columns 26 fixtures/request.mmd` (Windows: `.\bin\meruni.exe`).
+
+- Linux (glibc) and macOS, x86-64 and arm64: CLI, C ABI, Node-API, LuaJIT and Lua 5.4. Load only the module that matches your Lua interpreter.
+- Windows x86-64: CLI and C ABI only.
+
+### Limits and compatibility
+
+Meruni supports a subset of Mermaid syntax. It reports `no_fit` if the viewport is too small and `layout_unsupported` if it cannot preserve the connections and labels. Keep the source available as a fallback.
+
+The 0.x API and ABI may change. Pin a release, use its headers and native modules together, and check `protocol_version` before consuming CLI JSON.

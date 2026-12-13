@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  box Client Zone
+    participant App@{"type":"boundary","alias":"SPA"}
+  end
+  participant AS@{"type":"control","alias":"Auth"}
+  participant API@{"type":"database","alias":"API"}
+  U->>App: click login
+  Note over App: generate PKCE verifier and S256 challenge locally
+  App->>+AS: authorize(challenge)
+  AS-->>-App: auth_code
+  create participant W as Token
+  App->>+W: exchange(code, verifier)
+  W->>+AS: POST /oauth/token
+  alt valid verifier
+    AS-->>W: access_token &amp; refresh_token
+    loop until expiry
+      App->>+API: GET /v1/profile
+      API-->>-App: 200 OK
+    end
+  else invalid verifier
+    AS--xW: 400 invalid_grant
+  end
+  deactivate AS
+  destroy W
+  W-->>-App: session ready

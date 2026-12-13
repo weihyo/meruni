@@ -1,0 +1,10 @@
+erDiagram
+    direction LR
+    subgraph Stores
+        direction RL
+        ACCOUNT ||--o{ ORDER : owns
+        ACCOUNT {
+            string id PK "Unique ID"
+        }
+    end
+    Stores ||--|| API : serves

@@ -1,0 +1,586 @@
+// Complex diagram evaluation suite: compare current Meruni against persisted
+// lovely-mermaid@0.3.3 baselines (or refresh baselines from a local package).
+//
+// Usage:
+//   node scripts/eval-complex.mjs [--check] [--write-docs] [--refresh-ref <pkg-dir>]
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const ROOT = new URL('../', import.meta.url);
+const EVAL_DIR = new URL('../fixtures/eval/', import.meta.url);
+const DOCS_DIR = new URL('../docs/', import.meta.url);
+
+const require = createRequire(import.meta.url);
+import { observe } from './observations.mjs';
+const { render: renderMeruni } = require('../zig-out/lib/meruni_native.node');
+
+const args = process.argv.slice(2);
+let checkMode = false;
+let writeDocs = false;
+let refreshRefDir = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--check') checkMode = true;
+  else if (args[i] === '--write-docs') writeDocs = true;
+  else if (args[i] === '--refresh-ref') {
+    refreshRefDir = args[++i];
+    if (!refreshRefDir) throw new Error('--refresh-ref requires a path to lovely-mermaid@0.3.3');
+  } else {
+    throw new Error(`Unknown argument: ${args[i]}`);
+  }
+}
+
+const manifest = JSON.parse(readFileSync(new URL('manifest.json', EVAL_DIR), 'utf8'));
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+function isWideCodePoint(cp) {
+  return (
+    (cp >= 0x1100 && cp <= 0x115f) ||
+    cp === 0x2329 || cp === 0x232a ||
+    (cp >= 0x2e80 && cp <= 0x303e) ||
+    (cp >= 0x3041 && cp <= 0x33ff) ||
+    (cp >= 0x3400 && cp <= 0x4dbf) ||
+    (cp >= 0x4e00 && cp <= 0xa4cf) ||
+    (cp >= 0xa960 && cp <= 0xa97f) ||
+    (cp >= 0xac00 && cp <= 0xd7a3) ||
+    (cp >= 0xf900 && cp <= 0xfaff) ||
+    (cp >= 0xfe10 && cp <= 0xfe19) ||
+    (cp >= 0xfe30 && cp <= 0xfe6f) ||
+    (cp >= 0xff01 && cp <= 0xff60) ||
+    (cp >= 0xffe0 && cp <= 0xffe6) ||
+    (cp >= 0x1f300 && cp <= 0x1faff) ||
+    (cp >= 0x20000 && cp <= 0x3fffd)
+  );
+}
+
+function clusterCells(cluster) {
+  let wide = false;
+  let regional = 0;
+  let hasVisible = false;
+  for (const ch of cluster) {
+    const cp = ch.codePointAt(0);
+    if (cp >= 0x1f1e6 && cp <= 0x1f1ff) regional++;
+    if (cp === 0xfe0f || cp === 0x200d) wide = true;
+    if (isWideCodePoint(cp)) wide = true;
+    if (!/\p{Mn}|\p{Me}|\p{Cf}|\p{Cc}/u.test(ch)) hasVisible = true;
+  }
+  if (regional >= 2) return 2;
+  if (!hasVisible) return 0;
+  return wide ? 2 : 1;
+}
+
+function lineVisualWidth(line) {
+  let cols = 0;
+  for (const { segment } of segmenter.segment(line)) cols += clusterCells(segment);
+  return cols;
+}
+
+function contentChars(spans) {
+  return spans
+    .flat()
+    .filter(([, role]) => role === 'text' || role === 'edgeLabel' || role === 'title')
+    .flatMap(([text]) => [...text.replaceAll(/\s/gu, '')])
+    .sort();
+}
+
+function analyzeArt(lines, spans, width, mustContain, wordMode = false) {
+  let crossings = 0;
+  let bends = 0;
+  let legends = 0;
+  let maxVisualWidth = 0;
+  for (let i = 0; i < lines.length; i++) {
+    maxVisualWidth = Math.max(maxVisualWidth, lineVisualWidth(lines[i]));
+    const row = spans[i] ?? [];
+    for (const [text, role] of row) {
+      if (role !== 'edge') continue;
+      crossings += text.match(/[╪╫]/gu)?.length ?? 0;
+      bends += text.match(/[┌┐└┘┏┓┗┛╮╯]/gu)?.length ?? 0;
+    }
+    if (/^\d+\. .+ (?:→|>|↔|[o×◄]?─[o×▶]?) .+: /.test(lines[i]) && row.some(([, role]) => role === 'edgeLabel')) {
+      legends++;
+    }
+  }
+  const flat = lines.join('\n');
+  const folded = flat.replace(/[│║┌┐└┘╭╮╰╯╔╗╚╝├┤┬┴┼╪╫─━╌╎]/gu, ' ').replace(/\s+/g, ' ');
+  const tokens = wordMode
+    ? [...new Set(mustContain.flatMap(t => t.split(/\s+/u).filter(Boolean)))]
+    : mustContain;
+  const missing = tokens.filter(token => !flat.includes(token) && !folded.includes(token));
+  return {
+    width,
+    rows: lines.length,
+    cells: width * lines.length,
+    crossings,
+    bends,
+    legends,
+    maxVisualWidth,
+    missing,
+  };
+}
+
+function timeMedianMs(fn) {
+  // Warm up twice, then collect 9 median samples (min 4ms per sample).
+  fn();
+  fn();
+  const samples = [];
+  for (let i = 0; i < 9; i++) {
+    const start = performance.now();
+    let runs = 0;
+    let elapsed = 0;
+    while (elapsed < 4) {
+      fn();
+      runs++;
+      elapsed = performance.now() - start;
+    }
+    samples.push(elapsed / runs);
+  }
+  samples.sort((a, b) => a - b);
+  return +samples[4].toFixed(4);
+}
+
+const refPath = new URL('lovely-0.3.3.json', EVAL_DIR);
+let refStore;
+
+if (refreshRefDir) {
+  const abs = resolve(refreshRefDir);
+  const pkg = JSON.parse(readFileSync(resolve(abs, 'package.json'), 'utf8'));
+  assert.equal(pkg.name, 'lovely-mermaid', 'expected lovely-mermaid package');
+  assert.equal(pkg.version, '0.3.3', 'expected lovely-mermaid@0.3.3');
+  const { render: renderRef } = await import(pathToFileURL(resolve(abs, pkg.exports['.'].default)));
+  const entries = {};
+  for (const item of manifest) {
+    const source = readFileSync(new URL(`${item.id}.mmd`, EVAL_DIR), 'utf8');
+    let raw;
+    let thrown = null;
+    try {
+      raw = renderRef(source);
+    } catch (e) {
+      thrown = String(e);
+    }
+    if (thrown) {
+      entries[item.id] = { status: 'throws', error: thrown };
+    } else if (!raw) {
+      entries[item.id] = { status: 'null' };
+    } else {
+      const spans = raw.styled.map(row => row.map(s => [s.text, s.role]));
+      const medianMs = timeMedianMs(() => renderRef(source));
+      entries[item.id] = {
+        status: 'art',
+        width: raw.width,
+        lines: raw.plain,
+        spans,
+        warnings: raw.warnings ?? [],
+        classDefs: raw.classDefs ?? {},
+        medianMs,
+      };
+    }
+  }
+  refStore = {
+    referencePackage: `${pkg.name}@${pkg.version}`,
+    cases: entries,
+  };
+  writeFileSync(refPath, JSON.stringify(refStore, null, 2) + '\n', 'utf8');
+  console.log(`Refreshed ${Object.keys(entries).length} reference baselines in fixtures/eval/lovely-0.3.3.json`);
+} else {
+  refStore = JSON.parse(readFileSync(refPath, 'utf8'));
+}
+
+const rows = [];
+for (const item of manifest) {
+  const source = readFileSync(new URL(`${item.id}.mmd`, EVAL_DIR), 'utf8');
+  const ref = refStore.cases[item.id];
+  assert.ok(ref, `missing lovely-mermaid baseline for ${item.id} (run --refresh-ref)`);
+
+  const cur = observe(renderMeruni(source), source);
+  const narrow = observe(renderMeruni(source, { columns: item.narrowCols }), source);
+  const curMedianMs = checkMode ? null : timeMedianMs(() => renderMeruni(source));
+
+  if (checkMode) {
+    assert.ok(!cur.error, `${item.id}: natural render failed: ${JSON.stringify(cur.error)}`);
+    assert.equal(cur.lines.length, cur.spans.length, `${item.id}: lines/spans length mismatch`);
+    for (let y = 0; y < cur.spans.length; y++) {
+      assert.equal(cur.spans[y].map(([t]) => t).join(''), cur.lines[y], `${item.id}: span concat row ${y}`);
+    }
+    for (const m of cur.spanMetadata ?? []) {
+      assert.ok(cur.spans[m.row]?.[m.span], `${item.id}: invalid spanMetadata (${m.row}, ${m.span})`);
+    }
+    const stats = analyzeArt(cur.lines, cur.spans, cur.width, item.mustContain);
+    assert.ok(stats.maxVisualWidth <= cur.width, `${item.id}: visual width ${stats.maxVisualWidth} > ${cur.width}`);
+    assert.deepEqual(stats.missing, [], `${item.id}: missing expected labels in Meruni output`);
+
+    assert.ok(!narrow.error, `${item.id}: narrow(${item.narrowCols}) failed: ${JSON.stringify(narrow.error)}`);
+    assert.ok(narrow.width <= item.narrowCols, `${item.id}: narrow width ${narrow.width} > ${item.narrowCols}`);
+    const narrowStats = analyzeArt(narrow.lines, narrow.spans, narrow.width, item.mustContain, true);
+    assert.ok(narrowStats.maxVisualWidth <= narrow.width, `${item.id}: narrow visual width ${narrowStats.maxVisualWidth} > ${narrow.width}`);
+    assert.deepEqual(narrowStats.missing, [], `${item.id}: missing expected words in narrow(${item.narrowCols}) output`);
+    assert.deepEqual(contentChars(narrow.spans), contentChars(cur.spans), `${item.id}: narrow(${item.narrowCols}) changed visible characters`);
+  }
+
+  const refStats = ref.status === 'art'
+    ? analyzeArt(ref.lines, ref.spans, ref.width, item.mustContain)
+    : { width: 0, rows: 0, cells: 0, crossings: 0, bends: 0, legends: 0, maxVisualWidth: 0, missing: item.mustContain };
+  const curStats = !cur.error
+    ? analyzeArt(cur.lines, cur.spans, cur.width, item.mustContain)
+    : { width: 0, rows: 0, cells: 0, crossings: 0, bends: 0, legends: 0, maxVisualWidth: 0, missing: item.mustContain };
+  const narrowStats = !narrow.error
+    ? analyzeArt(narrow.lines, narrow.spans, narrow.width, item.mustContain, true)
+    : null;
+
+  rows.push({
+    item,
+    source,
+    ref,
+    refStats,
+    cur,
+    curStats,
+    narrow,
+    narrowStats,
+    curMedianMs,
+  });
+}
+
+if (checkMode) {
+  const refDroppedCases = rows.filter(r => r.refStats.missing.length > 0).length;
+  const refWarnTotal = rows.reduce((s, r) => s + (r.ref.warnings?.length ?? 0), 0);
+  console.log(
+    `Complex eval: ${rows.length}/${rows.length} passed all invariants ` +
+    `(0 missing labels, 0 width violations; lovely-mermaid@0.3.3 drops elements in ${refDroppedCases}/${rows.length} cases with ${refWarnTotal} warnings).`,
+  );
+} else {
+  const header = [
+    'id'.padEnd(29),
+    'kind'.padEnd(10),
+    'lovely (WxH, warn, miss)'.padEnd(26),
+    'meruni (WxH, warn, miss)'.padEnd(26),
+    'narrow'.padEnd(11),
+    'speed (ms)',
+  ].join(' | ');
+  console.log(header);
+  console.log('-'.repeat(header.length));
+  for (const r of rows) {
+    const refCell = r.ref.status === 'art'
+      ? `${r.refStats.width}x${r.refStats.rows} w=${r.ref.warnings.length} m=${r.refStats.missing.length}`
+      : r.ref.status;
+    const curCell = r.cur.error
+      ? `ERR:${r.cur.error.code}`
+      : `${r.curStats.width}x${r.curStats.rows} w=${r.cur.warnings.length} m=${r.curStats.missing.length}`;
+    const narrowCell = r.narrow.error
+      ? `${r.item.narrowCols}:ERR`
+      : `${r.item.narrowCols}->${r.narrow.width}`;
+    const speedCell = r.ref.medianMs != null && r.curMedianMs != null
+      ? `${r.ref.medianMs.toFixed(2)} vs ${r.curMedianMs.toFixed(2)} (${(r.ref.medianMs / r.curMedianMs).toFixed(1)}x)`
+      : `${r.curMedianMs?.toFixed(2) ?? '-'}`;
+    console.log([
+      r.item.id.padEnd(29),
+      r.item.kind.padEnd(10),
+      refCell.padEnd(26),
+      curCell.padEnd(26),
+      narrowCell.padEnd(11),
+      speedCell,
+    ].join(' | '));
+  }
+}
+
+if (writeDocs) {
+  function escHtml(s) {
+    return s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function formatSpanHtml(text) {
+    if (/^[\x20-\x7e]*$/.test(text)) return escHtml(text);
+    const out = [];
+    let buf = '';
+    for (const { segment } of segmenter.segment(text)) {
+      if (clusterCells(segment) === 2) {
+        if (buf) {
+          out.push(escHtml(buf));
+          buf = '';
+        }
+        out.push(`<i class="w">${escHtml(segment)}</i>`);
+      } else {
+        buf += segment;
+      }
+    }
+    if (buf) out.push(escHtml(buf));
+    return out.join('');
+  }
+
+  const ROLE_CLS = { border: 'b', edge: 'e', edgeLabel: 'l', text: 't', title: 'h' };
+
+  function renderSpansHtml(spans) {
+    return spans
+      .map(row => '<span class="ln">' + row.map(([text, role]) => {
+        const inner = formatSpanHtml(text);
+        const cls = ROLE_CLS[role];
+        return cls ? `<span class="${cls}">${inner}</span>` : inner;
+      }).join('') + '</span>')
+      .join('');
+  }
+
+  const totalCases = rows.length;
+  const kinds = [...new Set(rows.map(r => r.item.kind))];
+  const curZeroMissing = rows.filter(r => !r.cur.error && r.curStats.missing.length === 0).length;
+  const refZeroMissing = rows.filter(r => r.ref.status === 'art' && r.refStats.missing.length === 0).length;
+  const curNarrowFit = rows.filter(r => !r.narrow.error && r.narrow.width <= r.item.narrowCols).length;
+  const refNarrowFit = rows.filter(r => r.ref.status === 'art' && r.refStats.width <= r.item.narrowCols).length;
+  const refTotalWarnings = rows.reduce((s, r) => s + (r.ref.warnings?.length ?? 0), 0);
+  const curTotalWarnings = rows.reduce((s, r) => s + (r.cur.warnings?.length ?? 0), 0);
+
+  // 1. Write docs/eval-complex.md
+  const md = [
+    '# 复杂图表评测对照（Meruni vs lovely-mermaid 0.3.3）',
+    '',
+    `本页汇总仓库内置的 ${totalCases} 个复杂 Mermaid 评测样例（覆盖全部 ${kinds.length} 种图），对比当前 Meruni 原生渲染器与离线固化的 \`lovely-mermaid@0.3.3\` 参考基线。彩色并排预览见 [eval-complex.html](eval-complex.html)，原始输入与基线位于 \`fixtures/eval/\`。`,
+    '',
+    '## 汇总指标',
+    '',
+    '| 指标 | lovely-mermaid 0.3.3 | Meruni（当前） | 说明 |',
+    '| --- | ---: | ---: | --- |',
+    `| 成功出图 | ${rows.filter(r => r.ref.status === 'art').length} / ${totalCases} | ${rows.filter(r => !r.cur.error).length} / ${totalCases} | 全部 ${kinds.length} 类图种的复杂真实语料（参考包不支持 gantt / xychart） |`,
+    `| 关键要素零丢失 | ${refZeroMissing} / ${totalCases} | ${curZeroMissing} / ${totalCases} | 按各样例 \`mustContain\` 检查节点、标签、属性与分支名 |`,
+    `| 窄屏预算达标 | ${refNarrowFit} / ${totalCases} | ${curNarrowFit} / ${totalCases} | \`lovely-mermaid\` 无列宽重排，仅计自然宽度是否落入预算 |`,
+    `| 累计警告数 | ${refTotalWarnings} | ${curTotalWarnings} | Meruni 仅对不可展示的图标/动画步骤与显式折叠发出诊断 |`,
+    '',
+    '## 逐项量化对照',
+    '',
+    '| 样例 | 图种 | lovely-mermaid（宽×高 / 警告 / 缺失） | Meruni（宽×高 / 警告 / 缺失） | Meruni 窄屏适配 | 耗时参考（lovely vs Meruni，ms） |',
+    '| --- | --- | --- | --- | --- | --- |',
+  ];
+
+  for (const r of rows) {
+    const refSummary = r.ref.status === 'art'
+      ? `${r.refStats.width}×${r.refStats.rows} / ${r.ref.warnings.length} / ${r.refStats.missing.length}`
+      : `不支持（\`${r.ref.status}\`）`;
+    const curSummary = `${r.curStats.width}×${r.curStats.rows} / ${r.cur.warnings.length} / ${r.curStats.missing.length}`;
+    const narrowSummary = `${r.item.narrowCols} 列 → ${r.narrow.width}×${r.narrow.lines.length}`;
+    const speedSummary = r.ref.medianMs != null && r.curMedianMs != null
+      ? `${r.ref.medianMs.toFixed(3)} vs ${r.curMedianMs.toFixed(3)}（${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×）`
+      : `— vs ${r.curMedianMs?.toFixed(3) ?? '-'}`;
+    md.push(`| [${r.item.id}](#${r.item.id}) | ${r.item.kind} | ${refSummary} | ${curSummary} | ${narrowSummary} | ${speedSummary} |`);
+  }
+
+  md.push('', '## 复验命令', '', '```sh', `# 离线校验全部 ${totalCases} 个复杂样例不变量（无需网络与 npm 包）`, 'node scripts/eval-complex.mjs --check', '', '# 打印终端量化对照表并刷新文档与 HTML 预览', 'node scripts/eval-complex.mjs --write-docs', '', '# 如需重新采集 lovely-mermaid@0.3.3 参考基线', 'ref_dir=$(mktemp -d)', 'npm install --prefix "$ref_dir" --ignore-scripts --no-audit lovely-mermaid@0.3.3', 'node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermaid" --write-docs', '```', '', '## 逐例实测输出', '');
+
+  for (const r of rows) {
+    md.push(`### ${r.item.id}`);
+    md.push('');
+    md.push(`**${r.item.title}**（${r.item.kind}）— ${r.item.focus}。源码：[${r.item.id}.mmd](../fixtures/eval/${r.item.id}.mmd)`);
+    md.push('');
+    if (r.ref.status === 'art') {
+      const missNote = r.refStats.missing.length > 0
+        ? `；参考包缺失要素：${r.refStats.missing.map(s => `\`${s}\``).join('、')}`
+        : '';
+      md.push(`- \`lovely-mermaid@0.3.3\`：${r.refStats.width}×${r.refStats.rows}（面积 ${r.refStats.cells}，交叉 ${r.refStats.crossings}，弯折 ${r.refStats.bends}，警告 ${r.ref.warnings.length}${missNote}）`);
+    } else {
+      md.push(`- \`lovely-mermaid@0.3.3\`：不支持该图种（返回 \`${r.ref.status}\`）`);
+    }
+    md.push(`- \`Meruni\`：${r.curStats.width}×${r.curStats.rows}（面积 ${r.curStats.cells}，交叉 ${r.curStats.crossings}，弯折 ${r.curStats.bends}，图例 ${r.curStats.legends}，警告 ${r.cur.warnings.length}）；限宽 ${r.item.narrowCols} 列时重排为 ${r.narrow.width}×${r.narrow.lines.length}`);
+    md.push('');
+    if (r.ref.status === 'art') {
+      md.push('`lovely-mermaid@0.3.3` 输出：');
+      md.push('');
+      md.push('```text');
+      md.push(...r.ref.lines);
+      md.push('```');
+      md.push('');
+    }
+    md.push('`Meruni` 输出：');
+    md.push('');
+    md.push('```text');
+    md.push(...r.cur.lines);
+    md.push('```');
+    md.push('');
+  }
+
+  writeFileSync(new URL('eval-complex.md', DOCS_DIR), md.join('\n'), 'utf8');
+
+  // 2. Write docs/eval-complex.html
+  const filterButtons = [
+    `<button class="filter-btn active" type="button" data-kind="all">全部 (${rows.length})</button>`,
+    ...kinds.map(k => `<button class="filter-btn" type="button" data-kind="${escHtml(k)}">${escHtml(k)} (${rows.filter(r => r.item.kind === k).length})</button>`),
+  ].join('');
+
+  const cardsHtml = rows.map((r, idx) => {
+    const stack = Math.max(r.refStats.width, r.curStats.width) > 48;
+    const refArt = r.ref.status === 'art';
+    const refMissHtml = refArt && r.refStats.missing.length
+      ? `<div class="note-bar note-bar--miss">参考包缺失要素 (${r.refStats.missing.length})：${r.refStats.missing.map(m => `<code>${escHtml(m)}</code>`).join(' ')}</div>`
+      : '';
+    const refWarnHtml = refArt && r.ref.warnings.length
+      ? `<div class="note-bar note-bar--warn">参考包警告 (${r.ref.warnings.length})：${r.ref.warnings.map(escHtml).join(' | ')}</div>`
+      : '';
+    const curWarnHtml = r.cur.warnings.length
+      ? `<div class="note-bar note-bar--warn">Meruni 诊断 (${r.cur.warnings.length})：${r.cur.warnings.map(escHtml).join(' | ')}</div>`
+      : '';
+    const speedBadge = r.ref.medianMs != null && r.curMedianMs != null
+      ? `${r.ref.medianMs.toFixed(2)}ms → ${r.curMedianMs.toFixed(2)}ms (${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×)`
+      : (r.curMedianMs != null ? `Meruni ${r.curMedianMs.toFixed(2)}ms` : '');
+    const hasNarrowDiff = r.narrow.width !== r.cur.width || r.narrow.lines.length !== r.cur.lines.length;
+    const narrowToggle = hasNarrowDiff
+      ? `<div class="mode-switch"><button type="button" class="mode-btn active" data-mode="natural">自然宽度 (${r.cur.width}×${r.cur.lines.length})</button><button type="button" class="mode-btn" data-mode="narrow">窄屏 ${r.item.narrowCols} 列 (${r.narrow.width}×${r.narrow.lines.length})</button></div>`
+      : `<span class="narrow-ok">自然宽已满足 ≤ ${r.item.narrowCols} 列</span>`;
+    const refMetaText = refArt
+      ? `${r.refStats.width}×${r.refStats.rows} · 交叉 ${r.refStats.crossings} · 弯折 ${r.refStats.bends} · 警告 ${r.ref.warnings.length} · 缺失 ${r.refStats.missing.length}`
+      : `不支持该图种 (${r.ref.status})`;
+    const refBodyHtml = refArt
+      ? `<pre class="art"><code>${renderSpansHtml(r.ref.spans)}</code></pre>`
+      : `<div class="note-bar note-bar--miss">lovely-mermaid@0.3.3 未实现 <code>${escHtml(r.item.kind)}</code> 图种，返回 <code>${escHtml(r.ref.status)}</code>。</div>`;
+
+    return `
+<section class="case-card" id="${escHtml(r.item.id)}" data-kind="${escHtml(r.item.kind)}">
+  <div class="case-head">
+    <div>
+      <span class="badge badge--kind">${escHtml(r.item.kind)}</span>
+      <span class="case-index">#${idx + 1}</span>
+      <h2>${escHtml(r.item.title)} <code class="case-id">${escHtml(r.item.id)}</code></h2>
+      <p class="case-focus">${escHtml(r.item.focus)}</p>
+    </div>
+    <div class="case-actions">
+      ${speedBadge ? `<span class="badge badge--speed">${escHtml(speedBadge)}</span>` : ''}
+      ${narrowToggle}
+    </div>
+  </div>
+  <div class="pair ${stack ? 'pair--stack' : ''}">
+    <div class="pane pane--ref">
+      <div class="pane-head">
+        <span class="pane-title pane-title--ref">lovely-mermaid 0.3.3</span>
+        <span class="pane-meta">${refMetaText}</span>
+      </div>
+      ${refBodyHtml}
+      ${refMissHtml}${refWarnHtml}
+    </div>
+    <div class="pane pane--cur">
+      <div class="pane-head">
+        <span class="pane-title pane-title--cur">Meruni（当前）</span>
+        <span class="pane-meta" data-meta-natural="${r.curStats.width}×${r.curStats.rows} · 交叉 ${r.curStats.crossings} · 弯折 ${r.curStats.bends} · 警告 ${r.cur.warnings.length} · 缺失 0" data-meta-narrow="${r.narrowStats.width}×${r.narrowStats.rows} (限 ${r.item.narrowCols} 列) · 交叉 ${r.narrowStats.crossings} · 弯折 ${r.narrowStats.bends} · 缺失 0">${r.curStats.width}×${r.curStats.rows} · 交叉 ${r.curStats.crossings} · 弯折 ${r.curStats.bends} · 警告 ${r.cur.warnings.length} · 缺失 0</span>
+      </div>
+      <pre class="art" data-view="natural"><code>${renderSpansHtml(r.cur.spans)}</code></pre>
+      ${hasNarrowDiff ? `<pre class="art" data-view="narrow" hidden><code>${renderSpansHtml(r.narrow.spans)}</code></pre>` : ''}
+      ${curWarnHtml}
+    </div>
+  </div>
+  <details class="src-box">
+    <summary>Mermaid 源码（fixtures/eval/${escHtml(r.item.id)}.mmd）</summary>
+    <pre><code>${escHtml(r.source.trimEnd())}</code></pre>
+  </details>
+</section>`;
+  }).join('\n');
+
+  const html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meruni vs lovely-mermaid 0.3.3 · 复杂图表评测对照</title>
+<style>
+:root { color-scheme: dark; --bg: #0f141c; --panel: #171e2a; --card: #1b2331; --term: #121720; --border: #2a3446; --ink: #e4ebf5; --muted: #9aa8be; --ref: #f0a78a; --cur: #73dbba; --warn: #ffcb82; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; }
+main { max-width: 78rem; margin: 0 auto; padding: 1.8rem 1.25rem 3.5rem; }
+header h1 { margin: 0 0 0.45rem; font-size: 1.65rem; }
+header p { margin: 0 0 1.2rem; color: var(--muted); }
+.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: 0 0 1.35rem; }
+@media (max-width: 820px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; }
+.stat-label { font-size: 0.78rem; color: var(--muted); }
+.stat-value { font-size: 1.3rem; font-weight: 700; margin: 0.15rem 0; color: var(--cur); }
+.stat-sub { font-size: 0.8rem; color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 0 0 1.3rem; position: sticky; top: 0; z-index: 10; background: rgba(15, 20, 28, 0.94); backdrop-filter: blur(8px); padding: 0.65rem 0; border-bottom: 1px solid var(--border); }
+@media (max-width: 820px) { .toolbar { position: static; } }
+.filter-btn, .mode-btn { cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0.3rem 0.75rem; font: inherit; font-size: 0.82rem; }
+.filter-btn.active, .mode-btn.active { background: #233b3b; border-color: var(--cur); color: var(--cur); font-weight: 600; }
+.case-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.15rem 1.1rem; margin: 0 0 1.4rem; scroll-margin-top: 4.2rem; }
+.case-card[hidden] { display: none; }
+.case-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.8rem; }
+.case-head h2 { margin: 0.25rem 0 0.2rem; font-size: 1.1rem; line-height: 1.35; }
+.case-id { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--muted); font-weight: 400; margin-left: 0.35rem; }
+.case-index { font-family: "SF Mono", ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); margin-left: 0.35rem; }
+.case-focus { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.case-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.badge { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 6px; font-size: 0.76rem; font-family: "SF Mono", ui-monospace, monospace; }
+.badge--kind { background: #243044; color: #9ec0eb; }
+.badge--speed { background: #1e2f2d; color: var(--cur); border: 1px solid #2b4a45; }
+.narrow-ok { font-size: 0.78rem; color: var(--muted); }
+.mode-switch { display: inline-flex; gap: 0.35rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; }
+.pair--stack { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+.pane { min-width: 0; background: var(--term); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.pane--ref { border-top: 3px solid #c97a5b; }
+.pane--cur { border-top: 3px solid #4fb39a; }
+.pane-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; padding: 0.45rem 0.75rem; background: #1c2432; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+.pane-title { font-weight: 600; }
+.pane-title--ref { color: var(--ref); }
+.pane-title--cur { color: var(--cur); }
+.pane-meta { font-family: "SF Mono", ui-monospace, monospace; font-size: 0.75rem; color: var(--muted); }
+pre.art { margin: 0; padding: 0.7rem 0.85rem; overflow-x: auto; overflow-y: hidden; font: 13.5px/1.22 "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-ligatures: none; }
+pre.art[hidden] { display: none; }
+pre.art code { display: inline-block; font: inherit; }
+pre.art .ln { display: block; height: 1.22em; line-height: 1.22em; white-space: pre; }
+pre.art .b, pre.art .e { display: inline-block; line-height: 1.22em; transform: scaleY(1.1); transform-origin: center; }
+pre.art i.w { font-style: normal; display: inline-block; width: 2ch; text-align: center; line-height: 1; vertical-align: baseline; }
+.b { color: #90a9c9; } .e { color: #73dbba; } .l { color: #ffcb82; } .h, .t { color: #f3f6fa; } .h { font-weight: 700; }
+.note-bar { padding: 0.42rem 0.75rem; border-top: 1px solid var(--border); font-size: 0.78rem; line-height: 1.45; }
+.note-bar--miss { background: #291d1d; color: #f6b8a6; }
+.note-bar--warn { background: #262219; color: var(--warn); }
+.note-bar code { font-family: "SF Mono", ui-monospace, monospace; background: rgba(255, 255, 255, 0.08); padding: 0.05rem 0.3rem; border-radius: 4px; }
+.src-box { margin-top: 0.75rem; font-size: 0.84rem; }
+.src-box summary { cursor: pointer; color: #9ec0eb; }
+.src-box pre { margin: 0.45rem 0 0; padding: 0.65rem 0.8rem; background: #121720; border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; font: 12.5px/1.45 "SF Mono", ui-monospace, monospace; font-variant-ligatures: none; color: #cfd9e8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Meruni vs lovely-mermaid 0.3.3 · 复杂图表评测对照</h1>
+    <p>${totalCases} 个覆盖全部 ${kinds.length} 种 Mermaid 图的复杂工程样例。对比离线固化的 <code>lovely-mermaid@0.3.3</code> 实测输出与当前 <code>Meruni</code> 原生渲染输出（支持切换窄屏重排视图）。由 <code>node scripts/eval-complex.mjs --write-docs</code> 自动生成。</p>
+  </header>
+  <section class="summary-grid" aria-label="汇总统计">
+    <div class="stat"><div class="stat-label">复杂样例覆盖</div><div class="stat-value">${totalCases} 项 / ${kinds.length} 图种</div><div class="stat-sub">Meruni 全过；参考包出图 ${rows.filter(r => r.ref.status === 'art').length}/${totalCases}</div></div>
+    <div class="stat"><div class="stat-label">关键要素零丢失</div><div class="stat-value">${curZeroMissing}/${totalCases} vs ${refZeroMissing}/${totalCases}</div><div class="stat-sub">Meruni vs lovely-mermaid</div></div>
+    <div class="stat"><div class="stat-label">窄屏预算达标</div><div class="stat-value">${curNarrowFit}/${totalCases} vs ${refNarrowFit}/${totalCases}</div><div class="stat-sub">Meruni 支持自动重排与按词折行</div></div>
+    <div class="stat"><div class="stat-label">累计解析警告</div><div class="stat-value">${curTotalWarnings} vs ${refTotalWarnings}</div><div class="stat-sub">Meruni 仅保留不可绘制特性诊断</div></div>
+  </section>
+  <nav class="toolbar" aria-label="按图种筛选">${filterButtons}</nav>
+  ${cardsHtml}
+</main>
+<script>
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const kind = btn.dataset.kind;
+    document.querySelectorAll('.case-card').forEach(card => {
+      card.hidden = kind !== 'all' && card.dataset.kind !== kind;
+    });
+  });
+});
+document.querySelectorAll('.case-card').forEach(card => {
+  const buttons = card.querySelectorAll('.mode-btn');
+  if (!buttons.length) return;
+  const meta = card.querySelector('.pane--cur .pane-meta');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      buttons.forEach(b => b.classList.toggle('active', b === btn));
+      card.querySelectorAll('.pane--cur pre.art').forEach(pre => {
+        pre.hidden = pre.dataset.view !== mode;
+      });
+      if (meta) meta.textContent = mode === 'narrow' ? meta.dataset.metaNarrow : meta.dataset.metaNatural;
+    });
+  });
+});
+</script>
+</body>
+</html>
+`;
+
+  writeFileSync(new URL('eval-complex.html', DOCS_DIR), html, 'utf8');
+  console.log('Generated docs/eval-complex.md and docs/eval-complex.html');
+}

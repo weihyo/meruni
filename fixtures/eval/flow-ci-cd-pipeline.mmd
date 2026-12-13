@@ -1,0 +1,9 @@
+flowchart LR
+  Commit[Git Push] ==> Lint[Lint & Format]
+  Commit ==> Unit[Unit Tests]
+  Lint -->|pass| Build[Container Build]
+  Unit -->|pass| Build
+  Build ==> Canary{Canary Check}
+  Canary -->|healthy| Prod[Prod Rollout]
+  Canary -->|fix| Commit
+  Prod -->|rollback| Commit

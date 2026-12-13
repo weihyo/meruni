@@ -1,0 +1,9 @@
+stateDiagram-v2
+state Work {
+  direction LR
+  state "Start here" as A:::hot
+  A --> B
+}
+[*] --> Work
+B --> Outside : leave
+classDef hot fill:red

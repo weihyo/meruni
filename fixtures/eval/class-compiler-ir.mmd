@@ -1,0 +1,30 @@
+classDiagram
+  note "Front-end IR ownership model"
+  namespace Compiler {
+    namespace AST {
+      class Expr {
+        <<abstract>>
+        +Span loc
+        +accept(Visitor v) void
+      }
+      class BinaryExpr {
+        +Op kind
+        +Expr left
+        +Expr right
+      }
+    }
+    class Parser {
+      <<interface>>
+      +parse(String src) List~Expr~
+    }
+    class TypeEnv {
+      +Map~String,List~Expr~~ scopes
+      +resolve(String key) Type
+    }
+  }
+  note for Expr "pure AST nodes"
+  Expr <|-- BinaryExpr : extends
+  Parser "1" --> "0..*" Expr : builds
+  TypeEnv "1" o-- "0..*" Expr : binds
+  classDef core fill:#eef,stroke:#336
+  class Parser,TypeEnv core

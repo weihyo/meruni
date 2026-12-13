@@ -1,0 +1,5902 @@
+width	27
+line	┌────────┐ 请求  ┌────────┐
+span	border	┌────────┐
+span	none	 
+span	edgeLabel	请求
+span	none	  
+span	border	┌────────┐
+line	│ 客户端 ├──────▶│ 服务端 │
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	├
+span	edge	──────▶
+span	border	│
+span	none	 
+span	text	服务端
+span	none	 
+span	border	│
+line	└────────┘       └────────┘
+span	border	└────────┘
+span	none	       
+span	border	└────────┘
+width	26
+line	┌────────┐ 请求 ┌────────┐
+span	border	┌────────┐
+span	none	 
+span	edgeLabel	请求
+span	none	 
+span	border	┌────────┐
+line	│ 客户端 ├─────▶│ 服务端 │
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	├
+span	edge	─────▶
+span	border	│
+span	none	 
+span	text	服务端
+span	none	 
+span	border	│
+line	└────────┘      └────────┘
+span	border	└────────┘
+span	none	      
+span	border	└────────┘
+width	27
+line	┌────────┐ 请求  ┌────────┐
+span	border	┌────────┐
+span	none	 
+span	edgeLabel	请求
+span	none	  
+span	border	┌────────┐
+line	│ 客户端 ├──────▶│ 服务端 │
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	├
+span	edge	──────▶
+span	border	│
+span	none	 
+span	text	服务端
+span	none	 
+span	border	│
+line	└────────┘       └────────┘
+span	border	└────────┘
+span	none	       
+span	border	└────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	branch
+width	27
+line	           请求  ┌────────┐
+span	none	           
+span	edgeLabel	请求
+span	none	  
+span	border	┌────────┐
+line	          ┌─────▶│ 服务端 │
+span	none	          
+span	edge	┌─────▶
+span	border	│
+span	none	 
+span	text	服务端
+span	none	 
+span	border	│
+line	┌────────┐│      └────────┘
+span	border	┌────────┐
+span	edge	│
+span	none	      
+span	border	└────────┘
+line	│ 客户端 ├┤
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	├
+span	edge	┤
+line	└────────┘│命中  ┌──────┐
+span	border	└────────┘
+span	edge	│
+span	edgeLabel	命中
+span	none	  
+span	border	┌──────┐
+line	          └─────▶│ 缓存 │
+span	none	          
+span	edge	└─────▶
+span	border	│
+span	none	 
+span	text	缓存
+span	none	 
+span	border	│
+line	                 └──────┘
+span	none	                 
+span	border	└──────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	sequence
+width	21
+line	┌────────┐ ┌────────┐
+span	border	┌────────┐
+span	none	 
+span	border	┌────────┐
+line	│ 客户端 │ │ 服务端 │
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	服务端
+span	none	 
+span	border	│
+line	└────┬───┘ └────┬───┘
+span	border	└────┬───┘
+span	none	 
+span	border	└────┬───┘
+line	     │          │
+span	none	     
+span	edge	│
+span	none	          
+span	edge	│
+line	     │ 发起请求 │
+span	none	     
+span	edge	│
+span	none	 
+span	text	发起请求
+span	none	 
+span	edge	│
+line	     ├─────────▶│
+span	none	     
+span	edge	├─────────▶│
+line	     │          │
+span	none	     
+span	edge	│
+span	none	          
+span	edge	│
+line	     │ 返回结果 │
+span	none	     
+span	edge	│
+span	none	 
+span	text	返回结果
+span	none	 
+span	edge	│
+line	     │◄╌╌╌╌╌╌╌╌╌┤
+span	none	     
+span	edge	│◄╌╌╌╌╌╌╌╌╌┤
+line	     │          │
+span	none	     
+span	edge	│
+span	none	          
+span	edge	│
+line	┌────┴───┐ ┌────┴───┐
+span	border	┌────┴───┐
+span	none	 
+span	border	┌────┴───┐
+line	│ 客户端 │ │ 服务端 │
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	服务端
+span	none	 
+span	border	│
+line	└────────┘ └────────┘
+span	border	└────────┘
+span	none	 
+span	border	└────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	pie
+width	37
+line	              请求分布
+span	none	              
+span	title	请求分布
+line	命中  █████████████░░░░░░░  65%  (65)
+span	text	命中
+span	none	  
+span	edge	█████████████
+span	border	░░░░░░░
+span	none	 
+span	edgeLabel	 65%  (65)
+line	回源  █████░░░░░░░░░░░░░░░  25%  (25)
+span	text	回源
+span	none	  
+span	edge	█████
+span	border	░░░░░░░░░░░░░░░
+span	none	 
+span	edgeLabel	 25%  (25)
+line	错误  ██░░░░░░░░░░░░░░░░░░  10%  (10)
+span	text	错误
+span	none	  
+span	edge	██
+span	border	░░░░░░░░░░░░░░░░░░
+span	none	 
+span	edgeLabel	 10%  (10)
+error	too_wide	the figure does not fit without truncating content
+diagram	state
+width	9
+line	  ╭───╮
+span	none	  
+span	border	╭───╮
+line	  │ ● │
+span	none	  
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	  ╰─┬─╯
+span	none	  
+span	border	╰─┬─╯
+line	    │
+span	none	    
+span	edge	│
+line	    ▼
+span	none	    
+span	edge	▼
+line	╭──────╮
+span	border	╭──────╮
+line	│ 空闲 │
+span	border	│
+span	none	 
+span	text	空闲
+span	none	 
+span	border	│
+line	╰───┬──╯
+span	border	╰───┬──╯
+line	    │
+span	none	    
+span	edge	│
+line	    ▼启动
+span	none	    
+span	edge	▼
+span	edgeLabel	启动
+line	╭──────╮
+span	border	╭──────╮
+line	│ 运行 │
+span	border	│
+span	none	 
+span	text	运行
+span	none	 
+span	border	│
+line	╰───┬──╯
+span	border	╰───┬──╯
+line	    │
+span	none	    
+span	edge	│
+line	    ▼
+span	none	    
+span	edge	▼
+line	  ╭───╮
+span	none	  
+span	border	╭───╮
+line	  │ ● │
+span	none	  
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	  ╰───╯
+span	none	  
+span	border	╰───╯
+error	too_wide	the figure does not fit without truncating content
+diagram	class
+width	16
+line	┌──────────────┐
+span	border	┌──────────────┐
+line	│    Animal    │
+span	border	│
+span	none	    
+span	text	Animal
+span	none	    
+span	border	│
+line	├──────────────┤
+span	border	├──────────────┤
+line	│ +String name │
+span	border	│
+span	none	 
+span	text	+String name
+span	none	 
+span	border	│
+line	├──────────────┤
+span	border	├──────────────┤
+line	│ +speak()     │
+span	border	│
+span	none	 
+span	text	+speak()
+span	none	     
+span	border	│
+line	└───────△──────┘
+span	border	└───────
+span	edge	△
+span	border	──────┘
+line	        │
+span	none	        
+span	edge	│
+line	        │
+span	none	        
+span	edge	│
+line	  ┌──────────┐
+span	none	  
+span	border	┌──────────┐
+line	  │   Dog    │
+span	none	  
+span	border	│
+span	none	   
+span	text	Dog
+span	none	    
+span	border	│
+line	  ├──────────┤
+span	none	  
+span	border	├──────────┤
+line	  │ +int age │
+span	none	  
+span	border	│
+span	none	 
+span	text	+int age
+span	none	 
+span	border	│
+line	  ├──────────┤
+span	none	  
+span	border	├──────────┤
+line	  │ +bark()  │
+span	none	  
+span	border	│
+span	none	 
+span	text	+bark()
+span	none	  
+span	border	│
+line	  └──────────┘
+span	none	  
+span	border	└──────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	er
+width	32
+line	 ┌─────────────────────────────┐
+span	none	 
+span	border	┌─────────────────────────────┐
+line	 │          CUSTOMER           │
+span	none	 
+span	border	│
+span	none	          
+span	text	CUSTOMER
+span	none	           
+span	border	│
+line	 ├─────────────────────────────┤
+span	none	 
+span	border	├─────────────────────────────┤
+line	 │ int id PK                   │
+span	none	 
+span	border	│
+span	none	 
+span	text	int id PK
+span	none	                   
+span	border	│
+line	 │ string name "customer name" │
+span	none	 
+span	border	│
+span	none	 
+span	text	string name "customer name"
+span	none	 
+span	border	│
+line	 └──────────────┬──────────────┘
+span	none	 
+span	border	└──────────────┬──────────────┘
+line	                │1
+span	none	                
+span	edge	│
+span	edgeLabel	1
+line	                │places
+span	none	                
+span	edge	│
+span	edgeLabel	places
+line	                │*
+span	none	                
+span	edge	│
+span	edgeLabel	*
+line	          ┌─────┴─────┐
+span	none	          
+span	border	┌─────┴─────┐
+line	          │   ORDER   │
+span	none	          
+span	border	│
+span	none	   
+span	text	ORDER
+span	none	   
+span	border	│
+line	          ├───────────┤
+span	none	          
+span	border	├───────────┤
+line	          │ int id PK │
+span	none	          
+span	border	│
+span	none	 
+span	text	int id PK
+span	none	 
+span	border	│
+line	          └───────────┘
+span	none	          
+span	border	└───────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	mindmap
+width	12
+line	项目
+span	text	项目
+line	├── 算法
+span	edge	├── 
+span	text	算法
+line	│   └── 模型
+span	edge	│   └── 
+span	text	模型
+line	└── 交付
+span	edge	└── 
+span	text	交付
+line	    └── 验收
+span	edge	    └── 
+span	text	验收
+error	too_wide	the figure does not fit without truncating content
+diagram	timeline
+width	14
+line	── 发布计划 ──
+span	edge	──
+span	title	 发布计划 
+span	edge	──
+line	准备
+span	title	准备
+line	2025 ─ 基础库
+span	text	2025
+span	none	 
+span	edge	─
+span	none	 
+span	edgeLabel	基础库
+line	     ─ CLI
+span	none	     
+span	edge	─
+span	none	 
+span	edgeLabel	CLI
+line	     ─ 样例
+span	none	     
+span	edge	─
+span	none	 
+span	edgeLabel	样例
+line	发布
+span	title	发布
+line	2026 ─ 插件
+span	text	2026
+span	none	 
+span	edge	─
+span	none	 
+span	edgeLabel	插件
+error	too_wide	the figure does not fit without truncating content
+diagram	gitgraph
+width	41
+line	●     merge-feature (main) [v1] ⇐ feature
+span	edge	●
+span	none	     
+span	text	merge-feature
+span	none	 
+span	edgeLabel	(main)
+span	none	 
+span	edgeLabel	[v1]
+span	none	 
+span	edgeLabel	⇐ feature
+line	├─┐
+span	edge	├─┐
+line	● │   merge-docs ⇐ docs
+span	edge	●
+span	none	 
+span	edge	│
+span	none	   
+span	text	merge-docs
+span	none	 
+span	edgeLabel	⇐ docs
+line	├─╪─┐
+span	edge	├─╪─┐
+line	│ │ ● guide (docs)
+span	edge	│
+span	none	 
+span	edge	│
+span	none	 
+span	edge	●
+span	none	 
+span	text	guide
+span	none	 
+span	edgeLabel	(docs)
+line	│ ● │ parser (feature) [beta]
+span	edge	│
+span	none	 
+span	edge	●
+span	none	 
+span	edge	│
+span	none	 
+span	text	parser
+span	none	 
+span	edgeLabel	(feature)
+span	none	 
+span	edgeLabel	[beta]
+line	├─╪─┘
+span	edge	├─╪─┘
+line	├─┘
+span	edge	├─┘
+line	●     init
+span	edge	●
+span	none	     
+span	text	init
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-merge
+width	21
+line	      ╭──────────╮
+span	none	      
+span	border	╭──────────╮
+line	      │ 收到请求 │
+span	none	      
+span	border	│
+span	none	 
+span	text	收到请求
+span	none	 
+span	border	│
+line	      ╰────┬─────╯
+span	none	      
+span	border	╰────┬─────╯
+line	           │
+span	none	           
+span	edge	│
+line	           │
+span	none	           
+span	edge	│
+line	           ▼
+span	none	           
+span	edge	▼
+line	      ╔══════════╗
+span	none	      
+span	border	╔══════════╗
+line	      ║ 缓存命中 ║
+span	none	      
+span	border	║
+span	none	 
+span	text	缓存命中
+span	none	 
+span	border	║
+line	      ╚════╤╤════╝
+span	none	      
+span	border	╚════╤╤════╝
+line	           │╎未命中
+span	none	           
+span	edge	│╎
+span	edgeLabel	未命中
+line	      命中 │╎
+span	none	      
+span	edgeLabel	命中
+span	none	 
+span	edge	│╎
+line	     ┌─────┘└╌╌╌┐
+span	none	     
+span	edge	┌─────┘└╌╌╌┐
+line	     ▼          ▼
+span	none	     
+span	edge	▼
+span	none	          
+span	edge	▼
+line	 ┌────────┐  ┌──────┐
+span	none	 
+span	border	┌────────┐
+span	none	  
+span	border	┌──────┐
+line	 │ 读缓存 │  │ 回源 │
+span	none	 
+span	border	│
+span	none	 
+span	text	读缓存
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	text	回源
+span	none	 
+span	border	│
+line	 └───┬────┘  └──┬───┘
+span	none	 
+span	border	└───┬────┘
+span	none	  
+span	border	└──┬───┘
+line	     │          │
+span	none	     
+span	edge	│
+span	none	          
+span	edge	│
+line	     │          │
+span	none	     
+span	edge	│
+span	none	          
+span	edge	│
+line	     └────┐┌────┘
+span	none	     
+span	edge	└────┐┌────┘
+line	          ▼▼
+span	none	          
+span	edge	▼▼
+line	     ╭──────────╮
+span	none	     
+span	border	╭──────────╮
+line	     │ 返回结果 │
+span	none	     
+span	border	│
+span	none	 
+span	text	返回结果
+span	none	 
+span	border	│
+line	     ╰──────────╯
+span	none	     
+span	border	╰──────────╯
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-chain
+width	55
+line	 ┌─────────┐    ┌───────┐    ┌───────────┐    ┌───────┐
+span	none	 
+span	border	┌─────────┐
+span	none	    
+span	border	┌───────┐
+span	none	    
+span	border	┌───────────┐
+span	none	    
+span	border	┌───────┐
+line	 │ Archive ├────┤ Store │◄───┤ Normalize │◄───┤ Fetch │
+span	none	 
+span	border	│
+span	none	 
+span	text	Archive
+span	none	 
+span	border	├
+span	edge	────
+span	border	┤
+span	none	 
+span	text	Store
+span	none	 
+span	border	│
+span	edge	◄───
+span	border	┤
+span	none	 
+span	text	Normalize
+span	none	 
+span	border	│
+span	edge	◄───
+span	border	┤
+span	none	 
+span	text	Fetch
+span	none	 
+span	border	│
+line	 └─────────┘    └───────┘    └───────────┘    └───────┘
+span	none	 
+span	border	└─────────┘
+span	none	    
+span	border	└───────┘
+span	none	    
+span	border	└───────────┘
+span	none	    
+span	border	└───────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	sequence-implicit
+width	29
+line	┌─────────┐ ┌─────┐ ┌───────┐
+span	border	┌─────────┐
+span	none	 
+span	border	┌─────┐
+span	none	 
+span	border	┌───────┐
+line	│ Browser │ │ API │ │ Cache │
+span	border	│
+span	none	 
+span	text	Browser
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	API
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Cache
+span	none	 
+span	border	│
+line	└────┬────┘ └──┬──┘ └───┬───┘
+span	border	└────┬────┘
+span	none	 
+span	border	└──┬──┘
+span	none	 
+span	border	└───┬───┘
+line	     │         │        │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	        
+span	edge	│
+line	     │  请求   │        │
+span	none	     
+span	edge	│
+span	none	  
+span	text	请求
+span	none	   
+span	edge	│
+span	none	        
+span	edge	│
+line	     ├────────▶│        │
+span	none	     
+span	edge	├────────▶│
+span	none	        
+span	edge	│
+line	     │         │        │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	        
+span	edge	│
+line	     │         │  查询  │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	  
+span	text	查询
+span	none	  
+span	edge	│
+line	     │         ├───────▶│
+span	none	     
+span	edge	│
+span	none	         
+span	edge	├───────▶│
+line	     │         │        │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	        
+span	edge	│
+line	     │         │  命中  │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	  
+span	text	命中
+span	none	  
+span	edge	│
+line	     │         │◄╌╌╌╌╌╌╌┤
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│◄╌╌╌╌╌╌╌┤
+line	     │         │        │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	        
+span	edge	│
+line	     │  返回   │        │
+span	none	     
+span	edge	│
+span	none	  
+span	text	返回
+span	none	   
+span	edge	│
+span	none	        
+span	edge	│
+line	     │◄╌╌╌╌╌╌╌╌┤        │
+span	none	     
+span	edge	│◄╌╌╌╌╌╌╌╌┤
+span	none	        
+span	edge	│
+line	     │         │        │
+span	none	     
+span	edge	│
+span	none	         
+span	edge	│
+span	none	        
+span	edge	│
+line	┌────┴────┐ ┌──┴──┐ ┌───┴───┐
+span	border	┌────┴────┐
+span	none	 
+span	border	┌──┴──┐
+span	none	 
+span	border	┌───┴───┐
+line	│ Browser │ │ API │ │ Cache │
+span	border	│
+span	none	 
+span	text	Browser
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	API
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Cache
+span	none	 
+span	border	│
+line	└─────────┘ └─────┘ └───────┘
+span	border	└─────────┘
+span	none	 
+span	border	└─────┘
+span	none	 
+span	border	└───────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-feedback
+width	39
+line	    ╭──────╮       ╔══════╗    ╭──────╮
+span	none	    
+span	border	╭──────╮
+span	none	       
+span	border	╔══════╗
+span	none	    
+span	border	╭──────╮
+line	    │      ├──────▶║      ╟───▶│ 完成 │
+span	none	    
+span	border	│
+span	none	      
+span	border	├
+span	edge	──────▶
+span	border	║
+span	none	      
+span	border	╟
+span	edge	───▶
+span	border	│
+span	none	 
+span	text	完成
+span	none	 
+span	border	│
+line	    │ 起点 │◄──────╢ 校验 ║    ╰──────╯
+span	none	    
+span	border	│
+span	none	 
+span	text	起点
+span	none	 
+span	border	│
+span	edge	◄──────
+span	border	╢
+span	none	 
+span	text	校验
+span	none	 
+span	border	║
+span	none	    
+span	border	╰──────╯
+line	    ╰──────╯ 退回  ╚══════╝
+span	none	    
+span	border	╰──────╯
+span	none	 
+span	edgeLabel	退回
+span	none	  
+span	border	╚══════╝
+error	too_wide	the figure does not fit without truncating content
+diagram	frontmatter
+width	8
+line	接口地图
+span	title	接口地图
+line	
+line	入口
+span	text	入口
+line	├── 请求
+span	edge	├── 
+span	text	请求
+line	└── 返回
+span	edge	└── 
+span	text	返回
+error	too_wide	the figure does not fit without truncating content
+diagram	er-network
+width	34
+line	┌───────────┐ 1  places
+span	border	┌───────────┐
+span	none	 
+span	edgeLabel	1
+span	none	  
+span	edgeLabel	places
+line	│  ACCOUNT  ├──────────────┐
+span	border	│
+span	none	  
+span	text	ACCOUNT
+span	none	  
+span	border	├
+span	edge	──────────────┐
+line	│           │ 1  owns      │
+span	border	│
+span	none	           
+span	border	│
+span	none	 
+span	edgeLabel	1
+span	none	  
+span	edgeLabel	owns
+span	none	      
+span	edge	│
+line	│           ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╪╌┐
+span	border	│
+span	none	           
+span	border	├
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╌╪╌┐
+line	└───────────┘              │ ╎
+span	border	└───────────┘
+span	none	              
+span	edge	│
+span	none	 
+span	edge	╎
+line	                           │ ╎
+span	none	                           
+span	edge	│
+span	none	 
+span	edge	╎
+line	┌───────────┐ *            │ ╎
+span	border	┌───────────┐
+span	none	 
+span	edgeLabel	*
+span	none	            
+span	edge	│
+span	none	 
+span	edge	╎
+line	│   ORDER   ├──────────────┘ ╎
+span	border	│
+span	none	   
+span	text	ORDER
+span	none	   
+span	border	├
+span	edge	──────────────┘
+span	none	 
+span	edge	╎
+line	│           │ *  billed-to   ╎
+span	border	│
+span	none	           
+span	border	│
+span	none	 
+span	edgeLabel	*
+span	none	  
+span	edgeLabel	billed-to
+span	none	   
+span	edge	╎
+line	│           ├────────────────╪─┐
+span	border	│
+span	none	           
+span	border	├
+span	edge	────────────────╪─┐
+line	└───────────┘                ╎ │
+span	border	└───────────┘
+span	none	                
+span	edge	╎
+span	none	 
+span	edge	│
+line	                             ╎ │
+span	none	                             
+span	edge	╎
+span	none	 
+span	edge	│
+line	┌───────────┐ 0..1           ╎ │
+span	border	┌───────────┐
+span	none	 
+span	edgeLabel	0..1
+span	none	           
+span	edge	╎
+span	none	 
+span	edge	│
+line	│  PROFILE  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ │
+span	border	│
+span	none	  
+span	text	PROFILE
+span	none	  
+span	border	├
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+span	none	 
+span	edge	│
+line	│           │ 1                │
+span	border	│
+span	none	           
+span	border	│
+span	none	 
+span	edgeLabel	1
+span	none	                
+span	edge	│
+line	│           ├──────────────────┘
+span	border	│
+span	none	           
+span	border	├
+span	edge	──────────────────┘
+line	└───────────┘
+span	border	└───────────┘
+line	
+line	
+line	┌───────────┐ 1  covers
+span	border	┌───────────┐
+span	none	 
+span	edgeLabel	1
+span	none	  
+span	edgeLabel	covers
+line	│  REGION   ├────────────────────┐
+span	border	│
+span	none	  
+span	text	REGION
+span	none	   
+span	border	├
+span	edge	────────────────────┐
+line	└───────────┘                    │
+span	border	└───────────┘
+span	none	                    
+span	edge	│
+line	                                 │
+span	none	                                 
+span	edge	│
+line	┌───────────┐ 1..*               │
+span	border	┌───────────┐
+span	none	 
+span	edgeLabel	1..*
+span	none	               
+span	edge	│
+line	│  OFFICE   ├────────────────────┘
+span	border	│
+span	none	  
+span	text	OFFICE
+span	none	   
+span	border	├
+span	edge	────────────────────┘
+line	└───────────┘
+span	border	└───────────┘
+line	
+line	
+line	┌───────────┐
+span	border	┌───────────┐
+line	│ AUDIT_LOG │
+span	border	│
+span	none	 
+span	text	AUDIT_LOG
+span	none	 
+span	border	│
+line	└───────────┘
+span	border	└───────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	er-cycles
+width	28
+line	┌──────┐ 1  subteams
+span	border	┌──────┐
+span	none	 
+span	edgeLabel	1
+span	none	  
+span	edgeLabel	subteams
+line	│ TEAM ├─────────────┐
+span	border	│
+span	none	 
+span	text	TEAM
+span	none	 
+span	border	├
+span	edge	─────────────┐
+line	│      │ *           │
+span	border	│
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	*
+span	none	           
+span	edge	│
+line	│      ├─────────────┘
+span	border	│
+span	none	      
+span	border	├
+span	edge	─────────────┘
+line	│      │ 1  members
+span	border	│
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	1
+span	none	  
+span	edgeLabel	members
+line	│      ├───────────────┐
+span	border	│
+span	none	      
+span	border	├
+span	edge	───────────────┐
+line	│      │ 1             │
+span	border	│
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	1
+span	none	             
+span	edge	│
+line	│      ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╪╌┐
+span	border	│
+span	none	      
+span	border	├
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╪╌┐
+line	│      │ *             │ ╎
+span	border	│
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	*
+span	none	             
+span	edge	│
+span	none	 
+span	edge	╎
+line	│      ├───────────────╪─╪─┐
+span	border	│
+span	none	      
+span	border	├
+span	edge	───────────────╪─╪─┐
+line	└──────┘               │ ╎ │
+span	border	└──────┘
+span	none	               
+span	edge	│
+span	none	 
+span	edge	╎
+span	none	 
+span	edge	│
+line	                       │ ╎ │
+span	none	                       
+span	edge	│
+span	none	 
+span	edge	╎
+span	none	 
+span	edge	│
+line	┌──────┐ 1..*          │ ╎ │
+span	border	┌──────┐
+span	none	 
+span	edgeLabel	1..*
+span	none	          
+span	edge	│
+span	none	 
+span	edge	╎
+span	none	 
+span	edge	│
+line	│ USER ├───────────────┘ ╎ │
+span	border	│
+span	none	 
+span	text	USER
+span	none	 
+span	border	├
+span	edge	───────────────┘
+span	none	 
+span	edge	╎
+span	none	 
+span	edge	│
+line	│      │ 0..1  venue     ╎ │
+span	border	│
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	0..1
+span	none	  
+span	edgeLabel	venue
+span	none	     
+span	edge	╎
+span	none	 
+span	edge	│
+line	│      ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ │
+span	border	│
+span	none	      
+span	border	├
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+span	none	 
+span	edge	│
+line	│      │ *  watches        │
+span	border	│
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	*
+span	none	  
+span	edgeLabel	watches
+span	none	        
+span	edge	│
+line	│      ├───────────────────┘
+span	border	│
+span	none	      
+span	border	├
+span	edge	───────────────────┘
+line	└──────┘
+span	border	└──────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	state-composite
+width	12
+line	    ╭───╮
+span	none	    
+span	border	╭───╮
+line	    │ ● │
+span	none	    
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	    ╰─┬─╯
+span	none	    
+span	border	╰─┬─╯
+line	      │
+span	none	      
+span	edge	│
+line	      ▼
+span	none	      
+span	edge	▼
+line	 ┌ Active ─┐
+span	none	 
+span	border	┌
+span	text	 Active 
+span	border	─┐
+line	 │  ╭───╮  │
+span	none	 
+span	border	│
+span	none	  
+span	border	╭───╮
+span	none	  
+span	border	│
+line	 │  │ ● │  │
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+line	 │  ╰─┬─╯  │
+span	none	 
+span	border	│
+span	none	  
+span	border	╰─┬─╯
+span	none	  
+span	border	│
+line	 │    │    │
+span	none	 
+span	border	│
+span	none	    
+span	edge	│
+span	none	    
+span	border	│
+line	 │    ▼    │
+span	none	 
+span	border	│
+span	none	    
+span	edge	▼
+span	none	    
+span	border	│
+line	 │╭──────╮ │
+span	none	 
+span	border	│╭──────╮
+span	none	 
+span	border	│
+line	 ││ Idle │ │
+span	none	 
+span	border	││
+span	none	 
+span	text	Idle
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+line	 │╰───┬──╯ │
+span	none	 
+span	border	│╰───┬──╯
+span	none	 
+span	border	│
+line	 │    │    │
+span	none	 
+span	border	│
+span	none	    
+span	edge	│
+span	none	    
+span	border	│
+line	 │    ▼run │
+span	none	 
+span	border	│
+span	none	    
+span	edge	▼
+span	edgeLabel	run
+span	none	 
+span	border	│
+line	 │╭──────╮ │
+span	none	 
+span	border	│╭──────╮
+span	none	 
+span	border	│
+line	 ││ Work │ │
+span	none	 
+span	border	││
+span	none	 
+span	text	Work
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+line	 │╰───┬──╯ │
+span	none	 
+span	border	│╰───┬──╯
+span	none	 
+span	border	│
+line	 │    │    │
+span	none	 
+span	border	│
+span	none	    
+span	edge	│
+span	none	    
+span	border	│
+line	 │    ▼    │
+span	none	 
+span	border	│
+span	none	    
+span	edge	▼
+span	none	    
+span	border	│
+line	 │  ╭───╮  │
+span	none	 
+span	border	│
+span	none	  
+span	border	╭───╮
+span	none	  
+span	border	│
+line	 │  │ ● │  │
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+line	 │  ╰───╯  │
+span	none	 
+span	border	│
+span	none	  
+span	border	╰───╯
+span	none	  
+span	border	│
+line	 └────┬────┘
+span	none	 
+span	border	└────┬────┘
+line	      │
+span	none	      
+span	edge	│
+line	      ▼
+span	none	      
+span	edge	▼
+line	    ╭───╮
+span	none	    
+span	border	╭───╮
+line	    │ ● │
+span	none	    
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	    ╰───╯
+span	none	    
+span	border	╰───╯
+error	too_wide	the figure does not fit without truncating content
+diagram	state-reverse
+width	36
+line	╭──────╮  finish ╭─────╮  中文 ╭───╮
+span	border	╭──────╮
+span	none	  
+span	edgeLabel	finish
+span	none	 
+span	border	╭─────╮
+span	none	  
+span	edgeLabel	中文
+span	none	 
+span	border	╭───╮
+line	│ Done │◄────────┤ BBB │◄──────┤ A │
+span	border	│
+span	none	 
+span	text	Done
+span	none	 
+span	border	│
+span	edge	◄────────
+span	border	┤
+span	none	 
+span	text	BBB
+span	none	 
+span	border	│
+span	edge	◄──────
+span	border	┤
+span	none	 
+span	text	A
+span	none	 
+span	border	│
+line	╰──────╯         ╰─────╯       ╰───╯
+span	border	╰──────╯
+span	none	         
+span	border	╰─────╯
+span	none	       
+span	border	╰───╯
+error	too_wide	the figure does not fit without truncating content
+diagram	sequence-control
+width	31
+line	    ┌────────┐ ┌────────┐
+span	none	    
+span	border	┌────────┐
+span	none	 
+span	border	┌────────┐
+line	    │ Client │ │ Server │
+span	none	    
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Server
+span	none	 
+span	border	│
+line	    └────┬───┘ └────┬───┘
+span	none	    
+span	border	└────┬───┘
+span	none	 
+span	border	└────┬───┘
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	         │  hello   │
+span	none	         
+span	edge	│
+span	none	  
+span	text	hello
+span	none	   
+span	edge	│
+line	         ├─────────▶│
+span	none	         
+span	edge	├─────────▶│
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── alt ok ─────────────────────
+span	edge	──
+span	edgeLabel	 alt ok 
+span	edge	─────────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	      ┌──────────────┐
+span	none	      
+span	border	┌──────────────┐
+line	      │     你好     │
+span	none	      
+span	border	│
+span	none	     
+span	text	你好
+span	none	     
+span	border	│
+line	      └──────────────┘
+span	none	      
+span	border	└──────────────┘
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── loop retry ─────────────────
+span	edge	──
+span	edgeLabel	 loop retry 
+span	edge	─────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	         │          ├──╮
+span	none	         
+span	edge	│
+span	none	          
+span	edge	├──╮
+line	         │          │  │ check
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+span	none	  
+span	edge	│
+span	none	 
+span	text	check
+line	         │          │◄─╯
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│◄─╯
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── end ────────────────────────
+span	edge	──
+span	edgeLabel	 end 
+span	edge	────────────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── else error ─────────────────
+span	edge	──
+span	edgeLabel	 else error 
+span	edge	─────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	┌──────┐ │          │
+span	border	┌──────┐
+span	none	 
+span	edge	│
+span	none	          
+span	edge	│
+line	│ 外侧 │ │          │
+span	border	│
+span	none	 
+span	text	外侧
+span	none	 
+span	border	│
+span	none	 
+span	edge	│
+span	none	          
+span	edge	│
+line	└──────┘ │          │
+span	border	└──────┘
+span	none	 
+span	edge	│
+span	none	          
+span	edge	│
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	         │          │ ┌──────┐
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+span	none	 
+span	border	┌──────┐
+line	         │          │ │ 结束 │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+span	none	 
+span	border	│
+span	none	 
+span	text	结束
+span	none	 
+span	border	│
+line	         │          │ └──────┘
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+span	none	 
+span	border	└──────┘
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	         │   fail   │
+span	none	         
+span	edge	│
+span	none	   
+span	text	fail
+span	none	   
+span	edge	│
+line	         │×╌╌╌╌╌╌╌╌╌┤
+span	none	         
+span	edge	│×╌╌╌╌╌╌╌╌╌┤
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── end ────────────────────────
+span	edge	──
+span	edgeLabel	 end 
+span	edge	────────────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── opt finish ─────────────────
+span	edge	──
+span	edgeLabel	 opt finish 
+span	edge	─────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	     ┌───────┐      │
+span	none	     
+span	border	┌───────┐
+span	none	      
+span	edge	│
+line	     │ final │      │
+span	none	     
+span	border	│
+span	none	 
+span	text	final
+span	none	 
+span	border	│
+span	none	      
+span	edge	│
+line	     └───────┘      │
+span	none	     
+span	border	└───────┘
+span	none	      
+span	edge	│
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	── end ────────────────────────
+span	edge	──
+span	edgeLabel	 end 
+span	edge	────────────────────────
+line	         │          │
+span	none	         
+span	edge	│
+span	none	          
+span	edge	│
+line	    ┌────┴───┐ ┌────┴───┐
+span	none	    
+span	border	┌────┴───┐
+span	none	 
+span	border	┌────┴───┐
+line	    │ Client │ │ Server │
+span	none	    
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Server
+span	none	 
+span	border	│
+line	    └────────┘ └────────┘
+span	none	    
+span	border	└────────┘
+span	none	 
+span	border	└────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	sequence-activation
+width	32
+line	┌────────┐    ┌────────┐
+span	border	┌────────┐
+span	none	    
+span	border	┌────────┐
+line	│ Client │    │ Server │
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	│
+span	none	    
+span	border	│
+span	none	 
+span	text	Server
+span	none	 
+span	border	│
+line	└────┬───┘    └────┬───┘
+span	border	└────┬───┘
+span	none	    
+span	border	└────┬───┘
+line	     │             │
+span	none	     
+span	edge	│
+span	none	             
+span	edge	│
+line	     │  1. begin   │
+span	none	     
+span	edge	│
+span	none	  
+span	text	1. begin
+span	none	   
+span	edge	│
+line	     ├────────────▶║
+span	none	     
+span	edge	├────────────▶║
+line	     │             ║
+span	none	     
+span	edge	│
+span	none	             
+span	edge	║
+line	     │             ╟──╮
+span	none	     
+span	edge	│
+span	none	             
+span	edge	╟──╮
+line	     │             ║  │ 2. check
+span	none	     
+span	edge	│
+span	none	             
+span	edge	║
+span	none	  
+span	edge	│
+span	none	 
+span	text	2. check
+line	     │             ║(─╯
+span	none	     
+span	edge	│
+span	none	             
+span	edge	║(─╯
+line	     │             ║
+span	none	     
+span	edge	│
+span	none	             
+span	edge	║
+line	     │   3. done   ║
+span	none	     
+span	edge	│
+span	none	   
+span	text	3. done
+span	none	   
+span	edge	║
+line	     │◄╌╌╌╌╌╌╌╌╌╌╌╌╢
+span	none	     
+span	edge	│◄╌╌╌╌╌╌╌╌╌╌╌╌╢
+line	     │             │
+span	none	     
+span	edge	│
+span	none	             
+span	edge	│
+line	     │     4.      │
+span	none	     
+span	edge	│
+span	none	     
+span	text	4.
+span	none	      
+span	edge	│
+line	     ╟────────────>│
+span	none	     
+span	edge	╟────────────>│
+line	     ║             │
+span	none	     
+span	edge	║
+span	none	             
+span	edge	│
+line	     ║5. "<final>" │
+span	none	     
+span	edge	║
+span	text	5. "<final>"
+span	none	 
+span	edge	│
+line	     ╟╌╌╌╌╌╌╌╌╌╌╌╌×│
+span	none	     
+span	edge	╟╌╌╌╌╌╌╌╌╌╌╌╌×│
+line	     │             │
+span	none	     
+span	edge	│
+span	none	             
+span	edge	│
+line	┌────┴───┐    ┌────┴───┐
+span	border	┌────┴───┐
+span	none	    
+span	border	┌────┴───┐
+line	│ Client │    │ Server │
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	│
+span	none	    
+span	border	│
+span	none	 
+span	text	Server
+span	none	 
+span	border	│
+line	└────────┘    └────────┘
+span	border	└────────┘
+span	none	    
+span	border	└────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	sequence-note-only
+width	13
+line	┌────────┐
+span	border	┌────────┐
+line	│ Client │
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	│
+line	└────┬───┘
+span	border	└────┬───┘
+line	     │
+span	none	     
+span	edge	│
+line	┌───────────┐
+span	border	┌───────────┐
+line	│ note only │
+span	border	│
+span	none	 
+span	text	note only
+span	none	 
+span	border	│
+line	└───────────┘
+span	border	└───────────┘
+line	     │
+span	none	     
+span	edge	│
+line	┌────┴───┐
+span	border	┌────┴───┐
+line	│ Client │
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	│
+line	└────────┘
+span	border	└────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	pie-fractions
+width	43
+line	                 请求分布
+span	none	                 
+span	title	请求分布
+line	无流量    ░░░░░░░░░░░░░░░░░░░░   0%  (0)
+span	text	无流量
+span	none	    
+span	border	░░░░░░░░░░░░░░░░░░░░
+span	none	 
+span	edgeLabel	  0%  (0)
+line	小流量    ▏░░░░░░░░░░░░░░░░░░░   0%  (0.1)
+span	text	小流量
+span	none	    
+span	edge	▏
+span	border	░░░░░░░░░░░░░░░░░░░
+span	none	 
+span	edgeLabel	  0%  (0.1)
+line	常规流量  ████████████████████ 100%  (99.9)
+span	text	常规流量
+span	none	  
+span	edge	████████████████████
+span	none	 
+span	edgeLabel	100%  (99.9)
+error	too_wide	the figure does not fit without truncating content
+diagram	git-inline
+width	25
+line	  ● two (feat)
+span	none	  
+span	edge	●
+span	none	 
+span	text	two
+span	none	 
+span	edgeLabel	(feat)
+line	┌─┘
+span	edge	┌─┘
+line	●   one;%% literal (main)
+span	edge	●
+span	none	   
+span	text	one;%% literal
+span	none	 
+span	edgeLabel	(main)
+error	too_wide	the figure does not fit without truncating content
+diagram	timeline-inline
+width	11
+line	── Plan ──
+span	edge	──
+span	title	 Plan 
+span	edge	──
+line	2026 ─ Ship
+span	text	2026
+span	none	 
+span	edge	─
+span	none	 
+span	edgeLabel	Ship
+error	too_wide	the figure does not fit without truncating content
+diagram	class-cardinalities
+width	12
+line	  ┌──────┐
+span	none	  
+span	border	┌──────┐
+line	  │ 读者 │
+span	none	  
+span	border	│
+span	none	 
+span	text	读者
+span	none	 
+span	border	│
+line	  └───┬──┘
+span	none	  
+span	border	└───┬──┘
+line	      │1
+span	none	      
+span	edge	│
+span	edgeLabel	1
+line	      │查找
+span	none	      
+span	edge	│
+span	edgeLabel	查找
+line	      ▼0..*
+span	none	      
+span	edge	▼
+span	edgeLabel	0..*
+line	┌──────────┐
+span	border	┌──────────┐
+line	│ Shelf<T> │
+span	border	│
+span	none	 
+span	text	Shelf<T>
+span	none	 
+span	border	│
+line	└─────◆────┘
+span	border	└─────
+span	edge	◆
+span	border	────┘
+line	      │*
+span	none	      
+span	edge	│
+span	edgeLabel	*
+line	      │收录
+span	none	      
+span	edge	│
+span	edgeLabel	收录
+line	      │1..*
+span	none	      
+span	edge	│
+span	edgeLabel	1..*
+line	  ┌───┴──┐
+span	none	  
+span	border	┌───┴──┐
+line	  │ Book │
+span	none	  
+span	border	│
+span	none	 
+span	text	Book
+span	none	 
+span	border	│
+line	  └──────┘
+span	none	  
+span	border	└──────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-cardinalities-rl
+width	63
+line	┌─────────┐0..1  holds   n┌────────┐*  implements   1┌────────┐
+span	border	┌─────────┐
+span	edgeLabel	0..1
+span	none	  
+span	edgeLabel	holds
+span	none	   
+span	edgeLabel	n
+span	border	┌────────┐
+span	edgeLabel	*
+span	none	  
+span	edgeLabel	implements
+span	none	   
+span	edgeLabel	1
+span	border	┌────────┐
+line	│ Session │◄──────────────┤ Client ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▷ Reader │
+span	border	│
+span	none	 
+span	text	Session
+span	none	 
+span	border	│
+span	edge	◄──────────────
+span	border	┤
+span	none	 
+span	text	Client
+span	none	 
+span	border	├
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▷
+span	none	 
+span	text	Reader
+span	none	 
+span	border	│
+line	└─────────┘               └────────┘                 └────────┘
+span	border	└─────────┘
+span	none	               
+span	border	└────────┘
+span	none	                 
+span	border	└────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-subgraph-nested
+width	12
+line	┌ Outer ───┐
+span	border	┌
+span	text	 Outer 
+span	border	───┐
+line	│ ┌ Inner ┐│
+span	border	│
+span	none	 
+span	border	┌
+span	text	 Inner 
+span	border	┐│
+line	│ │ ┌───┐ ││
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	┌───┐
+span	none	 
+span	border	││
+line	│ │ │ A │ ││
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	A
+span	none	 
+span	border	│
+span	none	 
+span	border	││
+line	│ │ └───┘ ││
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	└───┘
+span	none	 
+span	border	││
+line	│ └───────┘│
+span	border	│
+span	none	 
+span	border	└───────┘│
+line	└──────────┘
+span	border	└──────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-subgraph-links
+width	32
+line	            ┌───────┐
+span	none	            
+span	border	┌───────┐
+line	            │ Start │
+span	none	            
+span	border	│
+span	none	 
+span	text	Start
+span	none	 
+span	border	│
+line	            └───┬───┘
+span	none	            
+span	border	└───┬───┘
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	                ▼
+span	none	                
+span	edge	▼
+line	 ┌─────────────────────────────┐
+span	none	 
+span	border	┌─────────────────────────────┐
+line	 │ 发布组                      │
+span	none	 
+span	border	│
+span	text	 发布组 
+span	none	                     
+span	border	│
+line	 │ ┌ 构建组 ──┐                │
+span	none	 
+span	border	│
+span	none	 
+span	border	┌
+span	text	 构建组 
+span	border	──┐
+span	none	                
+span	border	│
+line	 │ │ ┌───────┐│                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	┌───────┐│
+span	none	                
+span	border	│
+line	 │ │ │ Build ││                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Build
+span	none	 
+span	border	││
+span	none	                
+span	border	│
+line	 │ │ └───┬───┘│                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	└───┬───┘│
+span	none	                
+span	border	│
+line	 │ │     │    │                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	│
+span	none	                
+span	border	│
+line	 │ │     │    │ 打包 ┌────────┐│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	│
+span	none	 
+span	edgeLabel	打包
+span	none	 
+span	border	┌────────┐│
+line	 │ │     │    ├─────▶│ Bundle ││
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	├
+span	edge	─────▶
+span	border	│
+span	none	 
+span	text	Bundle
+span	none	 
+span	border	││
+line	 │ │     │    │      └────────┘│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	│
+span	none	      
+span	border	└────────┘│
+line	 │ │     │    │                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	│
+span	none	                
+span	border	│
+line	 │ │     ▼    │                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	edge	▼
+span	none	    
+span	border	│
+span	none	                
+span	border	│
+line	 │ │  ┌─────┐ │                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	  
+span	border	┌─────┐
+span	none	 
+span	border	│
+span	none	                
+span	border	│
+line	 │ │  │ END │ │                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	text	END
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	                
+span	border	│
+line	 │ │  └─────┘ │                │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	  
+span	border	└─────┘
+span	none	 
+span	border	│
+span	none	                
+span	border	│
+line	 │ └──────────┘                │
+span	none	 
+span	border	│
+span	none	 
+span	border	└──────────┘
+span	none	                
+span	border	│
+line	 └──────────────┬──────────────┘
+span	none	 
+span	border	└──────────────┬──────────────┘
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	                │
+span	none	                
+span	edge	│
+line	               ┌┘
+span	none	               
+span	edge	┌┘
+line	               ▼
+span	none	               
+span	edge	▼
+line	            ┌──────┐
+span	none	            
+span	border	┌──────┐
+line	            │ Done │
+span	none	            
+span	border	│
+span	none	 
+span	text	Done
+span	none	 
+span	border	│
+line	            └──────┘
+span	none	            
+span	border	└──────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-metadata
+width	6
+line	 ┌───┐
+span	none	 
+span	border	┌───┐
+line	 │ A │
+span	none	 
+span	border	│
+span	none	 
+span	text	A
+span	none	 
+span	border	│
+line	 └─┬─┘
+span	none	 
+span	border	└─┬─┘
+line	   │
+span	none	   
+span	edge	│
+line	   ▼
+span	none	   
+span	edge	▼
+line	 ┌───┐
+span	none	 
+span	border	┌───┐
+line	 │ B │
+span	none	 
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+line	 └───┘
+span	none	 
+span	border	└───┘
+classDef	hot	fill	#f96
+classDef	hot	stroke	#333
+spanMetadata	0	1	hot	https://example.test/a
+spanMetadata	1	1	hot	https://example.test/a
+spanMetadata	1	2	hot	https://example.test/a
+spanMetadata	1	3	hot	https://example.test/a
+spanMetadata	1	4	hot	https://example.test/a
+spanMetadata	1	5	hot	https://example.test/a
+spanMetadata	2	1	hot	https://example.test/a
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-metadata
+width	22
+line	 ┌────────┐      ┌───┐
+span	none	 
+span	border	┌────────┐
+span	none	      
+span	border	┌───┐
+line	 │ 客户端 ├─────▶│ B │
+span	none	 
+span	border	│
+span	none	 
+span	text	客户端
+span	none	 
+span	border	├
+span	edge	─────▶
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+line	 └────────┘      └───┘
+span	none	 
+span	border	└────────┘
+span	none	      
+span	border	└───┘
+classDef	hot	fill	#f96
+spanMetadata	0	1	hot	/docs
+spanMetadata	1	1	hot	/docs
+spanMetadata	1	2	hot	/docs
+spanMetadata	1	3	hot	/docs
+spanMetadata	1	4	hot	/docs
+spanMetadata	1	5	hot	/docs
+spanMetadata	2	1	hot	/docs
+error	too_wide	the figure does not fit without truncating content
+diagram	class-complex-topology
+width	37
+line	┌───────────────┐ s1  owns
+span	border	┌───────────────┐
+span	none	 
+span	edgeLabel	s1
+span	none	  
+span	edgeLabel	owns
+line	│  Work.Model   ├◆────────────┐
+span	border	│
+span	none	  
+span	text	Work.Model
+span	none	   
+span	border	├
+span	edge	◆────────────┐
+line	│     Owner     │ s2  refresh │
+span	border	│
+span	none	     
+span	text	Owner
+span	none	     
+span	border	│
+span	none	 
+span	edgeLabel	s2
+span	none	  
+span	edgeLabel	refresh
+span	none	 
+span	edge	│
+line	├───────────────┼╌╌╌╌╌╌╌╌╌╌╌╌╌╪┐
+span	border	├───────────────┼
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╪┐
+line	│ +name: String │ t5          │╎
+span	border	│
+span	none	 
+span	text	+name: String
+span	none	 
+span	border	│
+span	none	 
+span	edgeLabel	t5
+span	none	          
+span	edge	│╎
+line	├───────────────┼◄────────────╪╪──┐
+span	border	├───────────────┼
+span	edge	◄────────────╪╪──┐
+line	│ +read()       │ s6  clones  │╎  │
+span	border	│
+span	none	 
+span	text	+read()
+span	none	       
+span	border	│
+span	none	 
+span	edgeLabel	s6
+span	none	  
+span	edgeLabel	clones
+span	none	  
+span	edge	│╎
+span	none	  
+span	edge	│
+line	│               ├─────────────╪╪──╪┐
+span	border	│
+span	none	               
+span	border	├
+span	edge	─────────────╪╪──╪┐
+line	│               │ t6          │╎  ││
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	t6
+span	none	          
+span	edge	│╎
+span	none	  
+span	edge	││
+line	│               ├─────────────╪╪──╪┘
+span	border	│
+span	none	               
+span	border	├
+span	edge	─────────────╪╪──╪┘
+line	└───────────────┘             │╎  │
+span	border	└───────────────┘
+span	none	             
+span	edge	│╎
+span	none	  
+span	edge	│
+line	                              │╎  │
+span	none	                              
+span	edge	│╎
+span	none	  
+span	edge	│
+line	┌───────────────┐ t1          │╎  │
+span	border	┌───────────────┐
+span	none	 
+span	edgeLabel	t1
+span	none	          
+span	edge	│╎
+span	none	  
+span	edge	│
+line	│  Work.Model   ├─────────────┘╎  │
+span	border	│
+span	none	  
+span	text	Work.Model
+span	none	   
+span	border	├
+span	edge	─────────────┘╎
+span	none	  
+span	edge	│
+line	│     Book      │ s3  writes   ╎  │
+span	border	│
+span	none	     
+span	text	Book
+span	none	      
+span	border	│
+span	none	 
+span	edgeLabel	s3
+span	none	  
+span	edgeLabel	writes
+span	none	   
+span	edge	╎
+span	none	  
+span	edge	│
+line	│               ├──────────────╪┐ │
+span	border	│
+span	none	               
+span	border	├
+span	edge	──────────────╪┐
+span	none	 
+span	edge	│
+line	│               │ s7  audits   ╎│ │
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	s7
+span	none	  
+span	edgeLabel	audits
+span	none	   
+span	edge	╎│
+span	none	 
+span	edge	│
+line	│               ├──────────────╪╪─╪─┐
+span	border	│
+span	none	               
+span	border	├
+span	edge	──────────────╪╪─╪─┐
+line	└───────────────┘              ╎│ │ │
+span	border	└───────────────┘
+span	none	              
+span	edge	╎│
+span	none	 
+span	edge	│
+span	none	 
+span	edge	│
+line	                               ╎│ │ │
+span	none	                               
+span	edge	╎│
+span	none	 
+span	edge	│
+span	none	 
+span	edge	│
+line	┌───────────────┐ t2           ╎│ │ │
+span	border	┌───────────────┐
+span	none	 
+span	edgeLabel	t2
+span	none	           
+span	edge	╎│
+span	none	 
+span	edge	│
+span	none	 
+span	edge	│
+line	│  Work.Model   ├◁╌╌╌╌╌╌╌╌╌╌╌╌╌┘│ │ │
+span	border	│
+span	none	  
+span	text	Work.Model
+span	none	   
+span	border	├
+span	edge	◁╌╌╌╌╌╌╌╌╌╌╌╌╌┘│
+span	none	 
+span	edge	│
+span	none	 
+span	edge	│
+line	│     Cache     │ s4  reads     │ │ │
+span	border	│
+span	none	     
+span	text	Cache
+span	none	     
+span	border	│
+span	none	 
+span	edgeLabel	s4
+span	none	  
+span	edgeLabel	reads
+span	none	     
+span	edge	│
+span	none	 
+span	edge	│
+span	none	 
+span	edge	│
+line	│               ├◇──────────────╪┐│ │
+span	border	│
+span	none	               
+span	border	├
+span	edge	◇──────────────╪┐│
+span	none	 
+span	edge	│
+line	└───────────────┘               │││ │
+span	border	└───────────────┘
+span	none	               
+span	edge	│││
+span	none	 
+span	edge	│
+line	                                │││ │
+span	none	                                
+span	edge	│││
+span	none	 
+span	edge	│
+line	┌───────────────┐ t3            │││ │
+span	border	┌───────────────┐
+span	none	 
+span	edgeLabel	t3
+span	none	            
+span	edge	│││
+span	none	 
+span	edge	│
+line	│  Work.Model   ├◄──────────────┘││ │
+span	border	│
+span	none	  
+span	text	Work.Model
+span	none	   
+span	border	├
+span	edge	◄──────────────┘││
+span	none	 
+span	edge	│
+line	│  «interface»  │ t4             ││ │
+span	border	│
+span	none	  
+span	text	«interface»
+span	none	  
+span	border	│
+span	none	 
+span	edgeLabel	t4
+span	none	             
+span	edge	││
+span	none	 
+span	edge	│
+line	│     Store     ├────────────────┘│ │
+span	border	│
+span	none	     
+span	text	Store
+span	none	     
+span	border	├
+span	edge	────────────────┘│
+span	none	 
+span	edge	│
+line	│               │ s5  returns     │ │
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	s5
+span	none	  
+span	edgeLabel	returns
+span	none	     
+span	edge	│
+span	none	 
+span	edge	│
+line	│               ├─────────────────┘ │
+span	border	│
+span	none	               
+span	border	├
+span	edge	─────────────────┘
+span	none	 
+span	edge	│
+line	│               │ t7                │
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	t7
+span	none	                
+span	edge	│
+line	│               ├◄──────────────────┘
+span	border	│
+span	none	               
+span	border	├
+span	edge	◄──────────────────┘
+line	└───────────────┘
+span	border	└───────────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-namespace
+width	12
+line	 ┌─────────┐
+span	none	 
+span	border	┌─────────┐
+line	 │ Example │
+span	none	 
+span	border	│
+span	none	 
+span	text	Example
+span	none	 
+span	border	│
+line	 │    A    │
+span	none	 
+span	border	│
+span	none	    
+span	text	A
+span	none	    
+span	border	│
+line	 └────┬────┘
+span	none	 
+span	border	└────┬────┘
+line	      │
+span	none	      
+span	edge	│
+line	      ▼
+span	none	      
+span	edge	▼
+line	 ┌─────────┐
+span	none	 
+span	border	┌─────────┐
+line	 │ Example │
+span	none	 
+span	border	│
+span	none	 
+span	text	Example
+span	none	 
+span	border	│
+line	 │    B    │
+span	none	 
+span	border	│
+span	none	    
+span	text	B
+span	none	    
+span	border	│
+line	 └─────────┘
+span	none	 
+span	border	└─────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-bidirectional
+width	17
+line	┌───┐ inherits
+span	border	┌───┐
+span	none	 
+span	edgeLabel	inherits
+line	│ A ├◁─────────┐
+span	border	│
+span	none	 
+span	text	A
+span	none	 
+span	border	├
+span	edge	◁─────────┐
+line	│   │          │
+span	border	│
+span	none	   
+span	border	│
+span	none	          
+span	edge	│
+line	│   ├◄─────────╪┐
+span	border	│
+span	none	   
+span	border	├
+span	edge	◄─────────╪┐
+line	└───┘          ││
+span	border	└───┘
+span	none	          
+span	edge	││
+line	               ││
+span	none	               
+span	edge	││
+line	┌───┐          ││
+span	border	┌───┐
+span	none	          
+span	edge	││
+line	│ B ├──────────┘│
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	├
+span	edge	──────────┘│
+line	│   │ calls     │
+span	border	│
+span	none	   
+span	border	│
+span	none	 
+span	edgeLabel	calls
+span	none	     
+span	edge	│
+line	│   ├───────────┘
+span	border	│
+span	none	   
+span	border	├
+span	edge	───────────┘
+line	└───┘
+span	border	└───┘
+error	too_wide	the figure does not fit without truncating content
+diagram	state-parallel
+width	50
+line	                       ╭───╮
+span	none	                       
+span	border	╭───╮
+line	                       │ ● │
+span	none	                       
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	                       ╰─┬─╯
+span	none	                       
+span	border	╰─┬─╯
+line	                         │
+span	none	                         
+span	edge	│
+line	                         ▼
+span	none	                         
+span	edge	▼
+line	 ┌ Active ───────────────────────────────────────┐
+span	none	 
+span	border	┌
+span	text	 Active 
+span	border	───────────────────────────────────────┐
+line	 │ ┌───────────────┐  ┌──────────┐               │
+span	none	 
+span	border	│
+span	none	 
+span	border	┌───────────────┐
+span	none	  
+span	border	┌──────────┐
+span	none	               
+span	border	│
+line	 │ │    ╭───╮      │  │   ╭───╮  │               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	    
+span	border	╭───╮
+span	none	      
+span	border	│
+span	none	  
+span	border	│
+span	none	   
+span	border	╭───╮
+span	none	  
+span	border	│
+span	none	               
+span	border	│
+line	 │ │    │ ● │      │  │   │ ● │  │               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	    
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+span	none	      
+span	border	│
+span	none	  
+span	border	│
+span	none	   
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	               
+span	border	│
+line	 │ │    ╰─┬─╯      │  │   ╰─┬─╯  │               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	    
+span	border	╰─┬─╯
+span	none	      
+span	border	│
+span	none	  
+span	border	│
+span	none	   
+span	border	╰─┬─╯
+span	none	  
+span	border	│
+span	none	               
+span	border	│
+line	 │ │      │        │  │     │    │               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	      
+span	edge	│
+span	none	        
+span	border	│
+span	none	  
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	│
+span	none	               
+span	border	│
+line	 │ │      ▼        │  │     ▼    │   ┌──────────┐│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	      
+span	edge	▼
+span	none	        
+span	border	│
+span	none	  
+span	border	│
+span	none	     
+span	edge	▼
+span	none	    
+span	border	│
+span	none	   
+span	border	┌──────────┐│
+line	 │ │ ╭─────────╮   │  │ ╭───────╮│   │╭────────╮││
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	╭─────────╮
+span	none	   
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╭───────╮│
+span	none	   
+span	border	│╭────────╮││
+line	 │ │ │ Waiting │   │  │ │ Quiet ││   ││ Health │││
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Waiting
+span	none	 
+span	border	│
+span	none	   
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Quiet
+span	none	 
+span	border	││
+span	none	   
+span	border	││
+span	none	 
+span	text	Health
+span	none	 
+span	border	│││
+line	 │ │ ╰────┬────╯   │  │ ╰───┬───╯│   │╰────────╯││
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	╰────┬────╯
+span	none	   
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╰───┬───╯│
+span	none	   
+span	border	│╰────────╯││
+line	 │ │      │        │  │     │    │   └──────────┘│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	      
+span	edge	│
+span	none	        
+span	border	│
+span	none	  
+span	border	│
+span	none	     
+span	edge	│
+span	none	    
+span	border	│
+span	none	   
+span	border	└──────────┘│
+line	 │ │      ▼request │  │     ▼log │               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	      
+span	edge	▼
+span	edgeLabel	request
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	     
+span	edge	▼
+span	edgeLabel	log
+span	none	 
+span	border	│
+span	none	               
+span	border	│
+line	 │ │ ╭─────────╮   │  │ ╭───────╮│               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	╭─────────╮
+span	none	   
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╭───────╮│
+span	none	               
+span	border	│
+line	 │ │ │ Serving │   │  │ │ Audit ││               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Serving
+span	none	 
+span	border	│
+span	none	   
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Audit
+span	none	 
+span	border	││
+span	none	               
+span	border	│
+line	 │ │ ╰─────────╯   │  │ ╰───────╯│               │
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	╰─────────╯
+span	none	   
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╰───────╯│
+span	none	               
+span	border	│
+line	 │ └───────────────┘  └──────────┘               │
+span	none	 
+span	border	│
+span	none	 
+span	border	└───────────────┘
+span	none	  
+span	border	└──────────┘
+span	none	               
+span	border	│
+line	 └───────────────────────┬───────────────────────┘
+span	none	 
+span	border	└───────────────────────┬───────────────────────┘
+line	                         │
+span	none	                         
+span	edge	│
+line	                         ▼
+span	none	                         
+span	edge	▼
+line	                       ╭───╮
+span	none	                       
+span	border	╭───╮
+line	                       │ ● │
+span	none	                       
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	                       ╰───╯
+span	none	                       
+span	border	╰───╯
+error	too_wide	the figure does not fit without truncating content
+diagram	state-parallel-lr
+width	41
+line	         ┌ Active ─────────────┐
+span	none	         
+span	border	┌
+span	text	 Active 
+span	border	─────────────┐
+line	         │┌──────────────────┐ │
+span	none	         
+span	border	│┌──────────────────┐
+span	none	 
+span	border	│
+line	         ││                  │ │
+span	none	         
+span	border	││
+span	none	                  
+span	border	│
+span	none	 
+span	border	│
+line	         ││╭───╮    ╭───────╮│ │
+span	none	         
+span	border	││╭───╮
+span	none	    
+span	border	╭───────╮│
+span	none	 
+span	border	│
+line	         │││ ● ├───▶│ Store ││ │
+span	none	         
+span	border	│││
+span	none	 
+span	text	●
+span	none	 
+span	border	├
+span	edge	───▶
+span	border	│
+span	none	 
+span	text	Store
+span	none	 
+span	border	││
+span	none	 
+span	border	│
+line	         ││╰───╯    ╰───────╯│ │
+span	none	         
+span	border	││╰───╯
+span	none	    
+span	border	╰───────╯│
+span	none	 
+span	border	│
+line	╭───╮    │└──────────────────┘ │    ╭───╮
+span	border	╭───╮
+span	none	    
+span	border	│└──────────────────┘
+span	none	 
+span	border	│
+span	none	    
+span	border	╭───╮
+line	│ ● ├───▶│                     ├───▶│ ● │
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	├
+span	edge	───▶
+span	border	│
+span	none	                     
+span	border	├
+span	edge	───▶
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	╰───╯    │┌───────────────────┐│    ╰───╯
+span	border	╰───╯
+span	none	    
+span	border	│┌───────────────────┐│
+span	none	    
+span	border	╰───╯
+line	         ││                   ││
+span	none	         
+span	border	││
+span	none	                   
+span	border	││
+line	         ││╭───╮    ╭────────╮││
+span	none	         
+span	border	││╭───╮
+span	none	    
+span	border	╭────────╮││
+line	         │││ ● ├───▶│ Worker │││
+span	none	         
+span	border	│││
+span	none	 
+span	text	●
+span	none	 
+span	border	├
+span	edge	───▶
+span	border	│
+span	none	 
+span	text	Worker
+span	none	 
+span	border	│││
+line	         ││╰───╯    ╰────────╯││
+span	none	         
+span	border	││╰───╯
+span	none	    
+span	border	╰────────╯││
+line	         │└───────────────────┘│
+span	none	         
+span	border	│└───────────────────┘│
+line	         └─────────────────────┘
+span	none	         
+span	border	└─────────────────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	gitgraph-labels
+width	29
+line	⊗   (main) [ship] ⇐ 发布 分支
+span	edge	⊗
+span	none	   
+span	edgeLabel	(main)
+span	none	 
+span	edgeLabel	[ship]
+span	none	 
+span	edgeLabel	⇐ 发布 分支
+line	├─┐
+span	edge	├─┐
+line	│ ◉ new 中 (发布 分支) []
+span	edge	│
+span	none	 
+span	edge	◉
+span	none	 
+span	text	new 中
+span	none	 
+span	edgeLabel	(发布 分支)
+span	none	 
+span	edgeLabel	[]
+line	├─┘
+span	edge	├─┘
+line	●   <A> B [v&2]
+span	edge	●
+span	none	   
+span	text	<A> B
+span	none	 
+span	edgeLabel	[v&2]
+error	too_wide	the figure does not fit without truncating content
+diagram	mindmap-labels
+width	27
+line	Project & plan
+span	text	Project & plan
+line	├── A < B
+span	edge	├── 
+span	text	A < B
+line	├── abcdefghijklmno中文中文
+span	edge	├── 
+span	text	abcdefghijklmno中文中文
+line	│   字moretext
+span	edge	│   
+span	text	字moretext
+line	├── Build snake_case
+span	edge	├── 
+span	text	Build snake_case
+line	└── a literal and line
+span	edge	└── 
+span	text	a literal and line
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-subgraph-member-cross
+width	16
+line	┌ Outer ────┐
+span	border	┌
+span	text	 Outer 
+span	border	────┐
+line	│┌ Inner ──┐│
+span	border	│┌
+span	text	 Inner 
+span	border	──┐│
+line	││┌───────┐││
+span	border	││┌───────┐││
+line	│││ Build │││
+span	border	│││
+span	none	 
+span	text	Build
+span	none	 
+span	border	│││
+line	││└───┬───┘││
+span	border	││└───┬───┘││
+line	││    │    ││
+span	border	││
+span	none	    
+span	edge	│
+span	none	    
+span	border	││
+line	││    ▼    ││
+span	border	││
+span	none	    
+span	edge	▼
+span	none	    
+span	border	││
+line	││┌───────┐││
+span	border	││┌───────┐││
+line	│││ Check │││
+span	border	│││
+span	none	 
+span	text	Check
+span	none	 
+span	border	│││
+line	││└───┬───┘││
+span	border	││└───┬───┘││
+line	││    │    ││
+span	border	││
+span	none	    
+span	edge	│
+span	none	    
+span	border	││
+line	│└────╪────┘│
+span	border	│└────╪────┘│
+line	│     │     │
+span	border	│
+span	none	     
+span	edge	│
+span	none	     
+span	border	│
+line	└─────╪─────┘
+span	border	└─────╪─────┘
+line	      │completed
+span	none	      
+span	edge	│
+span	edgeLabel	completed
+line	      ▼
+span	none	      
+span	edge	▼
+line	   ┌──────┐
+span	none	   
+span	border	┌──────┐
+line	   │ Ship │
+span	none	   
+span	border	│
+span	none	 
+span	text	Ship
+span	none	 
+span	border	│
+line	   └──────┘
+span	none	   
+span	border	└──────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-subgraph-sibling-cross
+width	41
+line	┌ Left ─────┐  ┌ Right ─────────────────┐
+span	border	┌
+span	text	 Left 
+span	border	─────┐
+span	none	  
+span	border	┌
+span	text	 Right 
+span	border	─────────────────┐
+line	│┌────────┐ │  │ ┌───────────┐  ┌──────┐│
+span	border	│┌────────┐
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	┌───────────┐
+span	none	  
+span	border	┌──────┐│
+line	││ Source ├╌╪╌╌╪▶│ Receiving ├─▶│ Sink ││
+span	border	││
+span	none	 
+span	text	Source
+span	none	 
+span	border	├
+span	edge	╌
+span	border	╪
+span	edge	╌╌
+span	border	╪
+span	edge	▶
+span	border	│
+span	none	 
+span	text	Receiving
+span	none	 
+span	border	├
+span	edge	─▶
+span	border	│
+span	none	 
+span	text	Sink
+span	none	 
+span	border	││
+line	│└────────┘ │  │ └───────────┘  └──┬───┘│
+span	border	│└────────┘
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	└───────────┘
+span	none	  
+span	border	└──┬───┘│
+line	│    ▲      │  │                   │    │
+span	border	│
+span	none	    
+span	edge	▲
+span	none	      
+span	border	│
+span	none	  
+span	border	│
+span	none	                   
+span	edge	│
+span	none	    
+span	border	│
+line	└────╪──────┘  └───────────────────╪────┘
+span	border	└────╪──────┘
+span	none	  
+span	border	└───────────────────╪────┘
+line	     └───────── response ──────────┘
+span	none	     
+span	edge	└─────────
+span	none	 
+span	edgeLabel	response
+span	none	 
+span	edge	──────────┘
+line	1. Source > Receiving: material
+span	text	1. Source > Receiving: 
+span	edgeLabel	material
+error	too_wide	the figure does not fit without truncating content
+diagram	class-metadata-duplicate
+width	8
+line	┌──────┐
+span	border	┌──────┐
+line	│ Same │
+span	border	│
+span	none	 
+span	text	Same
+span	none	 
+span	border	│
+line	└───┬──┘
+span	border	└───┬──┘
+line	    │
+span	none	    
+span	edge	│
+line	    ▼
+span	none	    
+span	edge	▼
+line	┌──────┐
+span	border	┌──────┐
+line	│ Same │
+span	border	│
+span	none	 
+span	text	Same
+span	none	 
+span	border	│
+line	└──────┘
+span	border	└──────┘
+classDef	hot	fill	#f96
+spanMetadata	0	0	hot	/a
+spanMetadata	1	0	hot	/a
+spanMetadata	1	1	hot	/a
+spanMetadata	1	2	hot	/a
+spanMetadata	1	3	hot	/a
+spanMetadata	1	4	hot	/a
+spanMetadata	2	0	hot	/a
+error	too_wide	the figure does not fit without truncating content
+diagram	pie-label-cleanup
+width	57
+line	A: & 热门                  ██████▋░░░░░░░░░░░░░  33%  (1)
+span	text	A: & 热门
+span	none	                  
+span	edge	██████▋
+span	border	░░░░░░░░░░░░░
+span	none	 
+span	edgeLabel	 33%  (1)
+line	abcdefghijklmnopqrstuvwxy  █████████████▍░░░░░░  67%  (2)
+span	text	abcdefghijklmnopqrstuvwxy
+span	none	  
+span	edge	█████████████▍
+span	border	░░░░░░
+span	none	 
+span	edgeLabel	 67%  (2)
+error	too_wide	the figure does not fit without truncating content
+diagram	timeline-label-cleanup
+width	35
+line	           ── Release ──
+span	none	           
+span	edge	──
+span	title	 Release 
+span	edge	──
+line	B & C
+span	title	B & C
+line	2026 ─ <Ship>
+span	text	2026
+span	none	 
+span	edge	─
+span	none	 
+span	edgeLabel	<Ship>
+line	2027 ─ abcdefghijklmnopqrstuvwxyz12
+span	text	2027
+span	none	 
+span	edge	─
+span	none	 
+span	edgeLabel	abcdefghijklmnopqrstuvwxyz12
+line	       345
+span	none	       
+span	edgeLabel	345
+error	too_wide	the figure does not fit without truncating content
+diagram	class-syntax-inline-body
+width	28
+line	┌──────────────────────────┐
+span	border	┌──────────────────────────┐
+line	│           Repo           │
+span	border	│
+span	none	           
+span	text	Repo
+span	none	           
+span	border	│
+line	├──────────────────────────┤
+span	border	├──────────────────────────┤
+line	│ +name: String            │
+span	border	│
+span	none	 
+span	text	+name: String
+span	none	            
+span	border	│
+line	├──────────────────────────┤
+span	border	├──────────────────────────┤
+line	│ +open(id: int) Result<T> │
+span	border	│
+span	none	 
+span	text	+open(id: int) Result<T>
+span	none	 
+span	border	│
+line	└─────────────┬────────────┘
+span	border	└─────────────┬────────────┘
+line	              │
+span	none	              
+span	edge	│
+line	              ▼uses
+span	none	              
+span	edge	▼
+span	edgeLabel	uses
+line	          ┌───────┐
+span	none	          
+span	border	┌───────┐
+line	          │ Other │
+span	none	          
+span	border	│
+span	none	 
+span	text	Other
+span	none	 
+span	border	│
+line	          └───────┘
+span	none	          
+span	border	└───────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-syntax-annotation
+width	16
+line	 ┌─────────────┐
+span	none	 
+span	border	┌─────────────┐
+line	 │ «interface» │
+span	none	 
+span	border	│
+span	none	 
+span	text	«interface»
+span	none	 
+span	border	│
+line	 │  Cache<T>   │
+span	none	 
+span	border	│
+span	none	  
+span	text	Cache<T>
+span	none	   
+span	border	│
+line	 └─────────────┘
+span	none	 
+span	border	└─────────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-syntax-label
+width	18
+line	 ┌──────────────┐
+span	none	 
+span	border	┌──────────────┐
+line	 │ API & worker │
+span	none	 
+span	border	│
+span	none	 
+span	text	API & worker
+span	none	 
+span	border	│
+line	 └───────┬──────┘
+span	none	 
+span	border	└───────┬──────┘
+line	         │
+span	none	         
+span	edge	│
+line	         ▼lookup
+span	none	         
+span	edge	▼
+span	edgeLabel	lookup
+line	 ┌───────────────┐
+span	none	 
+span	border	┌───────────────┐
+line	 │ Logical store │
+span	none	 
+span	border	│
+span	none	 
+span	text	Logical store
+span	none	 
+span	border	│
+line	 └───────────────┘
+span	none	 
+span	border	└───────────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	class-syntax-generics
+width	22
+line	┌────────────────────┐
+span	border	┌────────────────────┐
+line	│   io.Source<K,V>   │
+span	border	│
+span	none	   
+span	text	io.Source<K,V>
+span	none	   
+span	border	│
+line	├────────────────────┤
+span	border	├────────────────────┤
+line	│ +Map<K,V> lookup   │
+span	border	│
+span	none	 
+span	text	+Map<K,V> lookup
+span	none	   
+span	border	│
+line	├────────────────────┤
+span	border	├────────────────────┤
+line	│ +read() List<Item> │
+span	border	│
+span	none	 
+span	text	+read() List<Item>
+span	none	 
+span	border	│
+line	└──────────┬─────────┘
+span	border	└──────────┬─────────┘
+line	           │
+span	none	           
+span	edge	│
+line	           ▼stores
+span	none	           
+span	edge	▼
+span	edgeLabel	stores
+line	    ┌─────────────┐
+span	none	    
+span	border	┌─────────────┐
+line	    │ Type<T[][]> │
+span	none	    
+span	border	│
+span	none	 
+span	text	Type<T[][]>
+span	none	 
+span	border	│
+line	    └─────────────┘
+span	none	    
+span	border	└─────────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-v2-shapes
+width	14
+line	╭────────────╮
+span	border	╭────────────╮
+line	│ 库存, 北京 │
+span	border	│
+span	none	 
+span	text	库存, 北京
+span	none	 
+span	border	│
+line	╰────────────╯
+span	border	╰────────────╯
+line	
+line	╔═══════╗
+span	border	╔═══════╗
+line	║ 批准} ║
+span	border	║
+span	none	 
+span	text	批准}
+span	none	 
+span	border	║
+line	╚═══════╝
+span	border	╚═══════╝
+line	
+line	┌──────┐
+span	border	┌──────┐
+line	│ 回执 │
+span	border	│
+span	none	 
+span	text	回执
+span	none	 
+span	border	│
+line	└──────┘
+span	border	└──────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-v2-links
+width	23
+line	╔══════╗ 确认  ╭──────╮
+span	border	╔══════╗
+span	none	 
+span	edgeLabel	确认
+span	none	  
+span	border	╭──────╮
+line	║ 审核 o━━━━━━×│ 存储 │
+span	border	║
+span	none	 
+span	text	审核
+span	none	 
+span	edge	o━━━━━━×
+span	border	│
+span	none	 
+span	text	存储
+span	none	 
+span	border	│
+line	╚══════╝       ╰──────╯
+span	border	╚══════╝
+span	none	       
+span	border	╰──────╯
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-subgraph-mixed-axis
+width	23
+line	┌ 构建 ─────────────┐
+span	border	┌
+span	text	 构建 
+span	border	─────────────┐
+line	│                   │
+span	border	│
+span	none	                   
+span	border	│
+line	│┌──────┐  ┌───────┐│
+span	border	│┌──────┐
+span	none	  
+span	border	┌───────┐│
+line	││ Read ├─▶│ Check ││
+span	border	││
+span	none	 
+span	text	Read
+span	none	 
+span	border	├
+span	edge	─▶
+span	border	│
+span	none	 
+span	text	Check
+span	none	 
+span	border	││
+line	│└──────┘  └───┬───┘│
+span	border	│└──────┘
+span	none	  
+span	border	└───┬───┘│
+line	│              ╎    │
+span	border	│
+span	none	              
+span	edge	╎
+span	none	    
+span	border	│
+line	│              ╎    │
+span	border	│
+span	none	              
+span	edge	╎
+span	none	    
+span	border	│
+line	└──────────────╪────┘
+span	border	└──────────────╪────┘
+line	               ╎
+span	none	               
+span	edge	╎
+line	               ╎checked
+span	none	               
+span	edge	╎
+span	edgeLabel	checked
+line	               ╎
+span	none	               
+span	edge	╎
+line	    ┌ Report ──╪┐
+span	none	    
+span	border	┌
+span	text	 Report 
+span	border	──╪┐
+line	    │     ┌╌╌╌╌┘│
+span	none	    
+span	border	│
+span	none	     
+span	edge	┌╌╌╌╌┘
+span	border	│
+line	    │     ▼     │
+span	none	    
+span	border	│
+span	none	     
+span	edge	▼
+span	none	     
+span	border	│
+line	    │ ┌───────┐ │
+span	none	    
+span	border	│
+span	none	 
+span	border	┌───────┐
+span	none	 
+span	border	│
+line	    │ │ Write │ │
+span	none	    
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Write
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+line	    │ └───┬───┘ │
+span	none	    
+span	border	│
+span	none	 
+span	border	└───┬───┘
+span	none	 
+span	border	│
+line	    │     │     │
+span	none	    
+span	border	│
+span	none	     
+span	edge	│
+span	none	     
+span	border	│
+line	    │     ▼     │
+span	none	    
+span	border	│
+span	none	     
+span	edge	▼
+span	none	     
+span	border	│
+line	    │  ┌──────┐ │
+span	none	    
+span	border	│
+span	none	  
+span	border	┌──────┐
+span	none	 
+span	border	│
+line	    │  │ Done │ │
+span	none	    
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	text	Done
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+line	    │  └──────┘ │
+span	none	    
+span	border	│
+span	none	  
+span	border	└──────┘
+span	none	 
+span	border	│
+line	    └───────────┘
+span	none	    
+span	border	└───────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-subgraph-mixed-nested
+width	53
+line	           ┌ Area ──────────────────────┐
+span	none	           
+span	border	┌
+span	text	 Area 
+span	border	──────────────────────┐
+line	           │                            │
+span	none	           
+span	border	│
+span	none	                            
+span	border	│
+line	           │ ┌ Route ─────────────────┐ │
+span	none	           
+span	border	│
+span	none	 
+span	border	┌
+span	text	 Route 
+span	border	─────────────────┐
+span	none	 
+span	border	│
+line	┌───────┐  │ │ ┌───────┐  ┌──────────┐│ │
+span	border	┌───────┐
+span	none	  
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	┌───────┐
+span	none	  
+span	border	┌──────────┐│
+span	none	 
+span	border	│
+line	│ Start ├──╪─╪▶│ Parse ├─▶│ Validate ││ │
+span	border	│
+span	none	 
+span	text	Start
+span	none	 
+span	border	├
+span	edge	──
+span	border	╪
+span	edge	─
+span	border	╪
+span	edge	▶
+span	border	│
+span	none	 
+span	text	Parse
+span	none	 
+span	border	├
+span	edge	─▶
+span	border	│
+span	none	 
+span	text	Validate
+span	none	 
+span	border	││
+span	none	 
+span	border	│
+line	└───────┘  │ │ └───────┘  └────┬┬────┘│ │
+span	border	└───────┘
+span	none	  
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	border	└───────┘
+span	none	  
+span	border	└────┬┬────┘│
+span	none	 
+span	border	│
+line	    ▲      │ │                 ││     │ │
+span	none	    
+span	edge	▲
+span	none	      
+span	border	│
+span	none	 
+span	border	│
+span	none	                 
+span	edge	││
+span	none	     
+span	border	│
+span	none	 
+span	border	│
+line	    │      │ └─────────────────╪╪─────┘ │
+span	none	    
+span	edge	│
+span	none	      
+span	border	│
+span	none	 
+span	border	└─────────────────╪╪─────┘
+span	none	 
+span	border	│
+line	    └──────╪──── feedback ─────┼┘       │
+span	none	    
+span	edge	└──────
+span	border	╪
+span	edge	────
+span	none	 
+span	edgeLabel	feedback
+span	none	 
+span	edge	─────┼┘
+span	none	       
+span	border	│
+line	           │                   ▼        │
+span	none	           
+span	border	│
+span	none	                   
+span	edge	▼
+span	none	        
+span	border	│
+line	           │              ┌──────────┐  │  ┌────────┐
+span	none	           
+span	border	│
+span	none	              
+span	border	┌──────────┐
+span	none	  
+span	border	│
+span	none	  
+span	border	┌────────┐
+line	           │              │ Finalize ├──╪─▶│ Finish │
+span	none	           
+span	border	│
+span	none	              
+span	border	│
+span	none	 
+span	text	Finalize
+span	none	 
+span	border	├
+span	edge	──
+span	border	╪
+span	edge	─▶
+span	border	│
+span	none	 
+span	text	Finish
+span	none	 
+span	border	│
+line	           │              └──────────┘  │  └────────┘
+span	none	           
+span	border	│
+span	none	              
+span	border	└──────────┘
+span	none	  
+span	border	│
+span	none	  
+span	border	└────────┘
+line	           │                            │
+span	none	           
+span	border	│
+span	none	                            
+span	border	│
+line	           └────────────────────────────┘
+span	none	           
+span	border	└────────────────────────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-multi-endpoints
+width	36
+line	 ┌───────┐  x & y ┌───┐
+span	none	 
+span	border	┌───────┐
+span	none	  
+span	edgeLabel	x & y
+span	none	 
+span	border	┌───┐
+line	 │       ├───────▶│   ├─┐
+span	none	 
+span	border	│
+span	none	       
+span	border	├
+span	edge	───────▶
+span	border	│
+span	none	   
+span	border	├
+span	edge	─┐
+line	 │ a & b ├─┐┌────▶│ C │ │
+span	none	 
+span	border	│
+span	none	 
+span	text	a & b
+span	none	 
+span	border	├
+span	edge	─┐┌────▶
+span	border	│
+span	none	 
+span	text	C
+span	none	 
+span	border	│
+span	none	 
+span	edge	│
+line	 └───────┘┌╪┘     └───┘ │   ┌──────┐
+span	none	 
+span	border	└───────┘
+span	edge	┌╪┘
+span	none	     
+span	border	└───┘
+span	none	 
+span	edge	│
+span	none	   
+span	border	┌──────┐
+line	          ││            └──▶│      │
+span	none	          
+span	edge	││
+span	none	            
+span	edge	└──▶
+span	border	│
+span	none	      
+span	border	│
+line	          ││x & y       ┌──▶│ Echo │
+span	none	          
+span	edge	││
+span	edgeLabel	x & y
+span	none	       
+span	edge	┌──▶
+span	border	│
+span	none	 
+span	text	Echo
+span	none	 
+span	border	│
+line	  ╭─────╮ ││      ┌───┐ │   └──────┘
+span	none	  
+span	border	╭─────╮
+span	none	 
+span	edge	││
+span	none	      
+span	border	┌───┐
+span	none	 
+span	edge	│
+span	none	   
+span	border	└──────┘
+line	  │     ├─┘└─────▶│   ├─┘
+span	none	  
+span	border	│
+span	none	     
+span	border	├
+span	edge	─┘└─────▶
+span	border	│
+span	none	   
+span	border	├
+span	edge	─┘
+line	  │ bee ├─ x & y ▶│ D │
+span	none	  
+span	border	│
+span	none	 
+span	text	bee
+span	none	 
+span	border	├
+span	edge	─
+span	none	 
+span	edgeLabel	x & y
+span	none	 
+span	edge	▶
+span	border	│
+span	none	 
+span	text	D
+span	none	 
+span	border	│
+line	  ╰─────╯         └───┘
+span	none	  
+span	border	╰─────╯
+span	none	         
+span	border	└───┘
+line	3. bee → C: x & y
+span	text	3. bee
+span	none	 
+span	edge	→
+span	none	 
+span	text	C: 
+span	edgeLabel	x & y
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-multi-scoped
+width	13
+line	┌ Box ──────┐
+span	border	┌
+span	text	 Box 
+span	border	──────┐
+line	│   ┌────┐  │
+span	border	│
+span	none	   
+span	border	┌────┐
+span	none	  
+span	border	│
+line	│   │ In │  │
+span	border	│
+span	none	   
+span	border	│
+span	none	 
+span	text	In
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+line	│   └─┬──┘  │
+span	border	│
+span	none	   
+span	border	└─┬──┘
+span	none	  
+span	border	│
+line	│  ┌──┴──┐  │
+span	border	│
+span	none	  
+span	edge	┌──┴──┐
+span	none	  
+span	border	│
+line	│  ▼     ▼  │
+span	border	│
+span	none	  
+span	edge	▼
+span	none	     
+span	edge	▼
+span	none	  
+span	border	│
+line	│┌───┐ ┌───┐│
+span	border	│┌───┐
+span	none	 
+span	border	┌───┐│
+line	││ X │ │ Y ││
+span	border	││
+span	none	 
+span	text	X
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Y
+span	none	 
+span	border	││
+line	│└─┬─┘ └─┬─┘│
+span	border	│└─┬─┘
+span	none	 
+span	border	└─┬─┘│
+line	│  │     │  │
+span	border	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	│
+span	none	  
+span	border	│
+line	└──╪─────╪──┘
+span	border	└──╪─────╪──┘
+line	   └──┬──┘
+span	none	   
+span	edge	└──┬──┘
+line	      ▼
+span	none	      
+span	edge	▼
+line	   ┌─────┐
+span	none	   
+span	border	┌─────┐
+line	   │ Out │
+span	none	   
+span	border	│
+span	none	 
+span	text	Out
+span	none	 
+span	border	│
+line	   └─────┘
+span	none	   
+span	border	└─────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-multi-styled
+width	32
+line	 ┌─────────────┐
+span	none	 
+span	border	┌─────────────┐
+line	 │ source-node ├┐
+span	none	 
+span	border	│
+span	none	 
+span	text	source-node
+span	none	 
+span	border	├
+span	edge	┐
+line	 └─────────────┘│   ┌──────────┐
+span	none	 
+span	border	└─────────────┘
+span	edge	│
+span	none	   
+span	border	┌──────────┐
+line	                ├──▶│ end-node │
+span	none	                
+span	edge	├──▶
+span	border	│
+span	none	 
+span	text	end-node
+span	none	 
+span	border	│
+line	    ┌───────┐   │   └──────────┘
+span	none	    
+span	border	┌───────┐
+span	none	   
+span	edge	│
+span	none	   
+span	border	└──────────┘
+line	    │ other ├───┘
+span	none	    
+span	border	│
+span	none	 
+span	text	other
+span	none	 
+span	border	├
+span	edge	───┘
+line	    └───────┘
+span	none	    
+span	border	└───────┘
+classDef	hot	fill	#f96
+spanMetadata	0	1	hot	
+spanMetadata	1	1	hot	
+spanMetadata	1	2	hot	
+spanMetadata	1	3	hot	
+spanMetadata	1	4	hot	
+spanMetadata	1	5	hot	
+spanMetadata	2	1	hot	
+error	too_wide	the figure does not fit without truncating content
+diagram	class-metadata-identifiers
+width	26
+line	 ┌──────┐   ┌────────────┐
+span	none	 
+span	border	┌──────┐
+span	none	   
+span	border	┌────────────┐
+line	 │ 服务 │   │ alpha.beta │
+span	none	 
+span	border	│
+span	none	 
+span	text	服务
+span	none	 
+span	border	│
+span	none	   
+span	border	│
+span	none	 
+span	text	alpha.beta
+span	none	 
+span	border	│
+line	 └──────┘   └────────────┘
+span	none	 
+span	border	└──────┘
+span	none	   
+span	border	└────────────┘
+classDef	cool	fill	#36a
+classDef	hot	fill	#f96
+spanMetadata	0	1	hot	/service
+spanMetadata	0	3	cool	
+spanMetadata	1	1	hot	/service
+spanMetadata	1	2	hot	/service
+spanMetadata	1	3	hot	/service
+spanMetadata	1	4	hot	/service
+spanMetadata	1	5	hot	/service
+spanMetadata	1	7	cool	
+spanMetadata	1	8	cool	
+spanMetadata	1	9	cool	
+spanMetadata	1	10	cool	
+spanMetadata	1	11	cool	
+spanMetadata	2	1	hot	/service
+spanMetadata	2	3	cool	
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-multi-dense
+width	23
+line	    ┌───┐         ┌───┐
+span	none	    
+span	border	┌───┐
+span	none	         
+span	border	┌───┐
+line	    │   o────────×│   │
+span	none	    
+span	border	│
+span	none	   
+span	edge	o────────×
+span	border	│
+span	none	   
+span	border	│
+line	    │ A │         │ C │
+span	none	    
+span	border	│
+span	none	 
+span	text	A
+span	none	 
+span	border	│
+span	none	         
+span	border	│
+span	none	 
+span	text	C
+span	none	 
+span	border	│
+line	    │   o────┐┌──×│   │
+span	none	    
+span	border	│
+span	none	   
+span	edge	o────┐┌──×
+span	border	│
+span	none	   
+span	border	│
+line	    └───┘    ││   └───┘
+span	none	    
+span	border	└───┘
+span	none	    
+span	edge	││
+span	none	   
+span	border	└───┘
+line	             ││
+span	none	             
+span	edge	││
+line	             ││
+span	none	             
+span	edge	││
+line	             ││
+span	none	             
+span	edge	││
+line	    ┌───┐   ┌╪┘   ┌───┐
+span	none	    
+span	border	┌───┐
+span	none	   
+span	edge	┌╪┘
+span	none	   
+span	border	┌───┐
+line	    │   o───┘└───×│   │
+span	none	    
+span	border	│
+span	none	   
+span	edge	o───┘└───×
+span	border	│
+span	none	   
+span	border	│
+line	    │ B │         │ D │
+span	none	    
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+span	none	         
+span	border	│
+span	none	 
+span	text	D
+span	none	 
+span	border	│
+line	    │   o────────×│   │
+span	none	    
+span	border	│
+span	none	   
+span	edge	o────────×
+span	border	│
+span	none	   
+span	border	│
+line	    └───┘         └───┘
+span	none	    
+span	border	└───┘
+span	none	         
+span	border	└───┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-multi-4x4
+width	29
+line	                        ┌───┐
+span	none	                        
+span	border	┌───┐
+line	┌───┐                ┌─▶│   │
+span	border	┌───┐
+span	none	                
+span	edge	┌─▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├────────────────┘  │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	────────────────┘
+span	none	  
+span	border	│
+span	none	   
+span	border	│
+line	│   │          ┌───────▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	          
+span	edge	┌───────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├─────────┐│        │ W │
+span	border	│
+span	none	   
+span	border	├
+span	edge	─────────┐│
+span	none	        
+span	border	│
+span	none	 
+span	text	W
+span	none	 
+span	border	│
+line	│ A │         ││┌──────▶│   │
+span	border	│
+span	none	 
+span	text	A
+span	none	 
+span	border	│
+span	none	         
+span	edge	││┌──────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├────────┐│││       │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	────────┐│││
+span	none	       
+span	border	│
+span	none	   
+span	border	│
+line	│   │        ││││ ┌────▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	        
+span	edge	││││
+span	none	 
+span	edge	┌────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├───────┐││││ │     └───┘
+span	border	│
+span	none	   
+span	border	├
+span	edge	───────┐││││
+span	none	 
+span	edge	│
+span	none	     
+span	border	└───┘
+line	└───┘       │││││ │
+span	border	└───┘
+span	none	       
+span	edge	│││││
+span	none	 
+span	edge	│
+line	            │││││ │
+span	none	            
+span	edge	│││││
+span	none	 
+span	edge	│
+line	            │││││ │
+span	none	            
+span	edge	│││││
+span	none	 
+span	edge	│
+line	            │││││ │     ┌───┐
+span	none	            
+span	edge	│││││
+span	none	 
+span	edge	│
+span	none	     
+span	border	┌───┐
+line	┌───┐       ││└╪╪─╪────▶│   │
+span	border	┌───┐
+span	none	       
+span	edge	││└╪╪─╪────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├───────╪╪─┘│ │     │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	───────╪╪─┘│
+span	none	 
+span	edge	│
+span	none	     
+span	border	│
+span	none	   
+span	border	│
+line	│   │      ┌╪╪──╪─╪────▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	      
+span	edge	┌╪╪──╪─╪────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├──────┘││  │ │     │ X │
+span	border	│
+span	none	   
+span	border	├
+span	edge	──────┘││
+span	none	  
+span	edge	│
+span	none	 
+span	edge	│
+span	none	     
+span	border	│
+span	none	 
+span	text	X
+span	none	 
+span	border	│
+line	│ B │       ││  │┌╪────▶│   │
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+span	none	       
+span	edge	││
+span	none	  
+span	edge	│┌╪────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├─────┐ ││  │││     │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	─────┐
+span	none	 
+span	edge	││
+span	none	  
+span	edge	│││
+span	none	     
+span	border	│
+span	none	   
+span	border	│
+line	│   │     │ ││  │││┌───▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	     
+span	edge	│
+span	none	 
+span	edge	││
+span	none	  
+span	edge	│││┌───▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├────┐│ ││  ││││    └───┘
+span	border	│
+span	none	   
+span	border	├
+span	edge	────┐│
+span	none	 
+span	edge	││
+span	none	  
+span	edge	││││
+span	none	    
+span	border	└───┘
+line	└───┘    ││ ││  ││││
+span	border	└───┘
+span	none	    
+span	edge	││
+span	none	 
+span	edge	││
+span	none	  
+span	edge	││││
+line	         ││ ││  ││││
+span	none	         
+span	edge	││
+span	none	 
+span	edge	││
+span	none	  
+span	edge	││││
+line	         ││ ││  ││││
+span	none	         
+span	edge	││
+span	none	 
+span	edge	││
+span	none	  
+span	edge	││││
+line	         ││ ││  ││││    ┌───┐
+span	none	         
+span	edge	││
+span	none	 
+span	edge	││
+span	none	  
+span	edge	││││
+span	none	    
+span	border	┌───┐
+line	┌───┐    ││ │└──╪╪╪╪───▶│   │
+span	border	┌───┐
+span	none	    
+span	edge	││
+span	none	 
+span	edge	│└──╪╪╪╪───▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├────╪╪─╪───┘│││    │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	────╪╪─╪───┘│││
+span	none	    
+span	border	│
+span	none	   
+span	border	│
+line	│   │    │└─╪────╪╪╪───▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	    
+span	edge	│└─╪────╪╪╪───▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├────╪──╪────┘││    │ Y │
+span	border	│
+span	none	   
+span	border	├
+span	edge	────╪──╪────┘││
+span	none	    
+span	border	│
+span	none	 
+span	text	Y
+span	none	 
+span	border	│
+line	│ C │   ┌╪──╪─────╪╪───▶│   │
+span	border	│
+span	none	 
+span	text	C
+span	none	 
+span	border	│
+span	none	   
+span	edge	┌╪──╪─────╪╪───▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├───┘│  │     ││    │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	───┘│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	││
+span	none	    
+span	border	│
+span	none	   
+span	border	│
+line	│   │    │  │     ││┌──▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	    
+span	edge	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	││┌──▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├──┐ │  │     │││   └───┘
+span	border	│
+span	none	   
+span	border	├
+span	edge	──┐
+span	none	 
+span	edge	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	│││
+span	none	   
+span	border	└───┘
+line	└───┘  │ │  │     │││
+span	border	└───┘
+span	none	  
+span	edge	│
+span	none	 
+span	edge	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	│││
+line	       │ │  │     │││
+span	none	       
+span	edge	│
+span	none	 
+span	edge	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	│││
+line	       │ │  │     │││
+span	none	       
+span	edge	│
+span	none	 
+span	edge	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	│││
+line	       │ │  │     │││   ┌───┐
+span	none	       
+span	edge	│
+span	none	 
+span	edge	│
+span	none	  
+span	edge	│
+span	none	     
+span	edge	│││
+span	none	   
+span	border	┌───┐
+line	┌───┐  │ │  └─────╪╪╪──▶│   │
+span	border	┌───┐
+span	none	  
+span	edge	│
+span	none	 
+span	edge	│
+span	none	  
+span	edge	└─────╪╪╪──▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├──╪─╪────────┘││   │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	──╪─╪────────┘││
+span	none	   
+span	border	│
+span	none	   
+span	border	│
+line	│   │  │ └─────────╪╪──▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	  
+span	edge	│
+span	none	 
+span	edge	└─────────╪╪──▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├──╪───────────┘│   │ Z │
+span	border	│
+span	none	   
+span	border	├
+span	edge	──╪───────────┘│
+span	none	   
+span	border	│
+span	none	 
+span	text	Z
+span	none	 
+span	border	│
+line	│ D │  └────────────╪──▶│   │
+span	border	│
+span	none	 
+span	text	D
+span	none	 
+span	border	│
+span	none	  
+span	edge	└────────────╪──▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├───────────────┘   │   │
+span	border	│
+span	none	   
+span	border	├
+span	edge	───────────────┘
+span	none	   
+span	border	│
+span	none	   
+span	border	│
+line	│   │ ┌────────────────▶│   │
+span	border	│
+span	none	   
+span	border	│
+span	none	 
+span	edge	┌────────────────▶
+span	border	│
+span	none	   
+span	border	│
+line	│   ├─┘                 └───┘
+span	border	│
+span	none	   
+span	border	├
+span	edge	─┘
+span	none	                 
+span	border	└───┘
+line	└───┘
+span	border	└───┘
+error	too_wide	the figure does not fit without truncating content
+diagram	state-metadata
+width	12
+line	 ╭─────────╮
+span	none	 
+span	border	╭─────────╮
+line	 │ Loading │
+span	none	 
+span	border	│
+span	none	 
+span	text	Loading
+span	none	 
+span	border	│
+line	 ╰────┬────╯
+span	none	 
+span	border	╰────┬────╯
+line	      │
+span	none	      
+span	edge	│
+line	      ▼
+span	none	      
+span	edge	▼
+line	  ╭──────╮
+span	none	  
+span	border	╭──────╮
+line	  │ Done │
+span	none	  
+span	border	│
+span	none	 
+span	text	Done
+span	none	 
+span	border	│
+line	  ╰──────╯
+span	none	  
+span	border	╰──────╯
+classDef	cool	fill	blue
+classDef	hot	fill	red
+classDef	hot	stroke	#333
+spanMetadata	0	1	hot	
+spanMetadata	1	1	hot	
+spanMetadata	1	2	hot	
+spanMetadata	1	3	hot	
+spanMetadata	1	4	hot	
+spanMetadata	1	5	hot	
+spanMetadata	2	1	hot	
+spanMetadata	5	1	cool	
+spanMetadata	6	1	cool	
+spanMetadata	6	2	cool	
+spanMetadata	6	3	cool	
+spanMetadata	6	4	cool	
+spanMetadata	6	5	cool	
+spanMetadata	7	1	cool	
+error	too_wide	the figure does not fit without truncating content
+diagram	state-metadata-nested
+width	38
+line	                 ╭───╮
+span	none	                 
+span	border	╭───╮
+line	                 │ ● │
+span	none	                 
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	                 ╰─┬─╯
+span	none	                 
+span	border	╰─┬─╯
+line	                   │
+span	none	                   
+span	edge	│
+line	                   ▼
+span	none	                   
+span	edge	▼
+line	┌ Work ──────────────────────────────┐
+span	border	┌
+span	text	 Work 
+span	border	──────────────────────────────┐
+line	│ ┌───────────────────────┐  ┌──────┐│
+span	border	│
+span	none	 
+span	border	┌───────────────────────┐
+span	none	  
+span	border	┌──────┐
+span	border	│
+line	│ │╭────────────╮         │  │ ╭───╮││
+span	border	│
+span	none	 
+span	border	│
+span	border	╭────────────╮
+span	none	         
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╭───╮
+span	border	│
+span	border	│
+line	│ ││ Start here │         │  │ │ C │││
+span	border	│
+span	none	 
+span	border	│
+span	border	│
+span	none	 
+span	text	Start here
+span	none	 
+span	border	│
+span	none	         
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	C
+span	none	 
+span	border	│
+span	border	│
+span	border	│
+line	│ │╰──────┬─────╯         │  │ ╰─┬─╯││
+span	border	│
+span	none	 
+span	border	│
+span	border	╰──────┬─────╯
+span	none	         
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╰─┬─╯
+span	border	│
+span	border	│
+line	│ │       │               │  │   │  ││
+span	border	│
+span	none	 
+span	border	│
+span	none	       
+span	edge	│
+span	none	               
+span	border	│
+span	none	  
+span	border	│
+span	none	   
+span	edge	│
+span	none	  
+span	border	│
+span	border	│
+line	│ │       ▼keep:::literal │  │   ▼  ││
+span	border	│
+span	none	 
+span	border	│
+span	none	       
+span	edge	▼
+span	edgeLabel	keep:::literal
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	   
+span	edge	▼
+span	none	  
+span	border	│
+span	border	│
+line	│ │     ╭───╮             │  │ ╭───╮││
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	border	╭───╮
+span	none	             
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╭───╮│
+span	border	│
+line	│ │     │ B │             │  │ │ D │││
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+span	none	             
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	D
+span	none	 
+span	border	││
+span	border	│
+line	│ │     ╰───╯             │  │ ╰───╯││
+span	border	│
+span	none	 
+span	border	│
+span	none	     
+span	border	╰───╯
+span	none	             
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	border	╰───╯│
+span	border	│
+line	│ └───────────────────────┘  └──────┘│
+span	border	│
+span	none	 
+span	border	└───────────────────────┘
+span	none	  
+span	border	└──────┘
+span	border	│
+line	└────────────────────────────────────┘
+span	border	└────────────────────────────────────┘
+classDef	cool	fill	blue
+classDef	hot	fill	red
+classDef	outer	fill	green
+spanMetadata	5	0	outer	
+spanMetadata	5	1	outer	
+spanMetadata	5	2	outer	
+spanMetadata	6	0	outer	
+spanMetadata	6	5	outer	
+spanMetadata	7	0	outer	
+spanMetadata	7	3	hot	
+spanMetadata	7	9	cool	
+spanMetadata	7	11	outer	
+spanMetadata	8	0	outer	
+spanMetadata	8	3	hot	
+spanMetadata	8	4	hot	
+spanMetadata	8	5	hot	
+spanMetadata	8	6	hot	
+spanMetadata	8	7	hot	
+spanMetadata	8	13	cool	
+spanMetadata	8	14	cool	
+spanMetadata	8	15	cool	
+spanMetadata	8	16	cool	
+spanMetadata	8	17	cool	
+spanMetadata	8	19	outer	
+spanMetadata	9	0	outer	
+spanMetadata	9	3	hot	
+spanMetadata	9	9	cool	
+spanMetadata	9	11	outer	
+spanMetadata	10	0	outer	
+spanMetadata	10	13	outer	
+spanMetadata	11	0	outer	
+spanMetadata	11	14	outer	
+spanMetadata	12	0	outer	
+spanMetadata	12	11	outer	
+spanMetadata	13	0	outer	
+spanMetadata	13	19	outer	
+spanMetadata	14	0	outer	
+spanMetadata	14	11	outer	
+spanMetadata	15	0	outer	
+spanMetadata	15	5	outer	
+spanMetadata	16	0	outer	
+error	too_wide	the figure does not fit without truncating content
+diagram	state-cross-scopes
+width	21
+line	  ┌ Work ┐
+span	none	  
+span	border	┌
+span	text	 Work 
+span	border	┐
+line	  │╭───╮ │
+span	none	  
+span	border	│╭───╮
+span	none	 
+span	border	│
+line	  ││ A │◄╪─┐
+span	none	  
+span	border	││
+span	none	 
+span	text	A
+span	none	 
+span	border	│
+span	edge	◄
+span	border	╪
+span	edge	─┐
+line	  │╰─┬─╯ │ │
+span	none	  
+span	border	│╰─┬─╯
+span	none	 
+span	border	│
+span	none	 
+span	edge	│
+line	  │  │   │ │
+span	none	  
+span	border	│
+span	none	  
+span	edge	│
+span	none	   
+span	border	│
+span	none	 
+span	edge	│
+line	  │  ▼   │ │
+span	none	  
+span	border	│
+span	none	  
+span	edge	▼
+span	none	   
+span	border	│
+span	none	 
+span	edge	│
+line	  │╭───╮ │ │
+span	none	  
+span	border	│╭───╮
+span	none	 
+span	border	│
+span	none	 
+span	edge	│
+line	  ││ B │ │ │
+span	none	  
+span	border	││
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	edge	│
+line	  │╰─┬─╯ │ │
+span	none	  
+span	border	│╰─┬─╯
+span	none	 
+span	border	│
+span	none	 
+span	edge	│
+line	  │  │   │ │
+span	none	  
+span	border	│
+span	none	  
+span	edge	│
+span	none	   
+span	border	│
+span	none	 
+span	edge	│
+line	  └──╪───┘ │
+span	none	  
+span	border	└──╪───┘
+span	none	 
+span	edge	│
+line	     │     │
+span	none	     
+span	edge	│
+span	none	     
+span	edge	│
+line	     ▼     │
+span	none	     
+span	edge	▼
+span	none	     
+span	edge	│
+line	╭─────────╮│
+span	border	╭─────────╮
+span	edge	│
+line	│ Outside ├┘
+span	border	│
+span	none	 
+span	text	Outside
+span	none	 
+span	border	├
+span	edge	┘
+line	╰─────────╯
+span	border	╰─────────╯
+line	1. A > B: run
+span	text	1. A > B: 
+span	edgeLabel	run
+line	2. Outside > A: enter
+span	text	2. Outside > A: 
+span	edgeLabel	enter
+line	3. B > Outside: leave
+span	text	3. B > Outside: 
+span	edgeLabel	leave
+error	too_wide	the figure does not fit without truncating content
+diagram	state-cross-mixed
+width	25
+line	         ╭───╮
+span	none	         
+span	border	╭───╮
+line	         │ ● │
+span	none	         
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	         ╰─┬─╯
+span	none	         
+span	border	╰─┬─╯
+line	           │
+span	none	           
+span	edge	│
+line	           ▼
+span	none	           
+span	edge	▼
+line	┌ Work ───────────────┐
+span	border	┌
+span	text	 Work 
+span	border	───────────────┐
+line	│╭────────────╮  ╭───╮│
+span	border	│
+span	border	╭────────────╮
+span	none	  
+span	border	╭───╮│
+line	││ Start here ├─▶│ B ││
+span	border	│
+span	border	│
+span	none	 
+span	text	Start here
+span	none	 
+span	border	├
+span	edge	─▶
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	││
+line	│╰────────────╯  ╰─┬─╯│
+span	border	│
+span	border	╰────────────╯
+span	none	  
+span	border	╰─┬─╯│
+line	│                  │  │
+span	border	│
+span	none	                  
+span	edge	│
+span	none	  
+span	border	│
+line	└──────────────────╪──┘
+span	border	└──────────────────╪──┘
+line	                   │leave
+span	none	                   
+span	edge	│
+span	edgeLabel	leave
+line	                   ▼
+span	none	                   
+span	edge	▼
+line	              ╭─────────╮
+span	none	              
+span	border	╭─────────╮
+line	              │ Outside │
+span	none	              
+span	border	│
+span	none	 
+span	text	Outside
+span	none	 
+span	border	│
+line	              ╰─────────╯
+span	none	              
+span	border	╰─────────╯
+classDef	hot	fill	red
+spanMetadata	6	1	hot	
+spanMetadata	7	1	hot	
+spanMetadata	7	2	hot	
+spanMetadata	7	3	hot	
+spanMetadata	7	4	hot	
+spanMetadata	7	5	hot	
+spanMetadata	8	1	hot	
+error	too_wide	the figure does not fit without truncating content
+diagram	state-descriptions
+width	22
+line	 ╭───────────────────╮
+span	none	 
+span	border	╭───────────────────╮
+line	 │ Queueing Retrying │
+span	none	 
+span	border	│
+span	none	 
+span	text	Queueing Retrying
+span	none	 
+span	border	│
+line	 ╰─────────┬─────────╯
+span	none	 
+span	border	╰─────────┬─────────╯
+line	           │
+span	none	           
+span	edge	│
+line	           ▼
+span	none	           
+span	edge	▼
+line	         ╭───╮
+span	none	         
+span	border	╭───╮
+line	         │ B │
+span	none	         
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+line	         ╰───╯
+span	none	         
+span	border	╰───╯
+error	too_wide	the figure does not fit without truncating content
+diagram	er-encoded-attributes
+width	30
+line	 ┌───────────────────────────┐
+span	none	 
+span	border	┌───────────────────────────┐
+line	 │           User            │
+span	none	 
+span	border	│
+span	none	           
+span	text	User
+span	none	            
+span	border	│
+line	 ├───────────────────────────┤
+span	none	 
+span	border	├───────────────────────────┤
+line	 │ string[] tags             │
+span	none	 
+span	border	│
+span	none	 
+span	text	string[] tags
+span	none	             
+span	border	│
+line	 │ string email PK,UK "mail" │
+span	none	 
+span	border	│
+span	none	 
+span	text	string email PK,UK "mail"
+span	none	 
+span	border	│
+line	 └─────────────┬─────────────┘
+span	none	 
+span	border	└─────────────┬─────────────┘
+line	               │1
+span	none	               
+span	edge	│
+span	edgeLabel	1
+line	               │uses & serves
+span	none	               
+span	edge	│
+span	edgeLabel	uses & serves
+line	               │*
+span	none	               
+span	edge	│
+span	edgeLabel	*
+line	             ┌─┴─┐
+span	none	             
+span	border	┌─┴─┐
+line	             │ B │
+span	none	             
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+line	             └───┘
+span	none	             
+span	border	└───┘
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-han-link
+width	26
+line	 ┌─────────┐      ┌──────┐
+span	none	 
+span	border	┌─────────┐
+span	none	      
+span	border	┌──────┐
+line	 │ 服务-主 ├─────▶│ 客户 │
+span	none	 
+span	border	│
+span	none	 
+span	text	服务-主
+span	none	 
+span	border	├
+span	edge	─────▶
+span	border	│
+span	none	 
+span	text	客户
+span	none	 
+span	border	│
+line	 └─────────┘      └──────┘
+span	none	 
+span	border	└─────────┘
+span	none	      
+span	border	└──────┘
+spanMetadata	0	1		https://example.test/docs
+spanMetadata	1	1		https://example.test/docs
+spanMetadata	1	2		https://example.test/docs
+spanMetadata	1	3		https://example.test/docs
+spanMetadata	1	4		https://example.test/docs
+spanMetadata	1	5		https://example.test/docs
+spanMetadata	2	1		https://example.test/docs
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-label-markup
+width	26
+line	 ┌────────────┐      ┌───┐
+span	none	 
+span	border	┌────────────┐
+span	none	      
+span	border	┌───┐
+line	 │ A & B Next ├─────▶│ B │
+span	none	 
+span	border	│
+span	none	 
+span	text	A & B Next
+span	none	 
+span	border	├
+span	edge	─────▶
+span	border	│
+span	none	 
+span	text	B
+span	none	 
+span	border	│
+line	 └────────────┘      └───┘
+span	none	 
+span	border	└────────────┘
+span	none	      
+span	border	└───┘
+line	1. A & B Next → B: <tag>
+span	text	1. A & B Next
+span	none	 
+span	edge	→
+span	none	 
+span	text	B: 
+span	edgeLabel	<tag>
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-unicode
+width	33
+line	┌─────────┐ naïve ✓  ┌──────────┐
+span	border	┌─────────┐
+span	none	 
+span	edgeLabel	naïve ✓
+span	none	  
+span	border	┌──────────┐
+line	│ é 👩‍💻 🇯🇵 ├─────────▶│ ひらがな │
+span	border	│
+span	none	 
+span	text	é 👩‍💻 🇯🇵
+span	none	 
+span	border	├
+span	edge	─────────▶
+span	border	│
+span	none	 
+span	text	ひらがな
+span	none	 
+span	border	│
+line	└─────────┘          └──────────┘
+span	border	└─────────┘
+span	none	          
+span	border	└──────────┘
+spanMetadata	0	0		https://example.test/unicode
+spanMetadata	1	0		https://example.test/unicode
+spanMetadata	1	1		https://example.test/unicode
+spanMetadata	1	2		https://example.test/unicode
+spanMetadata	1	3		https://example.test/unicode
+spanMetadata	1	4		https://example.test/unicode
+spanMetadata	2	0		https://example.test/unicode
+error	too_wide	the figure does not fit without truncating content
+diagram	state-unicode-nested
+width	16
+line	      ╭───╮
+span	none	      
+span	border	╭───╮
+line	      │ ● │
+span	none	      
+span	border	│
+span	none	 
+span	text	●
+span	none	 
+span	border	│
+line	      ╰─┬─╯
+span	none	      
+span	border	╰─┬─╯
+line	        │
+span	none	        
+span	edge	│
+line	        ▼
+span	none	        
+span	edge	▼
+line	 ┌ Work ───────┐
+span	none	 
+span	border	┌
+span	text	 Work 
+span	border	───────┐
+line	 │  ╭─────╮    │
+span	none	 
+span	border	│
+span	none	  
+span	border	╭─────╮
+span	none	    
+span	border	│
+line	 │  │ é👩‍💻 │    │
+span	none	 
+span	border	│
+span	none	  
+span	border	│
+span	none	 
+span	text	é👩‍💻
+span	none	 
+span	border	│
+span	none	    
+span	border	│
+line	 │  ╰──┬──╯    │
+span	none	 
+span	border	│
+span	none	  
+span	border	╰──┬──╯
+span	none	    
+span	border	│
+line	 │     │       │
+span	none	 
+span	border	│
+span	none	     
+span	edge	│
+span	none	       
+span	border	│
+line	 │     ▼résumé │
+span	none	 
+span	border	│
+span	none	     
+span	edge	▼
+span	edgeLabel	résumé
+span	none	 
+span	border	│
+line	 │╭────────╮   │
+span	none	 
+span	border	│╭────────╮
+span	none	   
+span	border	│
+line	 ││ かな🇯🇵 │   │
+span	none	 
+span	border	││
+span	none	 
+span	text	かな🇯🇵
+span	none	 
+span	border	│
+span	none	   
+span	border	│
+line	 │╰────────╯   │
+span	none	 
+span	border	│╰────────╯
+span	none	   
+span	border	│
+line	 └─────────────┘
+span	none	 
+span	border	└─────────────┘
+classDef	hot	fill	red
+spanMetadata	6	3	hot	
+spanMetadata	7	3	hot	
+spanMetadata	7	4	hot	
+spanMetadata	7	5	hot	
+spanMetadata	7	6	hot	
+spanMetadata	7	7	hot	
+spanMetadata	8	3	hot	
+error	too_wide	the figure does not fit without truncating content
+diagram	flow-edge-steps
+width	32
+line	┌────────┐ [1] lookup  ┌───────┐
+span	border	┌────────┐
+span	none	 
+span	edgeLabel	[1] lookup
+span	none	  
+span	border	┌───────┐
+line	│ Client ├────────────▶│ Cache │
+span	border	│
+span	none	 
+span	text	Client
+span	none	 
+span	border	├
+span	edge	────────────▶
+span	border	│
+span	none	 
+span	text	Cache
+span	none	 
+span	border	│
+line	└────────┘             └───────┘
+span	border	└────────┘
+span	none	             
+span	border	└───────┘
+warning	line 3: animation steps shown as static edge labels
+classDef	fast	stroke	blue
+classDef	style0	color	red
+spanMetadata	0	2	fast,style0	
+spanMetadata	1	5	fast,style0	
+error	too_wide	the figure does not fit without truncating content
+diagram	sequence-roles
+width	39
+line	┌────────────┐ ┌─────────┐ ┌─────────┐
+span	border	┌────────────┐
+span	none	 
+span	border	┌─────────┐
+span	none	 
+span	border	┌─────────┐
+line	│ «boundary» │ │ «queue» │ │ «actor» │
+span	border	│
+span	none	 
+span	text	«boundary»
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	«queue»
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	«actor»
+span	none	 
+span	border	│
+line	│    API     │ │  Jobs   │ │ Worker  │
+span	border	│
+span	none	    
+span	text	API
+span	none	     
+span	border	│
+span	none	 
+span	border	│
+span	none	  
+span	text	Jobs
+span	none	   
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Worker
+span	none	  
+span	border	│
+line	└──────┬─────┘ └────┬────┘ └─────────┘
+span	border	└──────┬─────┘
+span	none	 
+span	border	└────┬────┘
+span	none	 
+span	border	└─────────┘
+line	       │            │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+line	── box Services: API, Jobs ────────────
+span	edge	──
+span	edgeLabel	 box Services: API, Jobs 
+span	edge	────────────
+line	       │            │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+line	── end ────────────────────────────────
+span	edge	──
+span	edgeLabel	 end 
+span	edge	────────────────────────────────
+line	       │            │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+line	       │  enqueue   │
+span	none	       
+span	edge	│
+span	none	  
+span	text	enqueue
+span	none	   
+span	edge	│
+line	       ├───────────)│
+span	none	       
+span	edge	├───────────)│
+line	       │            │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+line	── create Worker ──────────────────────
+span	edge	──
+span	edgeLabel	 create Worker 
+span	edge	──────────────────────
+line	       │            │           │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	           
+span	edge	│
+line	       │            │  process  │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	  
+span	text	process
+span	none	  
+span	edge	│
+line	       │            ├──────────▶│
+span	none	       
+span	edge	│
+span	none	            
+span	edge	├──────────▶│
+line	       │            │           │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	           
+span	edge	│
+line	       │            │   done    │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	   
+span	text	done
+span	none	    
+span	edge	│
+line	       │            │◄╌╌╌╌╌╌╌╌╌╌┤
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│◄╌╌╌╌╌╌╌╌╌╌┤
+line	       │            │           │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	           
+span	edge	│
+line	── destroy Worker ─────────────────────
+span	edge	──
+span	edgeLabel	 destroy Worker 
+span	edge	─────────────────────
+line	       │            │           │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	           
+span	edge	│
+line	       │            │   stop    │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+span	none	   
+span	text	stop
+span	none	    
+span	edge	│
+line	       │            ├──────────×│
+span	none	       
+span	edge	│
+span	none	            
+span	edge	├──────────×│
+line	       │            │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+line	       │ completed  │
+span	none	       
+span	edge	│
+span	none	 
+span	text	completed
+span	none	  
+span	edge	│
+line	       │<╌╌╌╌╌╌╌╌╌╌╌┤
+span	none	       
+span	edge	│<╌╌╌╌╌╌╌╌╌╌╌┤
+line	       │            │
+span	none	       
+span	edge	│
+span	none	            
+span	edge	│
+line	┌──────┴─────┐ ┌────┴────┐ ┌─────────┐
+span	border	┌──────┴─────┐
+span	none	 
+span	border	┌────┴────┐
+span	none	 
+span	border	┌─────────┐
+line	│ «boundary» │ │ «queue» │ │ «actor» │
+span	border	│
+span	none	 
+span	text	«boundary»
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	«queue»
+span	none	 
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	«actor»
+span	none	 
+span	border	│
+line	│    API     │ │  Jobs   │ │ Worker  │
+span	border	│
+span	none	    
+span	text	API
+span	none	     
+span	border	│
+span	none	 
+span	border	│
+span	none	  
+span	text	Jobs
+span	none	   
+span	border	│
+span	none	 
+span	border	│
+span	none	 
+span	text	Worker
+span	none	  
+span	border	│
+line	└────────────┘ └─────────┘ └─────────┘
+span	border	└────────────┘
+span	none	 
+span	border	└─────────┘
+span	none	 
+span	border	└─────────┘
+error	too_wide	the figure does not fit without truncating content
+diagram	er-groups
+width	70
+line	┌────────────────────────────────────────────────┐
+span	border	┌────────────────────────────────────────────────┐
+line	│                     Stores                     │
+span	border	│
+span	none	                     
+span	title	Stores
+span	none	                     
+span	border	│
+line	│                    ┌──────────────────────────┐│
+span	border	│
+span	none	                    
+span	border	┌──────────────────────────┐│
+line	│┌───────┐*  owns   1│         ACCOUNT          ││1  serves   1┌─────┐
+span	border	│┌───────┐
+span	edgeLabel	*
+span	none	  
+span	edgeLabel	owns
+span	none	   
+span	edgeLabel	1
+span	border	│
+span	none	         
+span	text	ACCOUNT
+span	none	          
+span	border	││
+span	edgeLabel	1
+span	none	  
+span	edgeLabel	serves
+span	none	   
+span	edgeLabel	1
+span	border	┌─────┐
+line	││ ORDER ├───────────┤──────────────────────────┤├─────────────┤ API │
+span	border	││
+span	none	 
+span	text	ORDER
+span	none	 
+span	border	├
+span	edge	───────────
+span	border	┤──────────────────────────┤├
+span	edge	─────────────
+span	border	┤
+span	none	 
+span	text	API
+span	none	 
+span	border	│
+line	│└───────┘           │ string id PK "Unique ID" ││             └─────┘
+span	border	│└───────┘
+span	none	           
+span	border	│
+span	none	 
+span	text	string id PK "Unique ID"
+span	none	 
+span	border	││
+span	none	             
+span	border	└─────┘
+line	│                    └──────────────────────────┘│
+span	border	│
+span	none	                    
+span	border	└──────────────────────────┘│
+line	└────────────────────────────────────────────────┘
+span	border	└────────────────────────────────────────────────┘
+error	too_wide	the figure does not fit without truncating content

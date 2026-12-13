@@ -1,0 +1,9 @@
+branch
+sequence
+pie
+state
+class
+er
+mindmap
+timeline
+gitgraph

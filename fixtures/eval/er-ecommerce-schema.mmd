@@ -1,0 +1,33 @@
+erDiagram
+  subgraph Identity["Identity Domain"]
+    direction TD
+    USER {
+      uuid	id PK "account id"
+      string	email UK "primary email"
+      string[]	roles "RBAC scopes"
+    }
+    ADDRESS {
+      uuid	id PK
+      uuid	user_id FK
+      string	city
+    }
+    USER ||--o{ ADDRESS : stores
+  end
+  subgraph Commerce["Commerce Domain"]
+    direction LR
+    ORDER {
+      uuid	id PK
+      string	status "lifecycle state"
+    }
+    LINE_ITEM {
+      uuid	order_id PK, FK
+      int	qty "ordered count"
+    }
+    PAYMENT {
+      uuid	id PK
+      decimal	amount "cents"
+    }
+    ORDER ||--|{ LINE_ITEM : contains
+    ORDER ||--o| PAYMENT : settles
+  end
+  Identity ||--o{ Commerce : places

@@ -1,0 +1,13 @@
+gantt
+  title Q2 Platform Release &amp; Migration
+  dateFormat YYYY-MM-DD
+  section Planning
+  RFC &amp; Architecture   :done, rfc, 2026-04-01, 5d
+  Security Review        :active, sec, after rfc, 4d
+  section Implementation
+  Core Router Engine     :crit, core, after sec, 12d
+  Multi-host Bindings    :bind, after sec, 8d
+  ANSI &amp; CLI Polish  :cli, after bind, 5d
+  section Launch
+  GA Freeze              :milestone, after core cli, 0d
+  Production Rollout     :crit, after core cli, 4d

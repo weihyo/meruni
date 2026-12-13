@@ -1,0 +1,147 @@
+id	reference	meruni	delta	reference_width	meruni_width	reference_warnings	input	note
+timeline/baseline	art	art	exact	14	14		timeline\ntitle 发布计划\nsection 准备\n2025 : 基础库 : CLI\n : 样例\nsection 发布\n2026 : 插件	
+timeline/bare-semicolon	art	art	exact	12	12		timeline\n2024; 2025 : Build; : Ship	
+timeline/same-period	art	art	exact	12	12		timeline\n2025 : Build\n2025 : Ship	
+timeline/inline-comment	art	art	exact	12	12		timeline\n2025 : Build %% hide this	
+timeline/entity	art	art	lines,spans	13	13		timeline\ntitle A &amp; B\n2025 : &lt;Ship&gt;	
+timeline/html-break	art	art	width,lines,spans	23	19		timeline\n2025 : first<br/>second	
+timeline/last-title	art	art	exact	11	11		timeline\ntitle old\ntitle new\n2025 : Ship	
+timeline/header-semicolon	art	art	exact	11	11		timeline; 2025 : Ship\n	
+timeline/ignored-header-title	art	error	art/error	11			timeline title Banner\n2025 : Ship	no-op header title
+timeline/dropped-malformed	art	error	art/error	11		dropped, unreadable statement: ": orphan"	timeline\n: orphan\n2025 : Ship	reference recovery
+timeline/frontmatter	art	art	exact	11	11		---\ntitle: ignored\n---\ntimeline\n2025 : Ship	
+gitGraph/baseline	art	art	lines,spans	30	30		gitGraph\ncommit id: "init"\nbranch a\ncommit id: "a" tag: "beta"\ncheckout main\nbranch b\ncommit id: "b"\ncheckout main\nmerge b\nmerge a id: "together" tag: "v1"	
+gitGraph/branch-head	art	art	lines,spans	20	20		gitGraph\ncommit id: "init"\nbranch child\ncommit id: "one"\ncheckout main\nbranch sibling\ncommit id: "two"\ncheckout main\nmerge child	
+gitGraph/switch-cherry	art	art	exact	26	26		gitGraph\ncommit\nbranch "复习 标签"\ncommit id: "修复"\nswitch main\ncherry-pick id: "修复" tag: "picked"	
+gitGraph/merge-left	art	art	exact	14	14		gitGraph\ncommit\nbranch b\ncommit\ncheckout main\ncommit\ncheckout b\nmerge main	
+gitGraph/body-semicolon	art	art	exact	12	12		gitGraph\ncommit id:"a"; branch b; commit id:"b"	
+gitGraph/header-semicolon	art	art	exact	10	10		gitGraph:; commit id:"a"; commit id:"b"\n	
+gitGraph/inline-comment	art	art	exact	12	12		gitGraph\ncommit id:"one" %% hide	
+gitGraph/escaped-quote	art	art	width,lines,spans	12	14		gitGraph\ncommit id:"a \"b\""	inspect malformed quote treatment
+gitGraph/clean-id	art	art	exact	14	14		gitGraph\ncommit id:"&lt;A&gt;<br/>B"	
+gitGraph/empty-id	art	art	exact	8	8		gitGraph\ncommit id:""	
+gitGraph/empty-tag	art	art	exact	14	14		gitGraph\ncommit tag:""	
+gitGraph/unknown-picked	art	error	art/error	18			gitGraph\ncommit id:"bar"\ncherry-pick id:"missing"	reference draws caption without validating source history
+gitGraph/anonymous-picked	art	error	art/error	11			gitGraph\ncommit id:"bar"\ncherry-pick	reference draws auto ID even without a picked parent
+gitGraph/branch-order	art	art	lines,spans	16	16		gitGraph\ncommit\nbranch a order: 20\ncommit\ncheckout main\nbranch b order: 1\ncommit\ncheckout main\nmerge b	order is ignored by reference
+gitGraph/commit-type	art	art	lines,spans	10	10		gitGraph\ncommit id:"a" type:HIGHLIGHT	type is ignored by reference
+gitGraph/ignored-header-direction	art	art	exact	10	10		gitGraph LR\ncommit id:"a"\ncommit id:"b"	no-op header direction
+gitGraph/dropped-checkout	art	error	art/error	15		dropped, unreadable statement: "checkout not-a-branch"	gitGraph\ncommit\ncheckout not-a-branch\ncommit id:"second"	reference recovery
+pie/baseline	art	art	exact	28	28		pie\n"A" : 65\n"B" : 25\n"C" : 10	
+pie/fractional-bar	art	art	exact	28	28		pie\n"A" : 13\n"B" : 87	1/8 fractions vs whole-cell rounding
+pie/tiny-sliver	art	art	exact	28	28		pie\n"A" : 0.0001\n"B" : 100	positive value always shows at least a sliver
+pie/zero	art	art	exact	28	28		pie\n"A" : 0\n"B" : 5	
+pie/all-zero	art	art	exact	28	28		pie\n"A" : 0\n"B" : 0	
+pie/duplicate-label	art	art	exact	28	28		pie\n"A" : 1\n"A" : 2	
+pie/bare-label	art	art	exact	33	33		pie\nfirst : 5\nsecond : 3	
+pie/quoted-colon	art	art	exact	35	35		pie\n"URI:port" : 5\n"other" : 5	
+pie/escaped-quote	art	art	width,lines,spans	45	43		pie\n"URI \"label\":port" : 5\n"other" : 5	
+pie/entities	art	art	exact	38	38		pie\n"Jack &amp; Jill" : 5\n"other" : 5	
+pie/max-label	art	art	width,lines,spans	51	59		pie\n"abcdefghijklmnopqrstuvwxyz0123456789" : 5\n"other" : 5	reference label bound 24 columns
+pie/body-semicolon	art	art	exact	28	28		pie\n"A" : 1; "B" : 2	
+pie/inline-comment	art	art	exact	28	28		pie\n"A" : 5 %% hide\n"B" : 5	
+pie/last-title	art	art	exact	28	28		pie\ntitle old\n"A" : 10\ntitle new	
+pie/inline-title	art	art	exact	34	34		pie showData title Release plan\n"A" : 10	
+pie/showdata-case	art	art	exact	34	34		PIE showdata\n"A" : 10	
+pie/value-display	art	art	exact	35	35		pie showData\n"A" : 1.000e1\n"B" : 02.0\n"C" : +3.5	reference normalized numeric display
+pie/number-coercion	art	error	art/error	41			pie showData\nzeroLike :\nhex : 0x10\nbin : 0b10\noct : 0o10	JS Number() coercion, not documented grammar
+pie/long-title	art	art	lines,spans	28	28		pie title This title intentionally exceeds the default chart width by a lot\n"A" : 1	reference clips title to width
+pie/negative-dropped	art	error	art/error	32		dropped, unreadable statement: ""invalid" : -3"	pie\n"invalid" : -3\n"valid" : 2	reference recovery
+mindmap/shapes	art	art	exact	11	11		mindmap\n  root((Project))\n    a[Square]\n    b(Round)\n    c))Cloud((\n    d(-Bang-)\n    e{{Hex}}\n    f plain	
+mindmap/multiple-roots	art	art	exact	11	11		mindmap\n Root1\n   Child 1\n\n Root2\n   Child 2	
+mindmap/tabs-mixed	art	art	exact	11	11		mindmap\n\tRoot\n\t\tChild\n  Sibling	
+mindmap/inline-comment	art	art	exact	9	9		mindmap\n Root %% Comment\n   Child %% another	
+mindmap/quoted-comment	art	art	width,lines,spans	20	25		mindmap\n Root\n   a["Do not render %% this"]	reference strips raw comments even in quotes
+mindmap/html-label-cleanup	art	art	exact	13	13		mindmap\n Root &amp; Branch\n   n["A &lt; B"]\n   a(A<br/>B)	
+mindmap/long-label	art	art	lines,spans	28	28		mindmap\n Root\n   abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ	
+mindmap/malformed-shape	art	error	art/error	10		dropped, unreadable statement: "a(())"	mindmap\n Root\n   a(())\n   b[open\n   good	reference falls back/lossily recovers
+mindmap/decorations	art	art	warnings,metadata	9	9		mindmap\n Root\n   ::icon(fa fa-book)\n   :::urgent\n   Child	decorations consumed without output
+mindmap/comment-before-heading	null	art	null/art		4		%% comment\nmindmap\n Root	possible raw header reference quirk
+mindmap/frontmatter	art	art	exact	9	9		---\ntitle: ignored\n---\nmindmap\n Root\n   Child	
+classDiagram/baseline	art	art	exact	17	17		classDiagram\nclass Dog {\n +String name\n +bark()\n}\nclass Animal\nAnimal <|-- Dog : inherits	
+classDiagram/line-member-annotation	art	art	exact	18	18		classDiagram\nRepository : +String url\nRepository : +fetch() void\n<<interface>> Repository	
+classDiagram/generics	art	art	exact	20	20		classDiagram\nclass List~T~ {\n +List~T~ data\n +append(T value)\n}	
+classDiagram/custom-label	art	art	exact	14	14		classDiagram\nclass A["Public API"]\nA --> B	
+classDiagram/inline-annotation	art	art	exact	16	16		classDiagram\nclass Parser {\n <<interface>>\n +read()\n}	
+classDiagram/cardinality	art	art	exact	8	8		classDiagram\nA "1" --> "0..*" B : uses	
+classDiagram/relation-html	art	art	width,lines,spans,warnings	7	9	dropped, unreadable statement: "tag&gt"	classDiagram\nA --> B : &lt;tag&gt;	
+classDiagram/direction-BT	art	art	exact	8	8		classDiagram\ndirection BT\nA *-- B : owns	
+classDiagram/direction-RL	art	art	exact	14	14		classDiagram\ndirection RL\nA --> B	
+classDiagram/implicit-nodes	art	art	width,lines,spans	14	10		classDiagram\nA -- B\nB -- C\nA -- D	
+classDiagram/cycle	art	art	width,lines,spans	8	10		classDiagram\nA --> B\nB --> C\nC --> A	
+classDiagram/self-loop	art	art	width,lines,spans	20	12		classDiagram\nA --> A : self	
+classDiagram/parallel-edges	art	art	width,lines,spans	18	15		classDiagram\nA --> B : first\nA ..> B : second	
+classDiagram/inline-body	art	art	width,lines,spans,warnings	6	16	dropped, unreadable statement: "+fetch() }"	classDiagram\nclass A { +String name; +fetch() }\nA --> B	
+classDiagram/inline-comment	art	art	exact	6	6		classDiagram\nclass A %% no render\nA --> B	
+classDiagram/body-semicolon	art	art	exact	6	6		classDiagram\nclass A; class B; A --> B	
+classDiagram/invalid-body	art	error	art/error	8		dropped, unreadable statement: "class invalid name {"	classDiagram\nclass invalid name {\n foo()\n}\nGood : fine	reference recovery
+classDiagram/header-semicolon	art	art	exact	6	6		classDiagram-v2; A --> B\n	
+classDiagram/frontmatter	art	art	exact	7	7		---\ntitle: ignored\n---\nclassDiagram\nA --> B	
+classDiagram/metadata-identifiers	art	art	width,lines,spans,metadata-placement-unreviewed	25	26		classDiagram\nclass 服务:::hot; class alpha.beta; class alpha.beta cool; click 服务 "/service"; classDef hot fill:#f96; classDef cool fill:#36a	
+classDiagram/href-tooltip	art	art	exact	6	6		classDiagram\nA --> B\nlink A "https://example.test" "Tooltip"	same passive href suffix case as flowchart
+classDiagram/class-metadata	art	art	exact	6	6		classDiagram\nclassDef hot fill:#f96,stroke:#333\nclass A:::hot\nclass B\nclass B hot\nA --> B	classes and classDefs metadata
+classDiagram/cssClass	art	art	exact	6	6		classDiagram\nA --> B\nclassDef hot fill:#f96\ncssClass "A,B" hot	classes and classDefs metadata
+classDiagram/hrefs	art	art	exact	6	6		classDiagram\nA --> B\nlink A "https://example.test/a"\nclick B href "https://example.test/b"	href metadata only, no network
+classDiagram/ignored-directives	art	error	art/error	6			classDiagram\nA --> B\nstyle A fill:#f96\nnote for A "hello"\ncallback A callbackFn	style, note and callback ignored
+classDiagram/namespace	art	art	width,lines,spans	6	8		classDiagram\nnamespace Demo {\n class A\n class B\n}\nA --> B	reference flattens grouping
+classDiagram/invalid-statement	art	error	art/error	6		dropped, unreadable statement: "this is invalid"	classDiagram\nthis is invalid\nA --> B	reference recovery
+classDiagram/relation-<|--	art	art	exact	21	21		classDiagram\ndirection LR\nA <|-- B : relation	
+classDiagram/relation---|>	art	art	exact	21	21		classDiagram\ndirection LR\nA --|> B : relation	
+classDiagram/relation-<|..	art	art	exact	21	21		classDiagram\ndirection LR\nA <|.. B : relation	
+classDiagram/relation-..|>	art	art	exact	21	21		classDiagram\ndirection LR\nA ..|> B : relation	
+classDiagram/relation-*--	art	art	exact	21	21		classDiagram\ndirection LR\nA *-- B : relation	
+classDiagram/relation---*	art	art	exact	21	21		classDiagram\ndirection LR\nA --* B : relation	
+classDiagram/relation-o--	art	art	exact	21	21		classDiagram\ndirection LR\nA o-- B : relation	
+classDiagram/relation---o	art	art	exact	21	21		classDiagram\ndirection LR\nA --o B : relation	
+classDiagram/relation-<--	art	art	exact	21	21		classDiagram\ndirection LR\nA <-- B : relation	
+classDiagram/relation--->	art	art	exact	21	21		classDiagram\ndirection LR\nA --> B : relation	
+classDiagram/relation-<..	art	art	exact	21	21		classDiagram\ndirection LR\nA <.. B : relation	
+classDiagram/relation-..>	art	art	exact	21	21		classDiagram\ndirection LR\nA ..> B : relation	
+classDiagram/relation---	art	art	exact	21	21		classDiagram\ndirection LR\nA -- B : relation	
+classDiagram/relation-..	art	art	exact	21	21		classDiagram\ndirection LR\nA .. B : relation	
+flowchart/frame-markup	art	art	width,lines,spans	16	20		flowchart LR\nsubgraph box["A &amp; B"]\nA --> B\nend	display label normalized before measuring nested frame
+flowchart/label-markup	art	art	width,lines,spans	27	26		flowchart LR\nA["A &amp; B<br/>Next"] -->|"&lt;tag&gt;"| B	reference normalizes labels; Meruni uses separate topology-preserving legends
+flowchart/href-tooltip	art	art	width,lines,spans,metadata-placement-unreviewed	14	17		flowchart LR\nA --> B\nclick A href "https://example.test" "Tooltip" _blank	keep only the safe href; tooltip and target are not emitted
+flowchart/unicode-clusters	art	art	exact	33	33		flowchart LR\nñ["é 👩‍💻 🇯🇵"] -->|"naïve ✓"| かな[ひらがな]\nclick ñ "https://example.test/unicode"\n	register width and metadata for accent, emoji ligature and flag
+flowchart/unicode-id	art	art	width,lines,spans	17	20		flowchart LR\nñ --> かな	Latin accents and kana as node IDs
+flowchart/han-id	art	art	width,lines,spans	20	23		flowchart LR\n服务 --> 客户	reference accepts Han identifiers, not just Han display labels
+flowchart/invisible-edge	art	art	width,lines,spans,warnings	5	17	dropped, expected a link: "~~~ B"	flowchart LR\nA ~~~ B	reference rejects the operator and drops the remainder
+flowchart/multi-endpoints	art	art	width,lines,spans	34	36		flowchart LR\nA["a & b"] & Bee(bee) -->|"x & y"| C & D --> Echo\n	all six arrows preserved, including four labelled edge instances
+flowchart/multi-reversed	art	art	width,lines,spans	22	20		flowchart TD\nA & B <-- C & D; C & D ==> E	reverse each pair; next chain segment retains written endpoints
+flowchart/multi-decorated	art	art	width,lines,spans	14	16		flowchart LR\nA & B o---x C	shared ref port merges multiplicity; Meruni preserves both ends
+flowchart/multi-decorated-grid	art	art	width,lines,spans	14	23		flowchart LR\nA & B o---x C & D	four independent wires and eight endpoints; reference overlays shared ports
+flowchart/multi-4x4-routing	art	art	width,lines,spans	17	29		flowchart LR\nA & B & C & D --> E & F & G & H	16 independent routes with verified endpoint pairs; reference merges shared trunks
+flowchart/multi-scoped	art	art	width,lines,spans	16	13		flowchart TD\nsubgraph Box; In --> X & Y; end; X & Y --> Out	Meruni routes to real X and Y across the frame, not its proxy
+flowchart/multi-styled	art	art	width,lines,spans,metadata-placement-unreviewed	31	32		flowchart LR\nsource-node:::hot & other --> end-node; classDef hot fill:#f96	kebab-case inline metadata plus fan-out
+flowchart/cycle	art	art	width,lines,spans	14	19		flowchart LR\nA --> B --> A	
+flowchart/self-loop	art	art	width,lines,spans	8	9		flowchart TD\nA --> A	
+flowchart/nested-frames	art	art	lines,spans	12	12		flowchart\nsubgraph outer[Outer]\nsubgraph inner[Inner]\nA --> B\nend\nend	
+flowchart/nested-subgraph	art	art	width,lines,spans	12	11		flowchart\nsubgraph outer[Outer]\nsubgraph inner[Inner]\nA --> B\nend\nend\nB --> C	
+flowchart/node-shape-v2	art	art	lines,spans	10	10		flowchart\nA@{ shape: cyl, label: Store } --> B	
+flowchart/thick-link	art	art	exact	9	9		flowchart\nA ==>|thick| B	
+flowchart/end-markers	art	art	exact	6	6		flowchart\nA --o B\nB --x C	
+flowchart/node-link	art	art	lines,spans,metadata-placement-unreviewed	6	6		flowchart\nA --> B\nclick A "https://example.test/view"	metadata only; no network
+flowchart/style-class	art	art	lines,spans,metadata-placement-unreviewed	6	6		flowchart\nA:::hot --> B\nclassDef hot fill:#f96	metadata
+sequenceDiagram/self-call	art	art	exact	13	13		sequenceDiagram\nA->>A: reload	
+sequenceDiagram/left-right-over-notes	art	art	width,lines,spans	29	28		sequenceDiagram\nNote left of A: before\nA->>B: send\nNote right of B: after\nNote over A,B: both	
+sequenceDiagram/alt-loop	art	art	lines,spans	14	14		sequenceDiagram\nalt pass\nA->>B: yes\nloop retry\nB-->>A: again\nend\nelse fail\nB-->>A: no\nend	
+sequenceDiagram/activation	art	art	exact	17	17		sequenceDiagram\nautonumber\nA->>+B: request\nB-->>-A: reply	
+stateDiagram-v2/metadata	art	art	exact	12	12		stateDiagram-v2\nstate "Loading" as Load:::hot\nLoad --> Done\nclass Done cool\nclassDef hot fill:red,stroke:#333\nclassDef cool fill:blue\n	state styles on an aliased and an implicit node
+stateDiagram-v2/metadata-nested	art	art	spans,metadata-placement-unreviewed	38	38		stateDiagram-v2\nstate Work {\n  state "Start here" as A:::hot\n  A --> B : keep:::literal\n  --\n  C --> D\n}\n[*] --> Work\nclass C cool\nclass Work outer\nclassDef hot fill:red\nclassDef cool fill:blue\nclassDef outer fill:green\n	leaf ownership across parallel regions, composite frame assignment ignored by reference
+stateDiagram-v2/cross-scope-out	art	art	width,lines,spans	12	11		stateDiagram-v2\nstate Work {\n A --> B\n}\nB --> Outside : leave	reference substitutes the containing frame; Meruni routes the true member port
+stateDiagram-v2/cross-scope-in	art	art	width,lines,spans	12	11		stateDiagram-v2\nstate Work {\n A --> B\n}\nOutside --> A : enter	reference substitutes the containing frame; Meruni routes the true member port
+stateDiagram-v2/cross-mixed	art	art	width,lines,spans,metadata-placement-unreviewed	53	25		stateDiagram-v2\nstate Work {\n  direction LR\n  state "Start here" as A:::hot\n  A --> B\n}\n[*] --> Work\nB --> Outside : leave\nclassDef hot fill:red\n	mixed-axis route, pseudo state, actual leaf, and metadata together
+stateDiagram-v2/cross-sibling	art	art	lines,spans	10	10		stateDiagram-v2\nstate Left {\n A --> B\n}\nstate Right {\n state B\n B --> C\n}	declared sibling target with no duplicated box
+stateDiagram-v2/state-notes	art	art	width,lines,spans	6	10		stateDiagram-v2\nA --> B\nnote right of A: remark	reference ignores this command without drawing the note
+stateDiagram-v2/composite	art	art	exact	10	10		stateDiagram-v2\nstate Work {\n [*] --> Init\n Init --> Run\n}\n[*] --> Work	
+stateDiagram-v2/regions	art	art	exact	22	22		stateDiagram-v2\nstate Work {\n A --> B\n --\n C --> D\n}\n[*] --> Work	
+stateDiagram-v2/choice	art	art	width,lines,spans	17	16		stateDiagram-v2\nstate Choice <<choice>>\n[*] --> Choice\nChoice --> Yes: good\nChoice --> No: bad	
+stateDiagram-v2/description	art	art	width,lines,spans	8	11		stateDiagram-v2\nA: Idle\nA --> B\nB --> A	
+stateDiagram-v2/repeated-description	art	art	exact	22	22		stateDiagram-v2\nA: Queueing\nA: Retrying\nA --> B	keep both descriptions in the same node before the transition
+erDiagram/encoded-relation	art	art	lines,spans	17	17		erDiagram\nA ||--o{ B : "uses &amp; serves"	one decoded ampersand in the relation label
+erDiagram/quoted-name	art	art	lines,spans	14	14		erDiagram\n"Sales Team" ||--o{ Deal : owns	
+erDiagram/alias-body	art	art	width,lines,spans	20	30		erDiagram\nCustomer["Customer Account"] {\n string id PK "primary key"\n}\nCustomer ||--o{ Deal : owns	
+erDiagram/array-and-key-list	art	art	width,lines,spans	22	30		erDiagram\nUser {\n string[] tags\n string email PK,UK "mail"\n}	bracketed type and comma-joined key annotations
+erDiagram/fan-in-out	art	art	width,lines,spans	27	26		erDiagram\nA ||--o{ B : has\nA |o..|{ C : controls\nB ||--|| C : uses	
+erDiagram/cycle	art	art	width,lines,spans	19	20		erDiagram\nA ||--o{ B : has\nB |o..|{ A : back	
+erDiagram/parallel	art	art	width,lines,spans	16	22		erDiagram\nA ||--o{ B : has\nA |o..|{ B : refers	

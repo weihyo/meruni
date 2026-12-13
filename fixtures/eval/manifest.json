@@ -1,0 +1,400 @@
+[
+  {
+    "id": "flow-microservices-gateway",
+    "kind": "flowchart",
+    "title": "微服务网关与三层跨子图调用",
+    "focus": "三层子图跨框通信、混合方向、双向同步与虚线遥测",
+    "narrowCols": 70,
+    "mustContain": [
+      "Edge Gateway",
+      "WAF Filter",
+      "API Router",
+      "OAuth2 Auth",
+      "Order Svc",
+      "Billing Svc",
+      "Inventory Svc",
+      "Postgres",
+      "Redis Cache",
+      "Metrics Bus",
+      "trace",
+      "audit"
+    ]
+  },
+  {
+    "id": "flow-microservices-collapsed",
+    "kind": "flowchart",
+    "title": "微服务网关显式折叠视图（view: collapsed）",
+    "focus": "显式折叠 Edge 与 Data 子图为 [3 nodes] 摘要框，保持 Core 展开并清晰标注诊断，80 列内轻松放下",
+    "narrowCols": 80,
+    "mustContain": [
+      "Edge Gateway",
+      "[3 nodes]",
+      "Core Services",
+      "Order Svc",
+      "Billing Svc",
+      "Inventory Svc",
+      "Data Plane",
+      "trace",
+      "audit"
+    ]
+  },
+  {
+    "id": "flow-ci-cd-pipeline",
+    "kind": "flowchart",
+    "title": "CI/CD 多分支汇合与双回边流水线",
+    "focus": "条件分叉、多路汇合标签、LR 双回边总线合并与粗线主路径",
+    "narrowCols": 80,
+    "mustContain": [
+      "Git Push",
+      "Lint & Format",
+      "Unit Tests",
+      "Container Build",
+      "Canary Check",
+      "Prod Rollout",
+      "pass",
+      "healthy",
+      "fix",
+      "rollback"
+    ]
+  },
+  {
+    "id": "flow-event-sourcing-loop",
+    "kind": "flowchart",
+    "title": "事件溯源双入口循环架构",
+    "focus": "零入度双入口、破环定层、外部回边车道、双语标签与 90 列按词折行",
+    "narrowCols": 90,
+    "mustContain": [
+      "External",
+      "Command",
+      "State",
+      "Snapshot",
+      "Reducer",
+      "Event",
+      "Log",
+      "Read",
+      "Model",
+      "Outbox",
+      "Effect",
+      "重试",
+      "反馈"
+    ]
+  },
+  {
+    "id": "flow-mixed-nested-subgraphs",
+    "kind": "flowchart",
+    "title": "三层混合方向嵌套与中文顶边连线",
+    "focus": "三层嵌套子图、混合 TD/LR 方向、跨层穿透门与中文顶边连线",
+    "narrowCols": 80,
+    "mustContain": [
+      "调度器",
+      "构建阶段",
+      "执行引擎",
+      "质量门禁",
+      "拉取源码",
+      "增量编译",
+      "安全扫描",
+      "制品签名",
+      "产物归档",
+      "上线发布",
+      "值班通知",
+      "告警"
+    ]
+  },
+  {
+    "id": "flow-dense-bipartite-scoped",
+    "kind": "flowchart",
+    "title": "跨子图 6×6 完全二部路由网",
+    "focus": "36 条跨子图独立可追踪连线、60 列轨道复用与零端点丢失",
+    "narrowCols": 60,
+    "mustContain": [
+      "Producer",
+      "Consumer",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ]
+  },
+  {
+    "id": "flow-rich-v2-metadata",
+    "kind": "flowchart",
+    "title": "Mermaid v2 形状、多行 Markdown 与样式元数据",
+    "focus": "v2 节点属性、多行 Markdown 标签、多键边注解、linkStyle、class 与安全链接",
+    "narrowCols": 80,
+    "mustContain": [
+      "API",
+      "Gateway",
+      "primary",
+      "Auth",
+      "Check",
+      "Redis",
+      "Cache",
+      "Task",
+      "Queue",
+      "[1]",
+      "lookup",
+      "async"
+    ]
+  },
+  {
+    "id": "seq-oauth-pkce-flow",
+    "kind": "sequence",
+    "title": "OAuth2 + PKCE 授权与生命周期时序",
+    "focus": "5 参与者、角色类型、box 分组、autonumber、嵌套 alt/loop、create/destroy 与宽 Note over",
+    "narrowCols": 120,
+    "mustContain": [
+      "User",
+      "SPA",
+      "Auth",
+      "Token",
+      "API",
+      "Client Zone",
+      "PKCE",
+      "create Token",
+      "destroy Token",
+      "access_token & refresh_token"
+    ]
+  },
+  {
+    "id": "seq-distributed-saga",
+    "kind": "sequence",
+    "title": "分布式 Saga 并行编排与熔断补偿",
+    "focus": "par/and 并行段、critical/option、break、左右注释、自调用重试与双向/异步消息",
+    "narrowCols": 120,
+    "mustContain": [
+      "Order",
+      "Pay",
+      "Stock",
+      "Ship",
+      "idempotency key",
+      "reserve stock",
+      "retry 3DS check",
+      "charge confirmed",
+      "compensate stock",
+      "saga finalized"
+    ]
+  },
+  {
+    "id": "state-order-lifecycle",
+    "kind": "state",
+    "title": "订单全生命周期跨层复合状态机",
+    "focus": "多层嵌套复合状态、跨作用域成员转移、选择伪状态、多行备注与回退边",
+    "narrowCols": 80,
+    "mustContain": [
+      "Draft",
+      "Order Review",
+      "Fulfillment",
+      "Warehouse",
+      "Picking",
+      "Packed",
+      "Shipped",
+      "Cancelled",
+      "SLA target: 24h",
+      "out_of_stock"
+    ]
+  },
+  {
+    "id": "state-parallel-media-player",
+    "kind": "state",
+    "title": "三路并发媒体播放器状态机",
+    "focus": "三路并行区域（--）、跨区域同名状态隔离、复合外框样式与 45 列窄屏堆叠",
+    "narrowCols": 45,
+    "mustContain": [
+      "Idle",
+      "Active",
+      "Playing",
+      "Paused",
+      "Stereo",
+      "Muted",
+      "Visible",
+      "Hidden",
+      "toggle_cc"
+    ]
+  },
+  {
+    "id": "class-compiler-ir",
+    "kind": "class",
+    "title": "编译器前端与嵌套命名空间泛型类图",
+    "focus": "多层命名空间、嵌套泛型、构造型、字段/方法、多重性、节点备注与多目标 class 样式",
+    "narrowCols": 80,
+    "mustContain": [
+      "Front-end IR ownership model",
+      "Compiler / AST",
+      "Expr",
+      "BinaryExpr",
+      "Parser",
+      "TypeEnv",
+      "Map<String,List<Expr>>",
+      "«abstract»",
+      "«interface»",
+      "pure AST nodes"
+    ]
+  },
+  {
+    "id": "class-plugin-architecture-lr",
+    "kind": "class",
+    "title": "水平方向插件系统循环与双向关系网",
+    "focus": "direction LR、双向关系、聚合/组合、自关联、循环依赖与多重性跟随方向",
+    "narrowCols": 100,
+    "mustContain": [
+      "Host",
+      "Registry",
+      "Plugin",
+      "Sandbox",
+      "EventBus",
+      "owns",
+      "loads",
+      "routes",
+      "notifies",
+      "wraps",
+      "depends"
+    ]
+  },
+  {
+    "id": "er-ecommerce-schema",
+    "kind": "er",
+    "title": "电商多分组库表与属性注释 ER 图",
+    "focus": "嵌套 ER 分组、各自内部方向、PK/FK/UK 组合键、数组类型、Tab 属性规范化与 80 列折行",
+    "narrowCols": 80,
+    "mustContain": [
+      "Identity Domain",
+      "Commerce Domain",
+      "USER",
+      "ADDRESS",
+      "ORDER",
+      "LINE_ITEM",
+      "PAYMENT",
+      "PK, FK",
+      "primary email",
+      "ordered count"
+    ]
+  },
+  {
+    "id": "er-social-graph-cycles",
+    "kind": "er",
+    "title": "社交网络引号实体、循环与平行关系 ER 图",
+    "focus": "带空格引号实体、实体解码、别名、文字基数、自关联、循环与平行多重关系",
+    "narrowCols": 60,
+    "mustContain": [
+      "Core Member",
+      "R&D Group",
+      "Feed Post",
+      "follows",
+      "joins",
+      "moderates",
+      "publishes",
+      "mentions"
+    ]
+  },
+  {
+    "id": "git-release-train",
+    "kind": "gitgraph",
+    "title": "多分支发布列车与带父提交拣选 Git 图",
+    "focus": "自定义 mainBranchName、branch order、交叉合并、HIGHLIGHT/REVERSE 与 cherry-pick parent",
+    "narrowCols": 80,
+    "mustContain": [
+      "trunk",
+      "release/2.0",
+      "feat/search",
+      "hotfix",
+      "v2.0-rc1",
+      "v2.0.0",
+      "fix-auth",
+      "backport",
+      "◉",
+      "⊗"
+    ]
+  },
+  {
+    "id": "timeline-product-roadmap",
+    "kind": "timeline",
+    "title": "多阶段路线图与引号分隔符时间线",
+    "focus": "标题实体解码、多 section、多事件续行、引号内含冒号/分号/注释符与 32 列窄屏按词折行",
+    "narrowCols": 32,
+    "mustContain": [
+      "R&D 2025-2026 Roadmap",
+      "基础架构",
+      "2025 Q1",
+      "2025 Q3",
+      "生态交付",
+      "2026 Q2",
+      "10:30; sync %% raw"
+    ]
+  },
+  {
+    "id": "mindmap-system-architecture",
+    "kind": "mindmap",
+    "title": "五层协议栈思维导图（全形状与括号正文）",
+    "focus": "5 层缩进、全 7 种形状含 (((...)))、含括号/方括号正文不截断、图标警告与节点类",
+    "narrowCols": 32,
+    "mustContain": [
+      "Edge Stack",
+      "Transport Layer",
+      "HTTP/3 (QUIC)",
+      "RFC [9114]",
+      "TLS 1.3",
+      "Mutual Auth",
+      "Runtime",
+      "Zero-Copy",
+      "WASM Sandbox",
+      "Observability",
+      "Canary Rollout (1% -> 100%)"
+    ]
+  },
+  {
+    "id": "pie-latency-breakdown",
+    "kind": "pie",
+    "title": "长尾延迟分布饼图（实体标题与极小分片）",
+    "focus": "showData、含实体长标题、极小非零长尾 0.05、零值项、长标签与 44 列窄屏重排",
+    "narrowCols": 44,
+    "mustContain": [
+      "P99 Latency & Tail Breakdown",
+      "Cache Hit",
+      "DB Read",
+      "External RPC & Auth",
+      "Timeout Retry Tail",
+      "Cold Start Spike",
+      "Dead Letter Dropped"
+    ]
+  },
+  {
+    "id": "gantt-release-schedule",
+    "kind": "gantt",
+    "title": "季度平台发布甘特图（多依赖与里程碑）",
+    "focus": "多 section、done/active/crit/milestone 状态、after 多任务依赖、实体解码与 56 列窄屏压缩",
+    "narrowCols": 56,
+    "mustContain": [
+      "Q2 Platform Release & Migration",
+      "Planning",
+      "RFC & Architecture",
+      "Core Router Engine",
+      "ANSI & CLI Polish",
+      "GA Freeze",
+      "Production Rollout",
+      "2026-04-01"
+    ]
+  },
+  {
+    "id": "xychart-throughput-latency",
+    "kind": "xychart",
+    "title": "月度吞吐与延迟趋势柱线组合图",
+    "focus": "xychart-beta 柱线叠加、1/8 亚格精度方块、Y 轴刻度、类目 X 轴与实体标题",
+    "narrowCols": 42,
+    "mustContain": [
+      "Monthly Throughput & P99 Trend",
+      "Requests (k/s)",
+      "Jan",
+      "Aug",
+      "Month",
+      "100"
+    ]
+  }
+]

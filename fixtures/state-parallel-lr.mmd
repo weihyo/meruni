@@ -1,0 +1,9 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Active
+  state Active {
+    [*] --> Store
+    --
+    [*] --> Worker
+  }
+  Active --> [*]

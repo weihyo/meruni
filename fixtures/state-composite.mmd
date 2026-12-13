@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> Active
+  state Active {
+    [*] --> Idle
+    Idle --> Work: run
+    Work --> [*]
+  }
+  Active --> [*]

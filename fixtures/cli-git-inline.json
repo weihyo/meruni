@@ -1,0 +1,1 @@
+{"lines":["  ● two (feat)","┌─┘","●   one;%% literal (main)"],"protocol_version":1,"spans":[[["  ","none"],["●","edge"],[" ","none"],["two","text"],[" ","none"],["(feat)","edgeLabel"]],[["┌─┘","edge"]],[["●","edge"],["   ","none"],["one;%% literal","text"],[" ","none"],["(main)","edgeLabel"]]],"warnings":[],"width":25}

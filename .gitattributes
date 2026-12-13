@@ -1,0 +1,6 @@
+* text=auto eol=lf
+src/unicode/ucd.bin binary
+
+# A trailing tab in these fixtures represents an empty final field.
+fixtures/lua-parity.tsv whitespace=-blank-at-eol
+fixtures/parity/syntax-audit.tsv whitespace=-blank-at-eol

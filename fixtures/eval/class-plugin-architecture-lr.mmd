@@ -1,0 +1,8 @@
+classDiagram
+  direction LR
+  Host "1" *-- "1" Registry : owns
+  Registry "1" o-- "0..*" Plugin : loads
+  Plugin "1" <--> "1" EventBus : routes
+  EventBus "1" ..> "1" Host : notifies
+  Sandbox "1" --> "1" Plugin : wraps
+  Plugin "0..1" --> "0..*" Plugin : depends

@@ -1,0 +1,23 @@
+.{
+    .name = .meruni,
+    .version = "0.1.0",
+    .fingerprint = 0x8661863204282bf,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "bench.zig",
+        "test.zig",
+        "tests",
+        "fixtures",
+        "bindings",
+        "include",
+        "examples/zig",
+        "LICENSE",
+        "LICENSES",
+        "THIRD_PARTY_NOTICES.md",
+        "README.md",
+    },
+}

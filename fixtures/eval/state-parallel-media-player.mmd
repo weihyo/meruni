@@ -1,0 +1,23 @@
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Active : open
+  state Active {
+    state "Playing" as A
+    state "Paused" as B
+    [*] --> A
+    A --> B : pause
+    B --> A : resume
+    --
+    state "Stereo" as A
+    state "Muted" as M
+    [*] --> A
+    A --> M : mute
+    --
+    state "Visible" as V
+    state "Hidden" as H
+    [*] --> V
+    V --> H : toggle_cc
+  }
+  Active --> [*]
+  classDef live fill:#e0f2fe,stroke:#0284c7
+  class Active live

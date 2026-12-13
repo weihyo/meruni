@@ -1,0 +1,10 @@
+flowchart TD
+  subgraph pipe["构建"]
+    direction LR
+    source[Read] --> step[Check]
+  end
+  subgraph report[Report]
+    direction TD
+    state[Write] --> done[Done]
+  end
+  step -.->|checked| state

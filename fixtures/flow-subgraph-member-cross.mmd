@@ -1,0 +1,7 @@
+flowchart TD
+  subgraph outer[Outer]
+    subgraph inner[Inner]
+      A[Build] --> B[Check]
+    end
+  end
+  B -->|completed| C[Ship]

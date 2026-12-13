@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph Edge["Edge Gateway"]
+    direction TD
+    WAF[WAF Filter] --> Router[API Router]
+    Router <--> Auth[OAuth2 Auth]
+  end
+  subgraph Core["Core Services"]
+    direction TD
+    Order[Order Svc] --> Billing[Billing Svc]
+    Order --> Inventory[Inventory Svc]
+  end
+  subgraph Data["Data Plane"]
+    direction TD
+    Postgres[(Postgres)]
+    Redis[(Redis Cache)]
+    Metrics[Metrics Bus]
+  end
+  Router --> Order
+  Router --> Billing
+  Auth <--> Redis
+  Order --> Postgres
+  Billing --> Postgres
+  Inventory <--> Redis
+  Order -.->|trace| Metrics
+  Billing -.->|audit| Metrics
