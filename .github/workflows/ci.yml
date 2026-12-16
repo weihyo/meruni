@@ -14,6 +14,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NVIM_VERSION: v0.13.0
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -30,10 +33,12 @@ jobs:
           - os: ubuntu-latest
             nvim_asset: nvim-linux-x86_64.tar.gz
             nvim_dir: nvim-linux-x86_64
+            nvim_sha256: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
             lua54: lua5.4
           - os: macos-latest
             nvim_asset: nvim-macos-arm64.tar.gz
             nvim_dir: nvim-macos-arm64
+            nvim_sha256: e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
             lua54: lua
     env:
       LUA54: ${{ matrix.lua54 }}
@@ -52,7 +57,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/neovim/neovim/releases/download/v0.13.0/${{ matrix.nvim_asset }}" -o /tmp/nvim.tar.gz
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/${{ matrix.nvim_asset }}" -o /tmp/nvim.tar.gz
+          echo '${{ matrix.nvim_sha256 }}  /tmp/nvim.tar.gz' | shasum -a 256 -c -
           mkdir -p "${RUNNER_TEMP}/nvim"
           tar -xzf /tmp/nvim.tar.gz -C "${RUNNER_TEMP}/nvim"
           echo "${RUNNER_TEMP}/nvim/${{ matrix.nvim_dir }}/bin" >> "${GITHUB_PATH}"
@@ -114,7 +120,7 @@ jobs:
           "$tmp/node_modules/.bin/tsc" --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --skipLibCheck --types node --typeRoots "$tmp/node_modules/@types" examples/meruni-native.d.cts examples/demo.cts
 
   verify-windows:
-    name: Verify CLI and C ABI (Windows)
+    name: Verify CLI, C ABI and Neovim (Windows)
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -128,11 +134,26 @@ jobs:
         with:
           node-version: 24
 
-      - name: Build and test CLI and C ABI on Windows
+      - name: Install Neovim with LuaJIT
         shell: pwsh
         run: |
-          zig build fmt-check test --release=safe
-          zig build cli abi --release=safe
+          $zip = Join-Path $env:RUNNER_TEMP 'nvim-win64.zip'
+          Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/$env:NVIM_VERSION/nvim-win64.zip" -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8') {
+            throw 'Neovim checksum mismatch'
+          }
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP
+          "$env:RUNNER_TEMP\nvim-win64\bin" >> $env:GITHUB_PATH
+
+      - name: Build and test the Windows targets
+        run: zig build fmt-check test install -Dbindings=true --release=safe
+
+      - name: Compare LuaJIT and C ABI results with the CLI in Neovim
+        run: nvim --clean --headless -u NONE -i NONE -n -l tests/native.lua
+
+      - name: Check the Windows CLI
+        shell: pwsh
+        run: |
           node -e "
             const assert = require('node:assert/strict');
             const fs = require('node:fs');
@@ -240,4 +261,4 @@ jobs:
           cache-key: cross-${{ matrix.target }}
 
       - name: Cross-compile release artifacts
-        run: zig build -Dtarget=${{ matrix.target }} -Doptimize=ReleaseSafe
+        run: zig build -Dtarget=${{ matrix.target }} -Dbindings=true -Doptimize=ReleaseSafe

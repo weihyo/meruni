@@ -4,11 +4,12 @@ const manifest = @import("build.zig.zon");
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const windows = target.result.os.tag == .windows;
     const install_host_bindings = b.option(
         bool,
         "bindings",
-        "Install Node-API, LuaJIT, and Lua 5.4 host modules in the default step (default: true on non-Windows)",
-    ) orelse (target.result.os.tag != .windows);
+        "Install supported host modules (default: true on non-Windows)",
+    ) orelse !windows;
 
     const build_options = b.addOptions();
     build_options.addOption([]const u8, "version", manifest.version);
@@ -43,19 +44,20 @@ pub fn build(b: *std.Build) void {
     run.addPassthruArgs();
     b.step("run", "Render Mermaid from stdin or a file").dependOn(&run.step);
 
-    // The host resolves its own Lua or Node symbols. Never link two Lua ABIs
-    // into the same module, even though their entry points have the same name.
+    // Never link two Lua ABIs into the same module, even though their entry points match.
     const Binding = struct {
         name: []const u8,
         step_desc: []const u8,
         install_as: ?[]const u8 = null,
+        windows_dll: ?[]const u8 = null,
     };
     for ([_]Binding{
         .{ .name = "abi", .step_desc = "Build and install the C ABI shared library and header" },
         .{ .name = "node", .step_desc = "Build and install the Node-API native module", .install_as = "meruni_native.node" },
-        .{ .name = "lua", .step_desc = "Build and install the LuaJIT native module", .install_as = "meruni_native.so" },
+        .{ .name = "lua", .step_desc = "Build and install the LuaJIT native module", .install_as = "meruni_native.so", .windows_dll = "meruni_native.dll" },
         .{ .name = "lua54", .step_desc = "Build and install the Lua 5.4 native module", .install_as = "lua54/meruni_native.so" },
     }) |entry| {
+        if (windows and entry.install_as != null and entry.windows_dll == null) continue;
         const lib = b.addLibrary(.{
             .name = if (entry.install_as == null) "meruni" else b.fmt("meruni_{s}", .{entry.name}),
             .linkage = .dynamic,
@@ -68,9 +70,24 @@ pub fn build(b: *std.Build) void {
                 .imports = imports,
             }),
         });
-        const install_step = if (entry.install_as) |path| blk: {
-            lib.linker_allow_shlib_undefined = true;
-            break :blk &b.addInstallArtifact(lib, .{ .dest_sub_path = path }).step;
+        const install_as = if (windows) entry.windows_dll else entry.install_as;
+        const install_step = if (install_as) |path| blk: {
+            if (windows) {
+                // Neovim supplies lua51.dll. Generate only its import library, never a second Lua VM.
+                const machine = switch (target.result.cpu.arch) {
+                    .x86_64 => "i386:x86-64",
+                    .aarch64 => "arm64",
+                    .x86 => "i386",
+                    else => continue,
+                };
+                const dlltool = b.addSystemCommand(&.{ b.graph.zig_exe, "dlltool", "-m", machine, "-d" });
+                dlltool.addFileArg(b.path("bindings/lua51.def"));
+                dlltool.addArg("-l");
+                lib.root_module.addObjectFile(dlltool.addOutputFileArg("lua51.lib"));
+            } else {
+                lib.linker_allow_shlib_undefined = true;
+            }
+            break :blk &b.addInstallArtifact(lib, .{ .dest_sub_path = path, .implib_dir = .disabled }).step;
         } else blk: {
             lib.installHeader(b.path("include/meruni.h"), "meruni.h");
             break :blk &b.addInstallArtifact(lib, .{}).step;

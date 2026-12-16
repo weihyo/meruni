@@ -1,0 +1,24 @@
+LIBRARY lua51.dll
+EXPORTS
+    luaL_newmetatable
+    lua_checkstack
+    lua_createtable
+    lua_error
+    lua_getmetatable
+    lua_gettop
+    lua_newuserdata
+    lua_next
+    lua_objlen
+    lua_pushcclosure
+    lua_pushlstring
+    lua_pushnil
+    lua_pushnumber
+    lua_rawequal
+    lua_rawset
+    lua_setmetatable
+    lua_settop
+    lua_toboolean
+    lua_tolstring
+    lua_tonumber
+    lua_touserdata
+    lua_type

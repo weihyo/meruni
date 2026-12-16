@@ -40,10 +40,12 @@ if [[ ${#archives[@]} != 1 || ! -f ${archives[0]} ]]; then
   exit 1
 fi
 archive=${archives[0]}
-if ! awk -v name="$archive" '$2 == name { found++ } END { exit found != 1 }' SHA256SUMS.txt; then
-  echo "Missing or ambiguous checksum for $archive" >&2
-  exit 1
-fi
+for asset in meruni-*; do
+  if ! awk -v name="$asset" '$2 == name { found++ } END { exit found != 1 }' SHA256SUMS.txt; then
+    echo "Missing or ambiguous checksum for $asset" >&2
+    exit 1
+  fi
+done
 dir=${archive%."$ext"}
 version=${dir#meruni-v}
 version=${version%-"$target"}
@@ -51,10 +53,16 @@ tmp=$(mktemp -d)
 trap 'cd "$repo"; rm -rf "$tmp"' EXIT
 if [[ $ext == zip ]]; then
   python -m zipfile -e "$archive" "$tmp"
+  python=python
+  native=bin/meruni_native.dll
 else
   tar -xzf "$archive" -C "$tmp"
+  python=python3
+  native=lib/meruni_native.so
 fi
+standalone="$PWD/meruni-luajit-v$version-$target.${native##*.}"
 cd "$tmp/$dir"
+cmp "$standalone" "$native"
 actual=$(bin/meruni --version)
 if [[ "$actual" != "meruni $version" ]]; then
   echo "Expected meruni $version in $archive; got $actual" >&2
@@ -75,11 +83,11 @@ else
   else
     echo "SKIP: set LUA54 to check the packaged Lua 5.4 module"
   fi
-  if command -v nvim >/dev/null; then
-    LUA_CPATH="$PWD/lib/?.so" nvim --clean --headless -u NONE -i NONE -n -l examples/demo.lua >"$tmp/luajit.tsv"
-    (cd "$repo" && python3 scripts/check-parity.py "$tmp/luajit.tsv")
-    echo "LuaJIT: packaged module passed"
-  else
-    echo "SKIP: no Neovim for the packaged LuaJIT module"
-  fi
 fi
+
+# Use the downloaded filenames directly, without looking up a system module.
+for module in "$PWD/$native" "$standalone"; do
+  nvim --clean --headless -u NONE -i NONE -n -l examples/demo.lua "$module" >"$tmp/luajit.tsv"
+  (cd "$repo" && "$python" -X utf8 scripts/check-parity.py "$tmp/luajit.tsv")
+  echo "LuaJIT: ${module##*/} passed"
+done

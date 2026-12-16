@@ -4,7 +4,15 @@ if os.getenv('MERUNI_REQUIRE_LUA54') then
 else
   assert(jit or _VERSION == 'Lua 5.4', 'expected LuaJIT or Lua 5.4')
 end
-local meruni = require('meruni_native')
+-- An explicit LuaJIT asset path works without renaming it or changing package.cpath.
+local meruni
+if arg and arg[1] then
+  assert(jit, 'standalone assets require LuaJIT')
+  meruni = assert(package.loadlib(arg[1], 'luaopen_meruni_native'))()
+else
+  meruni = require('meruni_native')
+end
+
 local function read(path)
   local file = assert(io.open(path, 'rb'))
   local input = file:read('*a')

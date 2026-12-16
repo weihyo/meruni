@@ -35,7 +35,7 @@ Zig 项目直接[导入源码包](#zig)。如果只需要 CLI 或原生库，可
 | --- | --- | --- |
 | macOS | Apple Silicon：`aarch64-macos.tar.gz`；Intel：`x86_64-macos.tar.gz` | CLI、C、Node-API、LuaJIT、Lua 5.4 |
 | Linux（glibc） | `x86_64-linux-gnu.tar.gz`、`aarch64-linux-gnu.tar.gz` | 同上 |
-| Windows x86-64 | `x86_64-windows-gnu.zip` | CLI、C（含 DLL 和导入库） |
+| Windows x86-64 | `x86_64-windows-gnu.zip` | CLI、C（含 DLL 和导入库）、LuaJIT / Neovim |
 
 在下载目录计算压缩包的 SHA-256，核对清单中**同名文件**的值，匹配后再解压。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。
 
@@ -51,9 +51,25 @@ Zig 项目直接[导入源码包](#zig)。如果只需要 CLI 或原生库，可
 
 只用 CLI 时，可以将 `bin` 下的可执行文件复制到 `PATH` 中的目录。原生库的位置和加载方法见[接入宿主](#接入宿主)。
 
+### 在 Neovim 中加载
+
+插件可以只下载 [GitHub Releases](https://github.com/weihyo/meruni/releases) 中的 `meruni-luajit-<标签>-<目标>.so`（Windows 为 `.dll`）。目标名是上表文件名后缀去掉 `.tar.gz` 或 `.zip` 的部分。例如，Apple Silicon 用 `meruni-luajit-v0.1.1-aarch64-macos.so`。独立模块和完整包内的 LuaJIT 模块逐字节相同，不需要 LuaRocks、Node.js 或 Zig。
+
+插件应固定版本和对应平台的 SHA-256，校验成功后再加载。将模块保存在按版本区分的路径下，避免在 Windows 上覆盖已加载的 DLL。随插件分发模块时请附上同一版本的 `meruni-licenses.txt`。
+
+```lua
+-- path 是已校验的模块文件的绝对路径，无需改名或修改 package.cpath。
+local function load_meruni(path)
+  assert(jit, 'Meruni requires a LuaJIT build of Neovim')
+  return assert(package.loadlib(path, 'luaopen_meruni_native'))()
+end
+```
+
+Windows 版使用 Neovim 自带的 `lua51.dll`。不要把 C 库 `meruni.dll` 或独立 Lua 5.4 模块当作 Neovim 模块加载。
+
 ### 从源码构建
 
-在仓库根目录使用 [build.zig.zon](build.zig.zon) 指定的 Zig 版本。动态库需要系统 C 库，构建时不下载依赖。默认在 Unix 上构建 CLI 与全部动态库，在 Windows 上构建 CLI 与 C ABI。也可以用 `zig build cli`、`zig build abi`、`zig build node`、`zig build lua`、`zig build lua54` 单独构建，或用 `-Dbindings=false` 只构建 CLI 与 C ABI。
+在仓库根目录使用 [build.zig.zon](build.zig.zon) 指定的 Zig 版本。动态库需要系统 C 库，构建时不下载依赖。默认在 Unix 上构建 CLI 与全部动态库，在 Windows 上只构建 CLI 与 C ABI。Windows 可用 `zig build -Dbindings=true` 加上 LuaJIT 模块。用 `zig build cli`、`zig build abi`、`zig build lua` 可单独构建对应入口；`zig build node` 和 `zig build lua54` 仅适用于 Unix。使用 `-Dbindings=false` 时，默认构建仅安装 CLI 与 C ABI。
 
 ```sh
 zig build --release=safe
@@ -101,10 +117,10 @@ Meruni 支持下列十一种图的 Mermaid 语法子集。各图种的限制和�
 
 在源码仓库中，进入 `examples/zig`，运行 `zig build run`。这是一个独立项目，默认通过相对路径使用本地源码。[main.zig](examples/zig/main.zig) 只解析一次请求图，再分别测量并绘制 27 列和 26 列的布局。
 
-在自己的 Zig 项目中，选定已发布的标签，用 `zig fetch` 将源码地址和内容哈希写入项目的 `build.zig.zon`。例如，使用 `v0.1.0` 时：
+在自己的 Zig 项目中，选定已发布的标签，用 `zig fetch` 将源码地址和内容哈希写入项目的 `build.zig.zon`。例如：
 
 ```sh
-zig fetch --save=meruni https://github.com/weihyo/meruni/archive/refs/tags/v0.1.0.tar.gz
+zig fetch --save=meruni https://github.com/weihyo/meruni/archive/refs/tags/v0.1.1.tar.gz
 ```
 
 在调用方的 [build.zig](examples/zig/build.zig) 中，用已有的目标平台和优化级别导入 [meruni 模块](src/meruni.zig)：
@@ -158,7 +174,7 @@ try {
 }
 ```
 
-Lua 通过 `require('meruni_native')` 加载，用 `doc:layout({columns = 26})`、`layout:render()` 等方法调用。Neovim / LuaJIT 使用 `zig-out/lib/?.so`，独立 Lua 5.4 使用 `zig-out/lib/lua54/?.so`。**两种 Lua 的 ABI 不兼容，不要混用搜索路径。**
+Lua 通过 `require('meruni_native')` 加载，用 `doc:layout({columns = 26})`、`layout:render()` 等方法调用。使用完整包或源码构建的模块时，Neovim / LuaJIT 的搜索路径是 `zig-out/lib/?.so`（Windows 为 `zig-out/bin/?.dll`），独立 Lua 5.4 使用 `zig-out/lib/lua54/?.so`。**两种 Lua 的 ABI 不兼容，不要混用搜索路径。**
 
 Node 和 Lua 的 `Diagram`、`Layout` 可主动 `close()`，重复关闭无副作用。关闭后其他操作返回 `invalid_argument`。`Frame` 是普通宿主值，无需关闭。传入 `palette: 'standard'` 或 `'truecolor'` 时，字符图另含 `ansi`。见 [TypeScript 示例](examples/demo.cts)、[类型声明](examples/meruni-native.d.cts)和 [Lua 示例](examples/demo.lua)。
 

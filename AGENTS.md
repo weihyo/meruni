@@ -26,6 +26,6 @@
 ## 项目边界
 
 - **零外部运行时依赖**：构建与渲染不访问网络，Unicode 17.0.0 属性表直接嵌入 `src/unicode/ucd.bin`；`lovely-mermaid@0.3.3` 仅作为离线参考比对工具，不写入运行时依赖。
-- **Lua ABI 隔离**：LuaJIT（`bindings/lua.zig` -> `zig-out/lib/meruni_native.so`）与 Lua 5.4（`bindings/lua54.zig` -> `zig-out/lib/lua54/meruni_native.so`）导出相同符号但 ABI 不兼容，绝不混用搜索路径或链接到同一模块。
-- **跨平台边界**：默认 `zig build` 在 Unix 上构建 CLI 及全部 4 个动态库；Windows 目标默认 `-Dbindings=false`，仅构建 CLI 与 C ABI 动态库（`zig build cli` / `zig build abi` 也可按需单独构建）。不在未实机运行的平台上宣称运行时验收通过。
+- **Lua ABI 隔离**：LuaJIT（`bindings/lua.zig` -> `zig-out/lib/meruni_native.so`，Windows 为 `zig-out/bin/meruni_native.dll`）与 Lua 5.4（`bindings/lua54.zig` -> `zig-out/lib/lua54/meruni_native.so`）导出相同符号但 ABI 不兼容，绝不混用搜索路径或链接到同一模块。
+- **跨平台边界**：默认 `zig build` 在 Unix 上构建 CLI 及全部 4 个动态库；Windows 目标默认 `-Dbindings=false`，仅构建 CLI 与 C ABI 动态库。Windows 用 `zig build lua` 单独构建 LuaJIT 模块，或用 `-Dbindings=true` 将其纳入默认构建；通过 `bindings/lua51.def` 导入宿主的 LuaJIT，不附带 Lua 运行时。不在未实机运行的平台上宣称运行时验收通过。
 - **安全与资源限制**：不执行终端控制字符与双向格式控制字符，链接仅允许受限安全子集；默认通过 `Limits` 限制单次输入字节数与画布格数，调用方需调整预算时通过 `Run.limits` 显式传入；`Viewport` 只限制列数和行数，零不表示缺省。

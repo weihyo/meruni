@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [0.1.1]
+
+Neovim plugins can now download just the LuaJIT module. Windows x86-64 joins macOS and Linux (glibc) as a supported target for this module. No LuaRocks, compiler or separate Lua installation is required.
+
+- Download `meruni-luajit-<tag>-<target>.so` on macOS or Linux, or `meruni-luajit-<tag>-x86_64-windows-gnu.dll` on Windows. Verify the file against `SHA256SUMS.txt` before loading it. Keep `meruni-licenses.txt` with redistributed modules.
+- Pass the absolute path and `luaopen_meruni_native` to `package.loadlib`, then call the returned loader. The file does not need to be renamed.
+- The full archives contain the same module at `lib/meruni_native.so` or `bin/meruni_native.dll`. On Windows, Neovim supplies `lua51.dll`; `bin/meruni.dll` remains the separate C library.
+
+The rendering API, C ABI and CLI JSON protocol are unchanged. Node-API and standalone Lua 5.4 modules remain available on macOS and Linux only.
+
 ## [0.1.0]
 
 Meruni lays out Mermaid diagrams on a Unicode character grid. Use the Zig module in a renderer, load a native library in an editor or terminal, or pipe a diagram to the CLI. Rendering runs offline without a browser.

@@ -2,16 +2,18 @@
 
 ## 验收范围
 
-[提交 `a4e4fe9` 的 CI](https://github.com/weihyo/meruni/actions/runs/49711480600) 六项任务全部通过。下表区分源码构建的运行验收和预编译包验收。
+下表记录 [v0.1.0 的 CI](https://github.com/weihyo/meruni/actions/runs/49737305647) 和[正式发布验收](https://github.com/weihyo/meruni/actions/runs/49740025190)，不把交叉构建当作目标系统上的运行验收。
 
 | 平台 | 已运行的检查 |
 | --- | --- |
 | macOS arm64 | CI 全入口验收。本地 Apple M5 Pro 使用 ReleaseSafe 运行 CLI、C ABI、Node.js 24 与 26、Neovim 0.13 / LuaJIT 和 Lua 5.4.8，也从解压后的发布候选包运行这些入口 |
-| Linux x86-64 | CI 全入口验收、布局和图册检查、TypeScript 严格类型检查 |
-| Windows x86-64 | CI 运行 Zig 测试、CLI 成功与失败路径，以及加载 DLL、查询字符图和检查预算的 C 程序 |
+| Linux x86-64 | CI 全入口验收、布局和图册检查、TypeScript 严格类型检查、解压后运行 CLI 及原生示例 |
+| Windows x86-64 | CI 运行 Zig 测试、CLI 成功与失败路径，以及加载 DLL、查询字符图和检查预算的 C 程序。解压后运行 CLI 与 C 示例 |
 | Linux arm64、macOS x86-64 | 本地 ReleaseSafe 交叉构建和包内容检查，未在目标系统运行 |
 
-本地 Lua 5.4.8 使用源码与 [C 运行器](../examples/embed-lua54.c)构建，未复用 LuaJIT 模块。本地还用独立 Zig 项目从候选源码包导入模块，27 列和 26 列的输出都与固定快照一致。上述 CI 运行早于本次发布流程调整，不代表新版工作流已在 GitHub 上演练。
+本地 Lua 5.4.8 使用源码与 [C 运行器](../examples/embed-lua54.c)构建，未复用 LuaJIT 模块。本地还用独立 Zig 项目从候选源码包导入模块，27 列和 26 列的输出都与固定快照一致。
+
+从 v0.1.1 起，Windows CI 还要用官方 Neovim 加载源码构建的 LuaJIT 模块，在 [tests/native.lua](../tests/native.lua) 中对照 CLI、C ABI 和 LuaJIT 结果。发布演练另测从附件直接加载的模块。仅检查 DLL 的导入表不能替代这两项运行验收。
 
 ## 发布演练
 
@@ -25,8 +27,8 @@ python3 scripts/package-release.py --output "$dist"
 ```
 
 - [Zig 接入检查](../scripts/check-zig-package.sh)使用 `git archive HEAD` 创建源码包，在临时项目中运行 `zig fetch` 和[调用示例](../examples/zig/main.zig)。它检查提交中的包清单，不包括本地未提交的库改动。
-- [打包脚本](../scripts/package-release.py)从当前工作区交叉构建五个目标，生成四个 tar.gz、一个 ZIP、`SHA256SUMS.txt` 和供审核的 `RELEASE.md`。版本取自 [build.zig.zon](../build.zig.zon)，发布说明取自 [CHANGELOG.md](../CHANGELOG.md) 对应章节。用 `--tag vX.Y.Z` 可在构建前核对预定标签。
-- [压缩包检查](../scripts/check-release.sh)核对校验和，解压与本机匹配的包，再运行 CLI 和 C 示例。Unix 还需 Node.js 24+；有 Neovim 时检查 LuaJIT，设置 `LUA54` 为命令名或绝对路径时检查独立 Lua 5.4。两种 Lua 的输出都与仓库快照对照。其他架构不能据此算作运行通过。
+- [打包脚本](../scripts/package-release.py)从当前工作区交叉构建五个目标，生成四个 tar.gz、一个 ZIP 和从包内提取的五个 LuaJIT 模块。独立模块的许可与声明合并在 `meruni-licenses.txt`。所有附件的 SHA-256 记录在 `SHA256SUMS.txt`，发布说明另存为 `RELEASE.md`。版本取自 [build.zig.zon](../build.zig.zon)，发布说明取自 [CHANGELOG.md](../CHANGELOG.md) 对应章节。用 `--tag vX.Y.Z` 可在构建前核对预定标签。
+- [制品检查](../scripts/check-release.sh)核对校验和，解压与本机匹配的包，再运行 CLI 和 C 示例。检查要求安装带 LuaJIT 的 Neovim，逐字节比较包内模块与独立附件后，在两个独立进程中按路径加载它们，运行[同一份示例](../examples/demo.lua)并分别对照固定 TSV。Unix 还需 Node.js 24+；设置 `LUA54` 为命令名或绝对路径时另测独立 Lua 5.4。其他架构不能据此算作运行通过。
 - 合入待发布提交后，从 GitHub Actions 手动运行 [Release](../.github/workflows/release.yml)。手动运行只演练，不发布。核对 [CI](../.github/workflows/ci.yml)、三个系统的解压运行结果及 `release-dist` 中的文件和说明。正式发布须另行推送与包版本一致的标签，且标签仍指向本次构建的提交。若上传中断，先检查已有草稿和附件；不要覆盖已发布版本。
 
 ## 本地检查

@@ -16,6 +16,12 @@ TARGETS = (
     "x86_64-macos",
     "x86_64-windows-gnu",
 )
+NOTICES = (
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSES/lovely-mermaid-0.3.3.txt",
+    "src/unicode/LICENSE.txt",
+)
 DOCS = (
     "README.md",
     "CHANGELOG.md",
@@ -68,10 +74,7 @@ def copy_doc(stage, name, tag):
 
 def copy_resources(stage, tag):
     for pattern in (
-        "LICENSE",
-        "LICENSES/*.txt",
-        "THIRD_PARTY_NOTICES.md",
-        "src/unicode/LICENSE.txt",
+        *NOTICES,
         "src/unicode/generate.mjs",
         "examples/*.c",
         "examples/*.cts",
@@ -99,7 +102,15 @@ def package(target, tag, work, dist):
     stage = work / f"meruni-{tag}-{target}"
     print(f"Building {stage.name}", flush=True)
     subprocess.run(
-        ["zig", "build", f"-Dtarget={target}", "--release=safe", "--prefix", stage],
+        [
+            "zig",
+            "build",
+            f"-Dtarget={target}",
+            "-Dbindings=true",
+            "--release=safe",
+            "--prefix",
+            stage,
+        ],
         cwd=ROOT,
         check=True,
     )
@@ -115,28 +126,28 @@ def package(target, tag, work, dist):
     shutil.unpack_archive(archive, work / "unpacked")
     unpacked = work / "unpacked" / stage.name
     if windows:
+        luajit = Path("bin/meruni_native.dll")
         binaries = ["bin/meruni.exe", "bin/meruni.dll", "lib/meruni.lib"]
     else:
+        luajit = Path("lib/meruni_native.so")
         ext = "dylib" if target.endswith("-macos") else "so"
         binaries = [
             "bin/meruni",
             f"lib/libmeruni.{ext}",
             "lib/meruni_native.node",
-            "lib/meruni_native.so",
             "lib/lua54/meruni_native.so",
         ]
-    for name in binaries:
+    for name in [*binaries, luajit]:
         if not (unpacked / name).stat().st_size:
             raise SystemExit(f"{target}: empty {name}")
-    for name in (
-        "include/meruni.h",
-        "src/unicode/LICENSE.txt",
-        "LICENSE",
-        "THIRD_PARTY_NOTICES.md",
-    ):
+    for name in ("include/meruni.h", *NOTICES):
         if (unpacked / name).read_bytes() != (ROOT / name).read_bytes():
             raise SystemExit(f"{target}: incorrect {name}")
-    return archive
+
+    # Ship exactly the LuaJIT module from the archive, not a separate build.
+    asset = dist / f"meruni-luajit-{tag}-{target}{luajit.suffix}"
+    shutil.copyfile(unpacked / luajit, asset)
+    return archive, asset
 
 
 def main():
@@ -158,13 +169,17 @@ def main():
         work = Path(tmp)
         dist = work / "dist"
         dist.mkdir()
-        checksums = []
+        assets = []
         for target in TARGETS:
-            archive = package(target, tag, work, dist)
-            checksums.append(
-                f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n"
-            )
-        (dist / "SHA256SUMS.txt").write_text("".join(checksums), encoding="ascii")
+            assets.extend(package(target, tag, work, dist))
+        notices = dist / "meruni-licenses.txt"
+        notices.write_bytes(b"\n".join((ROOT / name).read_bytes() for name in NOTICES))
+        assets.append(notices)
+        checksums = "".join(
+            f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n"
+            for asset in assets
+        )
+        (dist / "SHA256SUMS.txt").write_text(checksums, encoding="ascii")
         (dist / "RELEASE.md").write_text(notes + "\n", encoding="utf-8")
         dist.rename(output)
     print(f"Release files: {output}")

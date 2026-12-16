@@ -9,8 +9,10 @@ end
 -- Read the installed API, not a second hand-maintained list of FFI signatures.
 local header = read('zig-out/include/meruni.h')
 ffi.cdef(assert(header:match('(typedef struct meruni_diagram.-)\n#ifdef __cplusplus')))
-local lib = ffi.load('./zig-out/lib/libmeruni.' .. (ffi.os == 'OSX' and 'dylib' or 'so'))
-package.cpath = './zig-out/lib/?.so'
+local windows = ffi.os == 'Windows'
+local cli = windows and './zig-out/bin/meruni.exe' or './zig-out/bin/meruni'
+local lib = ffi.load(windows and './zig-out/bin/meruni.dll' or './zig-out/lib/libmeruni.' .. (ffi.os == 'OSX' and 'dylib' or 'so'))
+package.cpath = windows and './zig-out/bin/?.dll' or './zig-out/lib/?.so'
 local native = require('meruni_native')
 local function str(s) return ffi.string(s.ptr, s.len) end
 local function range(r) return {start = tonumber(r.start), ['end'] = tonumber(r['end'])} end
@@ -96,7 +98,7 @@ local count = 0
 local function check(name, columns)
   local file = 'fixtures/' .. name .. '.mmd'
   local source = read(file)
-  local child = vim.system({'./zig-out/bin/meruni', '--json', '--columns', tostring(columns), file}):wait()
+  local child = vim.system({cli, '--json', '--columns', tostring(columns), file}):wait()
   local reply = vim.json.decode(child.stdout)
   assert(reply.protocol_version == 2 and child.code == (reply.error and 2 or 0))
   local expected = reply.frame or {error = reply.error}
