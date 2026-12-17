@@ -1,10 +1,10 @@
-# Meruni 图表预览
+# Meruni diagram gallery
 
-以下字符图和着色片段来自实际 CLI 输出；每个图种附一份可直接运行的 Mermaid 输入。
+These diagrams and color spans come from CLI output. Each example links to runnable Mermaid source.
 
-## 单边流程图 · 27 列
+## Single-edge flowchart · 27 columns
 
-[Mermaid 源码](../fixtures/request.mmd)
+[Mermaid source](../fixtures/request.mmd)
 
 ```text
 ┌────────┐ 请求  ┌────────┐
@@ -12,9 +12,9 @@
 └────────┘       └────────┘
 ```
 
-## 单边流程图（窄窗口） · 26 列
+## Single-edge flowchart (narrow viewport) · 26 columns
 
-[Mermaid 源码](../fixtures/request.mmd)
+[Mermaid source](../fixtures/request.mmd)
 
 ```text
 ┌────────┐ 请求 ┌────────┐
@@ -22,9 +22,9 @@
 └────────┘      └────────┘
 ```
 
-## 分支流程图 · 27 列
+## Branching flowchart · 27 columns
 
-[Mermaid 源码](../fixtures/branch.mmd)
+[Mermaid source](../fixtures/branch.mmd)
 
 ```text
            请求  ┌────────┐
@@ -36,9 +36,9 @@
                  └──────┘
 ```
 
-## 时序图 · 21 列
+## Sequence diagram · 21 columns
 
-[Mermaid 源码](../fixtures/sequence.mmd)
+[Mermaid source](../fixtures/sequence.mmd)
 
 ```text
 ┌────────┐ ┌────────┐
@@ -56,9 +56,9 @@
 └────────┘ └────────┘
 ```
 
-## 饼图（终端比例条） · 37 列
+## Pie chart (proportional bars) · 37 columns
 
-[Mermaid 源码](../fixtures/pie.mmd)
+[Mermaid source](../fixtures/pie.mmd)
 
 ```text
               请求分布
@@ -67,9 +67,9 @@
 错误  ██░░░░░░░░░░░░░░░░░░  10%  (10)
 ```
 
-## 状态图 · 9 列
+## State diagram · 9 columns
 
-[Mermaid 源码](../fixtures/state.mmd)
+[Mermaid source](../fixtures/state.mmd)
 
 ```text
   ╭───╮
@@ -92,9 +92,9 @@
   ╰───╯
 ```
 
-## 类图 · 16 列
+## Class diagram · 16 columns
 
-[Mermaid 源码](../fixtures/class.mmd)
+[Mermaid source](../fixtures/class.mmd)
 
 ```text
 ┌──────────────┐
@@ -115,9 +115,9 @@
   └──────────┘
 ```
 
-## 实体关系图 · 32 列
+## Entity relationship diagram · 32 columns
 
-[Mermaid 源码](../fixtures/er.mmd)
+[Mermaid source](../fixtures/er.mmd)
 
 ```text
  ┌─────────────────────────────┐
@@ -136,9 +136,9 @@
           └───────────┘
 ```
 
-## 思维导图 · 12 列
+## Mind map · 12 columns
 
-[Mermaid 源码](../fixtures/mindmap.mmd)
+[Mermaid source](../fixtures/mindmap.mmd)
 
 ```text
 项目
@@ -148,9 +148,9 @@
     └── 验收
 ```
 
-## 时间线 · 14 列
+## Timeline · 14 columns
 
-[Mermaid 源码](../fixtures/timeline.mmd)
+[Mermaid source](../fixtures/timeline.mmd)
 
 ```text
 ── 发布计划 ──
@@ -162,9 +162,9 @@
 2026 ─ 插件
 ```
 
-## Git 提交图 · 41 列
+## Git graph · 41 columns
 
-[Mermaid 源码](../fixtures/gitgraph.mmd)
+[Mermaid source](../fixtures/gitgraph.mmd)
 
 ```text
 ●     merge-feature (main) [v1] ⇐ feature
@@ -178,9 +178,9 @@
 ●     init
 ```
 
-## 流程图 · 条件分支与汇合 · 21 列
+## Flowchart · Conditional branches and joins · 21 columns
 
-[Mermaid 源码](../fixtures/flow-merge.mmd)
+[Mermaid source](../fixtures/flow-merge.mmd)
 
 ```text
       ╭──────────╮
@@ -208,9 +208,9 @@
      ╰──────────╯
 ```
 
-## 流程图 · 从右到左的多步链 · 55 列
+## Flowchart · Right-to-left chain · 55 columns
 
-[Mermaid 源码](../fixtures/flow-chain.mmd)
+[Mermaid source](../fixtures/flow-chain.mmd)
 
 ```text
  ┌─────────┐    ┌───────┐    ┌───────────┐    ┌───────┐
@@ -218,9 +218,9 @@
  └─────────┘    └───────┘    └───────────┘    └───────┘
 ```
 
-## 时序图 · 隐式参与者 · 29 列
+## Sequence · Implicit participants · 29 columns
 
-[Mermaid 源码](../fixtures/sequence-implicit.mmd)
+[Mermaid source](../fixtures/sequence-implicit.mmd)
 
 ```text
 ┌─────────┐ ┌─────┐ ┌───────┐
@@ -244,9 +244,9 @@
 └─────────┘ └─────┘ └───────┘
 ```
 
-## 流程图 · 回退边 · 39 列
+## Flowchart · Back edge · 39 columns
 
-[Mermaid 源码](../fixtures/flow-feedback.mmd)
+[Mermaid source](../fixtures/flow-feedback.mmd)
 
 ```text
     ╭──────╮       ╔══════╗    ╭──────╮
@@ -255,9 +255,9 @@
     ╰──────╯ 退回  ╚══════╝
 ```
 
-## 公共语法 · Frontmatter 标题 · 8 列
+## Shared syntax · Front matter title · 8 columns
 
-[Mermaid 源码](../fixtures/frontmatter.mmd)
+[Mermaid source](../fixtures/frontmatter.mmd)
 
 ```text
 接口地图
@@ -267,9 +267,9 @@
 └── 返回
 ```
 
-## ER 图 · 多分支关系 · 34 列
+## ER · Branching relationships · 34 columns
 
-[Mermaid 源码](../fixtures/er-network.mmd)
+[Mermaid source](../fixtures/er-network.mmd)
 
 ```text
 ┌───────────┐ 1  places
@@ -305,9 +305,9 @@
 └───────────┘
 ```
 
-## ER 图 · 循环关系 · 28 列
+## ER · Cyclic relationships · 28 columns
 
-[Mermaid 源码](../fixtures/er-cycles.mmd)
+[Mermaid source](../fixtures/er-cycles.mmd)
 
 ```text
 ┌──────┐ 1  subteams
@@ -331,9 +331,9 @@
 └──────┘
 ```
 
-## 状态图 · 复合状态 · 12 列
+## State · Composite states · 12 columns
 
-[Mermaid 源码](../fixtures/state-composite.mmd)
+[Mermaid source](../fixtures/state-composite.mmd)
 
 ```text
     ╭───╮
@@ -368,9 +368,9 @@
     ╰───╯
 ```
 
-## 状态图 · 反向布局 · 36 列
+## State · Reverse layout · 36 columns
 
-[Mermaid 源码](../fixtures/state-reverse.mmd)
+[Mermaid source](../fixtures/state-reverse.mmd)
 
 ```text
 ╭──────╮  finish ╭─────╮  中文 ╭───╮
@@ -378,9 +378,9 @@
 ╰──────╯         ╰─────╯       ╰───╯
 ```
 
-## 时序图 · 控制片段和自消息 · 31 列
+## Sequence · Control fragments and self-messages · 31 columns
 
-[Mermaid 源码](../fixtures/sequence-control.mmd)
+[Mermaid source](../fixtures/sequence-control.mmd)
 
 ```text
     ┌────────┐ ┌────────┐
@@ -432,9 +432,9 @@
     └────────┘ └────────┘
 ```
 
-## 时序图 · 激活与编号 · 32 列
+## Sequence · Activation and numbering · 32 columns
 
-[Mermaid 源码](../fixtures/sequence-activation.mmd)
+[Mermaid source](../fixtures/sequence-activation.mmd)
 
 ```text
 ┌────────┐    ┌────────┐
@@ -462,9 +462,9 @@
 └────────┘    └────────┘
 ```
 
-## 时序图 · 注释 · 13 列
+## Sequence · Notes · 13 columns
 
-[Mermaid 源码](../fixtures/sequence-note-only.mmd)
+[Mermaid source](../fixtures/sequence-note-only.mmd)
 
 ```text
 ┌────────┐
@@ -480,9 +480,9 @@
 └────────┘
 ```
 
-## 饼图 · 零值与微小比例 · 43 列
+## Pie · Zero and tiny shares · 43 columns
 
-[Mermaid 源码](../fixtures/pie-fractions.mmd)
+[Mermaid source](../fixtures/pie-fractions.mmd)
 
 ```text
                  请求分布
@@ -491,9 +491,9 @@
 常规流量  ████████████████████ 100%  (99.9)
 ```
 
-## Git 图 · 同行多个语句 · 25 列
+## Git graph · Multiple statements per line · 25 columns
 
-[Mermaid 源码](../fixtures/git-inline.mmd)
+[Mermaid source](../fixtures/git-inline.mmd)
 
 ```text
   ● two (feat)
@@ -501,18 +501,18 @@
 ●   one;%% literal (main)
 ```
 
-## 时间线 · 同行标题与事件 · 11 列
+## Timeline · Inline title and events · 11 columns
 
-[Mermaid 源码](../fixtures/timeline-inline.mmd)
+[Mermaid source](../fixtures/timeline-inline.mmd)
 
 ```text
 ── Plan ──
 2026 ─ Ship
 ```
 
-## 类图 · 关系两端的多重性 · 12 列
+## Class · Multiplicities at both ends · 12 columns
 
-[Mermaid 源码](../fixtures/class-cardinalities.mmd)
+[Mermaid source](../fixtures/class-cardinalities.mmd)
 
 ```text
   ┌──────┐
@@ -532,9 +532,9 @@
   └──────┘
 ```
 
-## 类图 · 反向布局与多重性 · 63 列
+## Class · Reverse layout and multiplicities · 63 columns
 
-[Mermaid 源码](../fixtures/class-cardinalities-rl.mmd)
+[Mermaid source](../fixtures/class-cardinalities-rl.mmd)
 
 ```text
 ┌─────────┐0..1  holds   n┌────────┐*  implements   1┌────────┐
@@ -542,9 +542,9 @@
 └─────────┘               └────────┘                 └────────┘
 ```
 
-## 流程图 · 嵌套子图 · 12 列
+## Flowchart · Nested subgraphs · 12 columns
 
-[Mermaid 源码](../fixtures/flow-subgraph-nested.mmd)
+[Mermaid source](../fixtures/flow-subgraph-nested.mmd)
 
 ```text
 ┌ Outer ───┐
@@ -556,9 +556,9 @@
 └──────────┘
 ```
 
-## 流程图 · 子图框作为连线端点 · 32 列
+## Flowchart · Subgraph frames as endpoints · 32 columns
 
-[Mermaid 源码](../fixtures/flow-subgraph-links.mmd)
+[Mermaid source](../fixtures/flow-subgraph-links.mmd)
 
 ```text
             ┌───────┐
@@ -598,9 +598,9 @@
             └──────┘
 ```
 
-## 类图 · 样式和链接 · 6 列
+## Class · Styles and links · 6 columns
 
-[Mermaid 源码](../fixtures/class-metadata.mmd)
+[Mermaid source](../fixtures/class-metadata.mmd)
 
 ```text
  ┌───┐
@@ -613,9 +613,9 @@
  └───┘
 ```
 
-## 流程图 · 样式和链接 · 22 列
+## Flowchart · Styles and links · 22 columns
 
-[Mermaid 源码](../fixtures/flow-metadata.mmd)
+[Mermaid source](../fixtures/flow-metadata.mmd)
 
 ```text
  ┌────────┐      ┌───┐
@@ -623,9 +623,9 @@
  └────────┘      └───┘
 ```
 
-## 类图 · 复杂关系 · 37 列
+## Class · Complex relationships · 37 columns
 
-[Mermaid 源码](../fixtures/class-complex-topology.mmd)
+[Mermaid source](../fixtures/class-complex-topology.mmd)
 
 ```text
 ┌───────────────┐ s1  owns
@@ -665,9 +665,9 @@
 └───────────────┘
 ```
 
-## 类图 · 命名空间 · 12 列
+## Class · Namespaces · 12 columns
 
-[Mermaid 源码](../fixtures/class-namespace.mmd)
+[Mermaid source](../fixtures/class-namespace.mmd)
 
 ```text
  ┌─────────┐
@@ -682,9 +682,9 @@
  └─────────┘
 ```
 
-## 类图 · 双向关系 · 17 列
+## Class · Bidirectional relationships · 17 columns
 
-[Mermaid 源码](../fixtures/class-bidirectional.mmd)
+[Mermaid source](../fixtures/class-bidirectional.mmd)
 
 ```text
 ┌───┐ inherits
@@ -700,9 +700,9 @@
 └───┘
 ```
 
-## 状态图 · 并行区域 · 50 列
+## State · Parallel regions · 50 columns
 
-[Mermaid 源码](../fixtures/state-parallel.mmd)
+[Mermaid source](../fixtures/state-parallel.mmd)
 
 ```text
                        ╭───╮
@@ -734,9 +734,9 @@
                        ╰───╯
 ```
 
-## 状态图 · 并行区域横排 · 41 列
+## State · Horizontal parallel regions · 41 columns
 
-[Mermaid 源码](../fixtures/state-parallel-lr.mmd)
+[Mermaid source](../fixtures/state-parallel-lr.mmd)
 
 ```text
          ┌ Active ─────────────┐
@@ -756,9 +756,9 @@
          └─────────────────────┘
 ```
 
-## Git 图 · 标签清理 · 29 列
+## Git graph · Label cleanup · 29 columns
 
-[Mermaid 源码](../fixtures/gitgraph-labels.mmd)
+[Mermaid source](../fixtures/gitgraph-labels.mmd)
 
 ```text
 ⊗   (main) [ship] ⇐ 发布 分支
@@ -768,9 +768,9 @@
 ●   <A> B [v&2]
 ```
 
-## 思维导图 · 标签和 Tab 缩进 · 27 列
+## Mind map · Labels and tab indentation · 27 columns
 
-[Mermaid 源码](../fixtures/mindmap-labels.mmd)
+[Mermaid source](../fixtures/mindmap-labels.mmd)
 
 ```text
 Project & plan
@@ -781,9 +781,9 @@ Project & plan
 └── a literal and line
 ```
 
-## 流程图 · 跨子图连接内部节点 · 16 列
+## Flowchart · Internal nodes across subgraphs · 16 columns
 
-[Mermaid 源码](../fixtures/flow-subgraph-member-cross.mmd)
+[Mermaid source](../fixtures/flow-subgraph-member-cross.mmd)
 
 ```text
 ┌ Outer ────┐
@@ -807,9 +807,9 @@ Project & plan
    └──────┘
 ```
 
-## 流程图 · 跨兄弟子图连线 · 41 列
+## Flowchart · Edges between sibling subgraphs · 41 columns
 
-[Mermaid 源码](../fixtures/flow-subgraph-sibling-cross.mmd)
+[Mermaid source](../fixtures/flow-subgraph-sibling-cross.mmd)
 
 ```text
 ┌ Left ─────┐  ┌ Right ─────────────────┐
@@ -822,9 +822,9 @@ Project & plan
 1. Source > Receiving: material
 ```
 
-## 类图 · 同名节点的链接归属 · 8 列
+## Class · Link ownership for identical names · 8 columns
 
-[Mermaid 源码](../fixtures/class-metadata-duplicate.mmd)
+[Mermaid source](../fixtures/class-metadata-duplicate.mmd)
 
 ```text
 ┌──────┐
@@ -837,18 +837,18 @@ Project & plan
 └──────┘
 ```
 
-## 饼图 · 标签和显示宽度 · 57 列
+## Pie · Labels and display width · 57 columns
 
-[Mermaid 源码](../fixtures/pie-label-cleanup.mmd)
+[Mermaid source](../fixtures/pie-label-cleanup.mmd)
 
 ```text
 A: & 热门                  ██████▋░░░░░░░░░░░░░  33%  (1)
 abcdefghijklmnopqrstuvwxy  █████████████▍░░░░░░  67%  (2)
 ```
 
-## 时间线 · 实体解码和标签宽度 · 35 列
+## Timeline · Entity decoding and label width · 35 columns
 
-[Mermaid 源码](../fixtures/timeline-label-cleanup.mmd)
+[Mermaid source](../fixtures/timeline-label-cleanup.mmd)
 
 ```text
            ── Release ──
@@ -858,9 +858,9 @@ B & C
        345
 ```
 
-## 类图 · 同行成员 · 28 列
+## Class · Inline members · 28 columns
 
-[Mermaid 源码](../fixtures/class-syntax-inline-body.mmd)
+[Mermaid source](../fixtures/class-syntax-inline-body.mmd)
 
 ```text
 ┌──────────────────────────┐
@@ -877,9 +877,9 @@ B & C
           └───────┘
 ```
 
-## 类图 · 泛型别名与注解 · 16 列
+## Class · Generic aliases and annotations · 16 columns
 
-[Mermaid 源码](../fixtures/class-syntax-annotation.mmd)
+[Mermaid source](../fixtures/class-syntax-annotation.mmd)
 
 ```text
  ┌─────────────┐
@@ -888,9 +888,9 @@ B & C
  └─────────────┘
 ```
 
-## 类图 · 显示标签 · 18 列
+## Class · Display labels · 18 columns
 
-[Mermaid 源码](../fixtures/class-syntax-label.mmd)
+[Mermaid source](../fixtures/class-syntax-label.mmd)
 
 ```text
  ┌──────────────┐
@@ -903,9 +903,9 @@ B & C
  └───────────────┘
 ```
 
-## 类图 · 泛型类名与成员 · 22 列
+## Class · Generic names and members · 22 columns
 
-[Mermaid 源码](../fixtures/class-syntax-generics.mmd)
+[Mermaid source](../fixtures/class-syntax-generics.mmd)
 
 ```text
 ┌────────────────────┐
@@ -922,9 +922,9 @@ B & C
     └─────────────┘
 ```
 
-## 流程图 · Mermaid v2 节点形状 · 14 列
+## Flowchart · Mermaid v2 node shapes · 14 columns
 
-[Mermaid 源码](../fixtures/flow-v2-shapes.mmd)
+[Mermaid source](../fixtures/flow-v2-shapes.mmd)
 
 ```text
 ╭────────────╮
@@ -940,9 +940,9 @@ B & C
 └──────┘
 ```
 
-## 流程图 · 粗线与圆叉端点 · 23 列
+## Flowchart · Thick lines with circle and cross endpoints · 23 columns
 
-[Mermaid 源码](../fixtures/flow-v2-links.mmd)
+[Mermaid source](../fixtures/flow-v2-links.mmd)
 
 ```text
 ╔══════╗ 确认  ╭──────╮
@@ -950,9 +950,9 @@ B & C
 ╚══════╝       ╰──────╯
 ```
 
-## 流程图 · 混合方向跨框连线 · 23 列
+## Flowchart · Mixed directions across frames · 23 columns
 
-[Mermaid 源码](../fixtures/flow-subgraph-mixed-axis.mmd)
+[Mermaid source](../fixtures/flow-subgraph-mixed-axis.mmd)
 
 ```text
 ┌ 构建 ─────────────┐
@@ -980,9 +980,9 @@ B & C
     └───────────┘
 ```
 
-## 流程图 · 多层方向与反馈边 · 53 列
+## Flowchart · Nested directions and feedback edges · 53 columns
 
-[Mermaid 源码](../fixtures/flow-subgraph-mixed-nested.mmd)
+[Mermaid source](../fixtures/flow-subgraph-mixed-nested.mmd)
 
 ```text
            ┌ Area ──────────────────────┐
@@ -1002,9 +1002,9 @@ B & C
            └────────────────────────────┘
 ```
 
-## 流程图 · 多端点与连线链 · 36 列
+## Flowchart · Multiple endpoints and chains · 36 columns
 
-[Mermaid 源码](../fixtures/flow-multi-endpoints.mmd)
+[Mermaid source](../fixtures/flow-multi-endpoints.mmd)
 
 ```text
  ┌───────┐  x & y ┌───┐
@@ -1020,9 +1020,9 @@ B & C
 3. bee → C: x & y
 ```
 
-## 流程图 · 多端点跨子图连线 · 13 列
+## Flowchart · Multiple endpoints across subgraphs · 13 columns
 
-[Mermaid 源码](../fixtures/flow-multi-scoped.mmd)
+[Mermaid source](../fixtures/flow-multi-scoped.mmd)
 
 ```text
 ┌ Box ──────┐
@@ -1043,9 +1043,9 @@ B & C
    └─────┘
 ```
 
-## 流程图 · 多端点和带连字符的样式目标 · 32 列
+## Flowchart · Multiple endpoints and hyphenated style targets · 32 columns
 
-[Mermaid 源码](../fixtures/flow-multi-styled.mmd)
+[Mermaid source](../fixtures/flow-multi-styled.mmd)
 
 ```text
  ┌─────────────┐
@@ -1057,9 +1057,9 @@ B & C
     └───────┘
 ```
 
-## 类图 · 中文、点分标识符和样式 · 26 列
+## Class · Chinese and dotted identifiers with styles · 26 columns
 
-[Mermaid 源码](../fixtures/class-metadata-identifiers.mmd)
+[Mermaid source](../fixtures/class-metadata-identifiers.mmd)
 
 ```text
  ┌──────┐   ┌────────────┐
@@ -1067,9 +1067,9 @@ B & C
  └──────┘   └────────────┘
 ```
 
-## 流程图 · 多对多交叉连线与圆叉端点 · 23 列
+## Flowchart · Many-to-many crossings with circle and cross endpoints · 23 columns
 
-[Mermaid 源码](../fixtures/flow-multi-dense.mmd)
+[Mermaid source](../fixtures/flow-multi-dense.mmd)
 
 ```text
     ┌───┐         ┌───┐
@@ -1087,9 +1087,9 @@ B & C
     └───┘         └───┘
 ```
 
-## 流程图 · 四对四的 16 条独立连线 · 29 列
+## Flowchart · 16 independent edges between two sets of four · 29 columns
 
-[Mermaid 源码](../fixtures/flow-multi-4x4.mmd)
+[Mermaid source](../fixtures/flow-multi-4x4.mmd)
 
 ```text
                         ┌───┐
@@ -1140,9 +1140,9 @@ B & C
 └───┘
 ```
 
-## 状态图 · 节点样式与别名 · 12 列
+## State · Node styles and aliases · 12 columns
 
-[Mermaid 源码](../fixtures/state-metadata.mmd)
+[Mermaid source](../fixtures/state-metadata.mmd)
 
 ```text
  ╭─────────╮
@@ -1155,9 +1155,9 @@ B & C
   ╰──────╯
 ```
 
-## 状态图 · 并行区的节点样式 · 38 列
+## State · Node styles in parallel regions · 38 columns
 
-[Mermaid 源码](../fixtures/state-metadata-nested.mmd)
+[Mermaid source](../fixtures/state-metadata-nested.mmd)
 
 ```text
                  ╭───╮
@@ -1179,9 +1179,9 @@ B & C
 └────────────────────────────────────┘
 ```
 
-## 状态图 · 从外部直接进入内部状态并返回 · 21 列
+## State · Entering an internal state and returning · 21 columns
 
-[Mermaid 源码](../fixtures/state-cross-scopes.mmd)
+[Mermaid source](../fixtures/state-cross-scopes.mmd)
 
 ```text
   ┌ Work ┐
@@ -1205,9 +1205,9 @@ B & C
 3. B > Outside: leave
 ```
 
-## 状态图 · 混合方向跨框与带样式的节点 · 25 列
+## State · Mixed directions across frames and styled nodes · 25 columns
 
-[Mermaid 源码](../fixtures/state-cross-mixed.mmd)
+[Mermaid source](../fixtures/state-cross-mixed.mmd)
 
 ```text
          ╭───╮
@@ -1228,9 +1228,9 @@ B & C
               ╰─────────╯
 ```
 
-## 状态图 · 同一状态的多条描述 · 22 列
+## State · Multiple descriptions for one state · 22 columns
 
-[Mermaid 源码](../fixtures/state-descriptions.mmd)
+[Mermaid source](../fixtures/state-descriptions.mmd)
 
 ```text
  ╭───────────────────╮
@@ -1243,9 +1243,9 @@ B & C
          ╰───╯
 ```
 
-## ER 图 · 数组、组合键及关系文字 · 30 列
+## ER · Arrays, composite keys, and relationship text · 30 columns
 
-[Mermaid 源码](../fixtures/er-encoded-attributes.mmd)
+[Mermaid source](../fixtures/er-encoded-attributes.mmd)
 
 ```text
  ┌───────────────────────────┐
@@ -1262,9 +1262,9 @@ B & C
              └───┘
 ```
 
-## 流程图 · 中文标识符与安全超链接 · 26 列
+## Flowchart · Chinese identifiers and safe links · 26 columns
 
-[Mermaid 源码](../fixtures/flow-han-link.mmd)
+[Mermaid source](../fixtures/flow-han-link.mmd)
 
 ```text
  ┌─────────┐      ┌──────┐
@@ -1272,9 +1272,9 @@ B & C
  └─────────┘      └──────┘
 ```
 
-## 流程图 · HTML 和实体标签 · 26 列
+## Flowchart · HTML and entities in labels · 26 columns
 
-[Mermaid 源码](../fixtures/flow-label-markup.mmd)
+[Mermaid source](../fixtures/flow-label-markup.mmd)
 
 ```text
  ┌────────────┐      ┌───┐
@@ -1283,9 +1283,9 @@ B & C
 1. A & B Next → B: <tag>
 ```
 
-## 流程图 · 重音文字、假名、Emoji 和链接 · 33 列
+## Flowchart · Accents, kana, emoji, and links · 33 columns
 
-[Mermaid 源码](../fixtures/flow-unicode.mmd)
+[Mermaid source](../fixtures/flow-unicode.mmd)
 
 ```text
 ┌─────────┐ naïve ✓  ┌──────────┐
@@ -1293,9 +1293,9 @@ B & C
 └─────────┘          └──────────┘
 ```
 
-## 状态图 · 字素簇和嵌套样式 · 16 列
+## State · Grapheme clusters and nested styles · 16 columns
 
-[Mermaid 源码](../fixtures/state-unicode-nested.mmd)
+[Mermaid source](../fixtures/state-unicode-nested.mmd)
 
 ```text
       ╭───╮
@@ -1315,9 +1315,9 @@ B & C
  └─────────────┘
 ```
 
-## 流程图 · 边样式与静态步骤 · 32 列
+## Flowchart · Edge styles and static steps · 32 columns
 
-[Mermaid 源码](../fixtures/flow-edge-steps.mmd)
+[Mermaid source](../fixtures/flow-edge-steps.mmd)
 
 ```text
 ┌────────┐ [1] lookup  ┌───────┐
@@ -1327,9 +1327,9 @@ B & C
 
 > line 3: animation steps shown as static edge labels
 
-## 时序图 · 分组、消息方向与生命周期 · 39 列
+## Sequence · Groups, message direction, and lifetimes · 39 columns
 
-[Mermaid 源码](../fixtures/sequence-roles.mmd)
+[Mermaid source](../fixtures/sequence-roles.mmd)
 
 ```text
 ┌────────────┐ ┌─────────┐ ┌─────────┐
@@ -1366,9 +1366,9 @@ B & C
 └────────────┘ └─────────┘ └─────────┘
 ```
 
-## ER 图 · 分组与内部方向 · 70 列
+## ER · Groups and internal directions · 70 columns
 
-[Mermaid 源码](../fixtures/er-groups.mmd)
+[Mermaid source](../fixtures/er-groups.mmd)
 
 ```text
 ┌────────────────────────────────────────────────┐
@@ -1381,4 +1381,4 @@ B & C
 └────────────────────────────────────────────────┘
 ```
 
-这是一组样例，不代表完整 Mermaid 语法支持。对照版本、限制和复验方法见 [README](../README.md)。
+These examples cover only a subset of Mermaid syntax. See the [README](../README.md) for reference versions, limits, and verification steps.

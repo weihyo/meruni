@@ -1,27 +1,27 @@
-# Meruni 字符网格排版核心
+# Meruni character grid layout core
 
-[调用示例](../README.md#接入宿主) · [Zig 公共入口](../src/meruni.zig) · [C 头文件](../include/meruni.h) · [原生对象类型](../examples/meruni-native.d.cts) · [语法边界](syntax-parity.md)
+[Examples](../README.md#host-integration) · [Public Zig API](../src/meruni.zig) · [C header](../include/meruni.h) · [Native object types](../examples/meruni-native.d.cts) · [Syntax coverage](syntax-parity.md)
 
-Meruni 接收 Mermaid 源码和可用空间，返回可查询的字符图布局。以编辑器为例：打开文档时解析一次，窗口缩放时只重排，换主题时只重新着色，点击连线时能找到对应的源码。编辑器关闭原始缓冲区后，已经取得的图仍然可用。
+Meruni takes Mermaid source and available space and returns a queryable character grid layout. An editor can parse once when opening a document, recompute only layout on resize, recolor on theme changes, and locate source when a user clicks an edge. The parsed diagram remains usable after the editor closes the source buffer.
 
-十一种图共用同一条解析、布局和绘制路径。Zig、C、Lua、Node 和 CLI 已一起切换。新旧 ABI 不兼容，头文件、库和调用方必须配套更新。旧快照的转换只在离线验收时使用。
+All eleven diagram types share the same parse, layout, and render pipeline. Zig, C, Lua, Node, and the CLI migrated together. The old and new ABIs are incompatible. Update headers, libraries, and callers together. Only offline acceptance tests convert old snapshots.
 
-[接口与所有权](#宿主看到的接口) · [数据模型](#从源码到字符图) · [布局选择](#如何选择布局) · [失败处理](#失败与资源控制) · [宿主接口](#各入口的约定) · [实现位置](#实现位置) · [发布验收](#发布验收)
+[API and ownership](#host-api) · [Data model](#from-source-to-frame) · [Layout selection](#layout-selection) · [Failures](#failures-and-resource-limits) · [Binding conventions](#binding-conventions) · [Implementation](#implementation) · [Release criteria](#release-criteria)
 
-## 交付边界
+## Responsibilities
 
-| 核心库负责 | 宿主负责 |
+| Core | Host |
 | --- | --- |
-| 解析、语义校验、源码位置、结构化诊断 | 提取 Markdown 代码块、把局部偏移换算为文档位置 |
-| 字素计宽、宽高约束、布局、连线、字符和样式归属 | 获取视口尺寸、滚动、缩放、缓存与刷新 |
-| 查询元素、可见区域、路径和命中结果 | 选择、高亮、跳转、折叠操作与失败时展示源码 |
-| 资源上限、协作取消、确定性输出 | 调度线程、设置上限、决定是否以其他约束重试 |
+| Parsing, semantic validation, source locations, structured diagnostics | Extract Markdown blocks and map local offsets to document positions |
+| Grapheme widths, size constraints, layout, routing, character and style ownership | Measure the viewport, scroll, zoom, cache, and refresh |
+| Queries for elements, visible regions, paths, and hits | Select, highlight, navigate, collapse, and show source on failure |
+| Resource limits, cooperative cancellation, deterministic output | Schedule threads, set limits, and decide whether to retry with different constraints |
 
-宿主编辑源码后要重新解析，不能跨版本沿用元素 ID。核心不读终端、时钟和环境变量，不联网，不引入外部运行时依赖。CLI 是普通调用方，不能拥有专用布局规则。
+Reparse after source edits. Never reuse element IDs across versions. The core reads no terminal state, clocks, or environment variables. It has no network access or external runtime dependencies. The CLI is an ordinary caller with no special layout rules.
 
-## 宿主看到的接口
+## Host API
 
-以下用伪代码说明 Zig 的调用关系。实际的成功值是 `*Diagram`、`*Layout` 或 `*Frame`，内部结构不公开。
+This pseudocode shows how the Zig calls relate. Actual success values are opaque `*Diagram`, `*Layout`, or `*Frame` pointers.
 
 ```text
 parse(run, source)                 → Outcome<Diagram>
@@ -32,183 +32,183 @@ render(run, source, viewport)      = parse → diagram.layout → layout.render
 diagram.render(run, viewport)      = diagram.layout → layout.render
 ```
 
-`Outcome<T>` 只有 `ok(T)` 和 `err(Failure)` 两种状态。快捷调用在成功和失败时都释放中间句柄。它们与逐阶段调用使用同一套实现，返回相同的内容和诊断。没有独立的估算器：`layout.size()` 给出精确尺寸，宿主决定是否继续生成字符。
+`Outcome<T>` is either `ok(T)` or `err(Failure)`. Convenience calls release intermediate handles on success and failure. They use the same implementation and return the same content and diagnostics as staged calls. There is no separate estimator. `layout.size()` gives exact dimensions before the host decides whether to render.
 
 ```text
-document = parse(run, source)                         // 成功后可释放 source
+document = parse(run, source)                         // Release source after success.
 wide     = document.layout(run, { columns: 120 })
 small    = document.layout(run, { columns: 40, rows: 35 })
 
-small.size()                                          // 给浮窗分配空间
-small.hitTest({ x, y })                               // 查询该格的元素
-frame    = small.render(run)                           // 不再寻路或折行
-colored  = ansi.format(allocator, frame, options)       // 只格式化已有字符图
+small.size()                                          // Size the floating window.
+small.hitTest({ x, y })                               // Find elements at this cell.
+frame    = small.render(run)                          // No routing or wrapping.
+colored  = ansi.format(allocator, frame, options)      // Format the existing frame only.
 ```
 
-示例省略了 `Outcome` 分支和释放。`Run` 是一次调用的执行参数：分配器、分阶段的资源上限和可选取消标记。`Viewport` 只含 `columns` 和 `rows`，两者都是上限，缺省表示该轴不限。零表示没有可用空间，不能用来表示缺省。Node 与 Lua 的列数、行数和预算必须是 0 至 `2³²−1` 的整数，不能传入未知选项。Zig 和 C 使用 `usize` 和 `size_t`。
+The example omits `Outcome` handling and cleanup. `Run` supplies the allocator, per-stage resource limits, and optional cancellation flag for one call. `Viewport` contains only `columns` and `rows`. Each is an optional upper bound. Omission means unbounded. Zero means no space. Node and Lua require integer dimensions and budgets from 0 through `2³²−1` and reject unknown options. Zig and C use `usize` and `size_t` respectively.
 
-### 所有权与并发
+### Ownership and concurrency
 
-| 对象 | 拥有的数据 | 可以在什么时候释放 |
+| Object | Owned data | When to release |
 | --- | --- | --- |
-| `Diagram` | 一份原始 UTF-8 输入、语义模型、元素表、样式定义、解析诊断 | 调用方用完即可释放自己的引用；存活的 `Layout` 各自持有一份强引用 |
-| `Layout` | 最终尺寸、已定位的文字与图形、路径、命中归属和对图的强引用 | 不再查询或绘制时释放，同时归还 `Diagram` 引用 |
-| `Frame` | 各行 UTF-8 文本、片段、所用样式和链接、完整诊断 | 宿主用完即释放；不借用输入、`Diagram` 或 `Layout` |
+| `Diagram` | Original UTF-8 input, semantic model, element table, style definitions, parse diagnostics | Release your reference when done. Each live `Layout` retains a strong reference. |
+| `Layout` | Final dimensions, positioned text and graphics, paths, hit ownership, strong diagram reference | Release after the last query or render. This releases its `Diagram` reference. |
+| `Frame` | UTF-8 lines, spans, used styles and links, complete diagnostics | Release when done. It borrows nothing from the input, `Diagram`, or `Layout`. |
 
-`Diagram` 在检查输入长度后复制源码。这样 Lua 字符串、Node 临时缓冲区和 C 指针都只需在调用期间有效。`Layout` 借助强引用复用声明、文本和源码范围，不为每个宽度深拷贝模型。`Frame` 独立持有显示数据，缓存一张字符图不会连带保留整棵语义树和布局。
+`Diagram` checks the input length before copying the source. Lua strings, temporary Node buffers, and C pointers need only survive the call. A strong reference lets `Layout` reuse declarations, text, and source ranges without copying the model for each width. A cached `Frame` owns its display data without retaining the semantic tree or layout.
 
-- 每个成功返回的句柄归调用方持有一次。查询得到的切片和迭代器只在所属句柄存活期间有效。复制指针不增加引用。调用方不得在操作进行中释放该操作依赖的最后一份引用。
-- Zig 分配器的后端必须活到其分配的对象实际销毁。尤其不能在释放 `Diagram` 的外部引用后、仍有 `Layout` 存活时重置它的 arena。需要跨线程释放时，后端也必须支持跨线程释放。
-- 除内部引用计数外，已发布对象只读，不延迟写入缓存。引用计数原子更新。多个线程可使用各自的临时内存对同一个 `Diagram` 并发布局，也可并发读取同一个 `Layout`。宿主虚拟机对象仍遵循各自的线程规则。
-- 候选占用格和寻路队列随本次布局结束而释放。失败时销毁该阶段尚未发布的对象。返回对象不能引用临时分配器、取消标记或上一次调用的状态。
+- Each successful handle gives the caller one ownership reference. Query slices and iterators live only as long as their owner. Copying a pointer does not retain it. Never release the last reference needed by an operation still in progress.
+- Keep the Zig allocator backend alive until its objects are actually destroyed. In particular, do not reset a diagram’s arena after releasing the external reference while a layout still lives. Cross-thread release requires a backend that supports it.
+- Published objects are read-only except for atomic reference counts. They never populate caches lazily. Threads with separate scratch space can lay out the same `Diagram` concurrently or read the same `Layout` concurrently. Host VM objects still follow their own threading rules.
+- Candidate occupancy grids and routing queues expire at the end of layout. Failure destroys unpublished objects from that stage. Results must not reference temporary allocators, cancellation flags, or previous call state.
 
-## 从源码到字符图
+## From source to frame
 
 ```text
-UTF-8 ──解析与绑定──▶ Diagram ──测量与排布──▶ Layout ──栅格化──▶ Frame
-                         │                    │                  │
-                    元素与源码范围        尺寸、路径、命中       文本与样式
+UTF-8 ──parse and bind──▶ Diagram ──measure and arrange──▶ Layout ──rasterize──▶ Frame
+                            │                                │                    │
+                   Elements and ranges                Size, paths, hits     Text and styles
 ```
 
-用模块依赖保证阶段边界。公共入口负责按图种分发和管理中间句柄；图种的解析器依赖扫描器和语义类型，不能读取视口；图种的布局器读取语义模型，写入公共绘制计划，按需调用图算法。栅格化器只依赖绘制计划和字素规则，不导入任何图种。格式化器只读 `Frame`，不反向调用核心入口。
+Module dependencies enforce stage boundaries. Public entry points dispatch by diagram type and manage intermediate handles. Parsers depend on the scanner and semantic types, never the viewport. Layout engines read the semantic model, write a shared drawing plan, and call graph algorithms as needed. The rasterizer depends only on the plan and grapheme rules, never a diagram type. Formatters read `Frame` without calling back into the core.
 
-### 解析：只回答图里有什么
+### Parsing identifies content
 
-扫描器在原始字节上记录位置，再处理前置配置、换行、分号、注释、转义、实体和多行标签。每个图种解析自己的语法，解析结束前完成作用域解析、端点绑定、样式与链接校验。语义模型中不存坐标、折行结果、端口、已绘制的子图或可变的样式命中标志。
+The scanner records original byte positions before handling front matter, newlines, semicolons, comments, escapes, entities, and multiline labels. Each parser handles its grammar, resolves scopes, binds endpoints, and validates styles and links before returning. The semantic model excludes coordinates, wrapped lines, ports, rendered subgraphs, and mutable style match flags.
 
-`Diagram` 内部按图种使用带标签联合。类图的成员、时序图的激活区间和甘特图的依赖可以用不同类型表示。只有宿主需要查询的元素身份和来源共享一种表示，不把所有图都改写成节点和边。
+`Diagram` uses a tagged union by diagram type. Class members, sequence activations, and Gantt dependencies can have distinct types. Only element identities and origins exposed to hosts share a representation. Not every diagram reduces to nodes and edges.
 
-- `Id` 在同一份 `Diagram` 内唯一，按源码和展开顺序确定。跨宽度、方向变换和内部排序保持不变。显示文字、用户写的名字和数组中的布局下标都不能代替它。
-- `Range` 是原始输入的 UTF-8 字节区间 `[start, end)`，从 0 开始，包含 BOM 和 CRLF 对后续偏移的影响。解码、拼接和折行不重算原始偏移。元素可有多处声明、引用和标签范围；合成元素记录来源集合，确实无来源时为空。
-- `diagram.elements()` 列出元素的种类、身份、所属作用域和来源。关系还给出两个端点的 `Id`、端点标记和多重性，按声明顺序保存，不按屏幕位置排序。`diagram.elementsAt(byte)` 返回该字节对应的全部元素。语法展开允许一对多，重复引用允许多对一。
+- An `Id` is unique within one `Diagram` and follows source and expansion order. It survives width changes, direction transforms, and internal sorting. Display text, user names, and layout array indices cannot substitute for it.
+- A `Range` is a zero-based half-open UTF-8 byte interval `[start, end)` in the original input. BOM and CRLF bytes count toward offsets. Decoding, joining, and wrapping never recompute offsets. Elements can have multiple declaration, reference, and label ranges. Synthetic elements record their origins, leaving the set empty only if none exist.
+- `diagram.elements()` lists type, identity, scope, and origins. Relationships also expose endpoint IDs, markers, and multiplicities in declaration order, not screen order. `diagram.elementsAt(byte)` returns every element at that byte. Expansion permits one-to-many mappings and repeated references permit many-to-one mappings.
 
-成员和附着备注的范围归到所属节点；分组、独立备注、标题、Git 分支、甘特任务、显式坐标轴和数据系列有各自的身份。`style`、`class`、`click` 等选择器也记录为目标的引用。范围按原始字节位置排列，可能相互包含。无障碍描述等经过整体改写的语句保留原文范围，不从改写后的文字推测偏移。
+Member and attached note ranges belong to their node. Groups, standalone notes, titles, Git branches, Gantt tasks, explicit axes, and data series have separate identities. Selectors such as `style`, `class`, and `click` count as references to targets. Ranges sort by original byte position and may nest. Rewritten statements such as accessibility descriptions retain original ranges rather than inferring offsets from transformed text.
 
-例如 `A & B --> C & D` 展开为 `A→C`、`A→D`、`B→C`、`B→D`。四条边共享操作符位置，但端点引用和展开序号不同。`linkStyle 1` 只绑定第二条。即使布局把 D 放到 C 前面，样式和源码跳转也不能改变。
+For example, `A & B --> C & D` expands to `A→C`, `A→D`, `B→C`, and `B→D`. The edges share an operator location but have distinct endpoint references and expansion indices. `linkStyle 1` binds only the second edge. Placing D before C cannot change styling or source navigation.
 
-### 布局：确定每个元素占哪些格
+### Layout assigns cells to elements
 
-`Layout` 保存按行排列的不可变绘制计划。连续格具有相同笔画、角色、样式引用和元素集合时可以合成一条指令。指令记录结束列、结构笔画或文字、元素集合和必要的路径起点标记。计划也记录生成行文本和片段所需的总容量。
+`Layout` holds an immutable row-ordered drawing plan. Adjacent cells with identical strokes, roles, style references, and element sets can share an instruction. Each instruction records the end column, structural stroke or text, element set, and any required path start marker. The plan also records the capacity needed for line text and spans.
 
-候选网格用结构笔画区分交叉、弯折、门与普通文本。标签中的 `╪` 不是交叉。选中候选后，`Plan.freeze` 复制文字和排序后的归属集合，释放候选网格。`segments` 按笔画方向、边的身份和端点位置遍历连线，不解析 UTF-8 输出，也不重新寻路。自环的两个端口邻接同一节点，因此求解器还要标明声明起点。
+Structural strokes distinguish crossings, bends, gates, and plain text in the candidate grid. A literal `╪` in a label is not a crossing. After selection, `Plan.freeze` copies text and sorted ownership sets and releases the grid. `segments` traverses edges by stroke direction, edge identity, and endpoint position without parsing UTF-8 output or rerouting. Both self-loop ports touch the same node, so the solver also marks the declared start.
 
-父布局组合子布局时，统一应用平移、镜像、裁边及标题偏移。备注、图例、标题和无障碍描述都计入最终尺寸。绘制和查询共用变换后的坐标，不允许在输出阶段再加一行标题或删除一列空白。
+When composing children, the parent applies translation, reflection, trimming, and title offsets consistently. Notes, legends, titles, and accessibility descriptions count toward final dimensions. Rendering and queries share transformed coordinates. Output cannot add a title row or remove a blank column afterward.
 
-| 查询 | 语义 |
+| Query | Meaning |
 | --- | --- |
-| `layout.size()` | 返回最终格数 `width × height`，不分配、不触发新布局 |
-| `layout.element(id)` | 返回来源、可见状态和零到多个区域；有路径的元素还返回有序线段、端点和标签区域。未知 ID 与已知但不可见的元素不同 |
-| `layout.hitTest(point)` | 返回 `Hits`，其中 `ids` 按元素 ID 升序排列，`role` 是该格的显示角色。元素外的空白或越界位置返回空集。通过 `Layout` 可直接取得来源，不要求宿主持有原始 `Diagram` 句柄 |
+| `layout.size()` | Final `width × height` in cells, without allocation or a new layout |
+| `layout.element(id)` | Origins, visibility, and zero or more regions. Routed elements also expose ordered segments, endpoints, and label regions. Unknown IDs differ from known invisible elements. |
+| `layout.hitTest(point)` | Returns `Hits` with `ids` in ascending ID order and the cell’s display `role`. Blank space outside elements and out-of-bounds points return an empty set. The host can retrieve origins through `Layout` without keeping the original `Diagram` handle. |
 
-`layout.element(id)` 在 Zig 返回可选的 `Placement`。`visibility` 为 `visible`、`collapsed` 或 `hidden`。`regions.next()` 依次给出带角色的矩形；关系可通过 `segments.next()` 取得按声明方向排列的正交线段，线段包含两端格，单格路径的 `from` 和 `to` 相同。嵌入标签不截断真实路径，图例中的样线不属于路径。Node 与 Lua 将迭代结果转为数组。
+In Zig, `layout.element(id)` returns an optional `Placement`. Its `visibility` is `visible`, `collapsed`, or `hidden`. `regions.next()` yields rectangles with roles. For relationships, `segments.next()` yields orthogonal segments in declaration direction including both endpoint cells. A single-cell path has identical `from` and `to`. Inline labels do not interrupt paths. Legend samples are not path segments. Node and Lua convert iterator results to arrays.
 
-坐标原点在左上角，向右和向下为正，矩形采用半开区间。命中依据实际占用和明确声明的节点区域，不按连线的包围盒猜测。双格字素的两格命中同一元素。父框不能抢走子元素的链接。两条边直穿时返回两个归属，不能换线，也不能把任一条边的链接赋给交叉格。共享干线必须记录所有参与边和允许的连接。显式折叠隐藏的成员保留身份，查询可找到折叠后的代表元素。
+Coordinates start at the top left and increase rightward and downward. Rectangles use half-open intervals. Hits follow actual occupancy and explicit node regions, never edge bounding boxes. Both cells of a wide grapheme hit the same element. Parent frames cannot take child links. A crossing returns both owners without allowing turns or inheriting either link. Shared trunks record all participating edges and allowed connections. Explicitly collapsed members keep their identities and queries can locate their representative.
 
-### 栅格化：把计划转换为显示数据
+### Rasterization produces display data
 
-`Plan.rasterize` 逐行写出笔画和文字，按角色及样式合并片段。它不选路线、不尝试缩小画布、不折行。合法的 `Layout` 在资源充足时必须能绘制；发现越界或未解决的冲突属于内部错误，不能退回另一种布局来掩盖。
+`Plan.rasterize` writes strokes and text row by row and merges spans by role and style. It never routes, shrinks the canvas, or wraps text. Given sufficient resources, every valid `Layout` must render. Out-of-bounds writes or unresolved conflicts are internal errors. Retrying another layout would hide the defect.
 
-`Frame` 的每一行只存一份 UTF-8 文本。片段引用该行的字节区间，附带角色和可选的样式引用。片段按序无缝覆盖行文本，不能切开字素簇；行末未用的空格可以隐含。样式表保存经过校验的类、属性和链接。行数等于 `height`，各行显示宽度不超过 `width`。几何查询留在 `Layout`，不为每个宿主复制整张命中表。
+Each `Frame` line stores UTF-8 text once. Spans reference byte ranges in that line and carry a role and optional style reference. Ordered spans cover the text without gaps or splits inside grapheme clusters. Unused trailing spaces may be implicit. The style table holds validated classes, properties, and links. There are exactly `height` lines, each at most `width` cells wide. Geometry queries stay on `Layout` so hosts need not copy a complete hit table.
 
-纯文本、ANSI、JSON 和宿主原生对象都从这份数据生成。换主题只需要 `Frame`。ANSI 仅由格式化器生成受控的 SGR 序列，不能拼接用户提供的控制字节或自动打开链接。
+Plain text, ANSI, JSON, and native objects all derive from this data. Theme changes require only a `Frame`. Only the ANSI formatter generates controlled SGR sequences. It must never append user control bytes or automatically open links.
 
-## 如何选择布局
+## Layout selection
 
-### 先满足约束，再比较质量
+### Enforce constraints before comparing quality
 
-1. 按固定顺序尝试自然布局。它满足视口和预算时，增加可用空间不能改变输出。
-2. 空间不足时，按图种尝试收紧间距、移动端口、调整轨道、语义折行和改变独立区域的组合方式。不得擅自反转声明方向、折叠子图、用省略号截断内容或删除关系。
-3. 对每个候选检查最终宽高、字素占用、文字和样式归属、端点、方向、连通性及重复连接。允许的有损表达必须符合语法契约并产生诊断。非法候选不能靠更小的面积胜出。
-4. 在同一压缩级别内按图种比较质量，平局按源码顺序和候选生成顺序决定。不依赖哈希表遍历顺序、线程完成顺序或墙钟时间。命中确定的最佳条件才提前退出。
+1. Try natural layouts in a fixed order. If one fits the viewport and budget, more space must not change the output.
+2. If space is tight, try diagram-specific spacing, port moves, track adjustments, semantic wrapping, and combinations of independent regions. Never implicitly reverse declared direction, collapse subgraphs, truncate with ellipses, or drop relationships.
+3. Check final dimensions, grapheme occupancy, text and style ownership, endpoints, direction, connectivity, and duplicate connections for every candidate. Lossy representations require explicit syntax support and a diagnostic. Smaller area cannot rescue an invalid candidate.
+4. Within a compression level, compare quality by diagram type. Break ties by source order and candidate generation order, never hash traversal, thread completion, or wall time. Stop early only when a deterministic optimum condition holds.
 
-宽度和高度一起参与候选生成。以两个可以自由组合的 `5×3` 子布局为例，中间留一格：`5×7` 的视口可纵排，`11×3` 的视口应横排，`5×3` 无法容纳。只在纵排完成后检查行数会错误拒绝第二种情况。
+Both width and height guide generation. Two independent `5×3` layouts with a one-cell gap fit vertically in `5×7` or horizontally in `11×3` but cannot fit in `5×3`. Checking rows only after stacking would incorrectly reject the second viewport.
 
-各图种根据需要比较交叉、弯折、线长、折行数和尺寸，不使用一套加权总分。例如类图依次比较交叉、继承或所有权绕行、弯折、线长和面积；时序图先保留消息次序和生命线归属，再减少折行和空白。
+Diagram types compare crossings, bends, path lengths, wraps, and dimensions as needed rather than using a universal weighted score. Class diagrams compare crossings, inheritance or ownership detours, bends, length, then area. Sequence diagrams preserve message order and lifeline ownership before minimizing wraps and whitespace.
 
-### 各图种保留什么
+### What each diagram retains
 
-| 图种 | 解析期确定 | 每次布局重新计算 |
+| Diagram | Fixed at parse time | Recomputed for each layout |
 | --- | --- | --- |
-| 类图、ER 图 | 各自的成员或属性、作用域、关系两端的标记和多重性 | 框内折行、分层、端口、自环、回边、跨层轨道、分组组合 |
-| 流程图、状态图 | 边展开顺序、嵌套作用域、方向、状态区域、显式折叠意图 | 共享干线或独立通道、跨框门、并行区域组合、标签和图例 |
-| 时序图 | 参与者、消息、激活、创建销毁、控制片段 | 生命线间距、消息行、备注覆盖区、片段边框 |
-| 思维导图、时间线 | 缩进树或分段事件顺序 | 分支缩进、时期列宽、事件换行 |
-| Git 提交图 | 分支历史、父提交、合并与拣选关系 | 轨道次序、方向变换、标签位置 |
-| 甘特图、XY 图、饼图 | 依赖与日期、数值序列或比例 | 轴和刻度、比例尺、亚格符号、条形长度与说明位置 |
+| Class, ER | Members or attributes, scopes, endpoint markers and multiplicities | Wrapping inside boxes, layers, ports, self-loops, back edges, cross-layer tracks, group composition |
+| Flowchart, state | Edge expansion order, nested scopes, directions, state regions, explicit collapse requests | Shared trunks or separate channels, frame gates, parallel region arrangement, labels, legends |
+| Sequence | Participants, messages, activations, creation and destruction, control fragments | Lifeline spacing, message rows, note coverage, fragment borders |
+| Mind map, timeline | Indentation tree or event order by section | Branch indentation, period column width, event wrapping |
+| Git graph | Branch history, parent commits, merges, cherry-picks | Track order, direction transforms, label positions |
+| Gantt, XY, pie | Dependencies and dates, numeric series, or proportions | Axes, ticks, scale, fractional glyphs, bar lengths, description positions |
 
-## 失败与资源控制
+## Failures and resource limits
 
-`Failure` 是无需再分配内存就能返回的值，包含阶段、机器可读原因、可选源码范围和该原因专属的数值信息。消息由原因生成，宿主不解析字符串。解析遇到致命错误即停止，不发布部分模型。成功对象携带已经生效的诊断：先解析、再布局，按来源和产生顺序排列。当前的提示都在解析和绑定时产生，布局与字符图也能读取这些提示。失败候选的警告不得泄漏，重复绘制不能累计警告。
+`Failure` requires no allocation to return. It holds a stage, machine-readable reason, optional source range, and reason-specific numbers. Messages derive from reasons. Hosts should not parse them. Fatal parse errors stop processing without publishing a partial model. Successful objects carry applicable diagnostics in parse then layout order, ordered by origin and creation within each stage. All current notices arise during parsing and binding and remain available on layouts and frames. Rejected candidates cannot leak warnings and repeated rendering cannot accumulate them.
 
-| 情况 | 返回与处理 |
+| Condition | Result and handling |
 | --- | --- |
-| 参数无效、非法 UTF-8、禁用控制字符或不安全链接 | 分别报告 `invalid_argument`、`invalid_utf8`、`unsafe_text`、`unsafe_link`。原文以及实体、转义和链接解码后的值都要检查，不执行回调 |
-| 语法错误、已识别但不支持的构造、引用无法绑定 | 分别报告 `invalid_syntax`、`unsupported_syntax`、`unresolved_reference`。不能确定精确位置时不猜测 |
-| 候选受视口限制 | `no_fit`，指出受限轴和给定上限。不把某个候选的宽度说成全局最小宽度 |
-| 无法保留必需的连接或归属 | `layout_unsupported`，不输出半张图，不冒充语法错误 |
-| 达到资源上限、收到取消、分配器失败 | 分别返回 `limit_exceeded`、`cancelled`、`out_of_memory`。超限用 `resource` 指出预算项，已知上限时还提供 `maximum` |
-| 内部几何不一致 | `internal_error`，阻止发布结果，保留最小复现作为回归测试 |
+| Invalid argument, invalid UTF-8, prohibited control, unsafe link | `invalid_argument`, `invalid_utf8`, `unsafe_text`, `unsafe_link` respectively. Check original text and decoded entities, escapes, and links. Never execute callbacks. |
+| Syntax error, recognized but unsupported construct, unbound reference | `invalid_syntax`, `unsupported_syntax`, `unresolved_reference` respectively. Never guess a location. |
+| Viewport constraint | `no_fit` with the constrained axis and supplied bound. A candidate width is not a global minimum. |
+| Required connectivity or ownership cannot be preserved | `layout_unsupported`, not a partial diagram or syntax error |
+| Resource limit, cancellation, allocation failure | `limit_exceeded`, `cancelled`, `out_of_memory` respectively. Limit errors identify `resource` and include `maximum` when known. |
+| Inconsistent internal geometry | `internal_error`. Withhold the result and keep a minimal reproduction as a regression test. |
 
-例如，输入 `flowchart LR\nA -->`（`\n` 表示一个 LF，末尾没有换行）缺少目标节点。解析器返回 `stage: parse`、`code: invalid_syntax`、`expected: endpoint`、`range: [18, 18)`。零长度范围表示应插入内容的位置，与定位失败时的空值不同。
+For example, `flowchart LR\nA -->` (one LF for `\n` and no trailing newline) lacks a target node. The parser returns `stage: parse`, `code: invalid_syntax`, `expected: endpoint`, and `range: [18, 18)`. An empty range marks an insertion point. It differs from a null location.
 
-预算按阶段创建。解析限制输入、嵌套、展开后的元素数量和存储；布局限制候选数、画布格数、累计寻路工作量及峰值内存；栅格化限制缓冲区和输出字节。`max_bytes` 限制单个阶段的存活分配，不含其他阶段已保留的对象、ANSI 或宿主值。`max_output_bytes` 只统计各行 UTF-8 文本，不含行分隔符。通过 `memory()` 读取对象所在阶段的峰值 `peak` 和当前保留值 `retained`，单位为字节。`max_cells` 不是行数，也不是内存字节数。[Limits](../src/common.zig) 定义默认值。`max_scopes` 统计流程图、状态图、类图和 ER 图的显式子作用域，不计隐式根。`max_candidates` 约束布局尝试，`max_search_steps` 约束寻路出队次数。
+Each stage gets a budget. Parsing limits input, nesting, expanded elements, and storage. Layout limits candidates, canvas cells, cumulative routing work, and peak memory. Rasterization limits buffers and output bytes. `max_bytes` bounds live allocations in one stage, excluding objects retained by other stages, ANSI, and host values. `max_output_bytes` counts only UTF-8 line text, not separators. `memory()` reports stage `peak` and current `retained` bytes. `max_cells` counts neither rows nor bytes. [Limits](../src/common.zig) defines defaults. `max_scopes` counts explicit child scopes in flowcharts, state, class, and ER diagrams, excluding the implicit root. `max_candidates` limits layout attempts and `max_search_steps` limits routing queue removals.
 
-同一次布局中，所有子图、候选和重试共用工作量计数器；释放临时内存不能退回已消耗的搜索步数。单个候选超过格数上限时可跳过并尝试更小的候选。若没有合法结果，资源上限阻止了搜索时优先报告超限；否则，有明确的尺寸淘汰证据才报告 `no_fit`，其余报告 `layout_unsupported`。取消和实际分配失败始终终止本次调用。
+All subgraphs, candidates, and retries in one layout share work counters. Freeing scratch memory does not refund search steps. A candidate exceeding the cell limit may be skipped for a smaller one. If no valid result exists, report a resource limit first if it blocked search. Otherwise report `no_fit` only with explicit evidence of size rejection and `layout_unsupported` in other cases. Cancellation and actual allocation failures always stop the call.
 
-取消只读取调用方提供的标记，在阶段边界、候选切换和有界批次的长循环中检查。不回调宿主，不承诺墙钟超时。Zig 传入 `Run.cancel` 指向的原子标记；C 用 `meruni_cancel_create` 创建标记，调用 `meruni_cancel_request` 后须等相关调用返回再释放。Node 和 Lua 同步接口只接收资源预算，不暴露取消标记。下一次调用使用新的计数器，前一次失败不影响同一份图。
+Cancellation polls only a caller-provided flag at stage boundaries, candidate changes, and bounded intervals in long loops. It neither calls the host nor guarantees a wall-clock timeout. Zig uses the atomic flag referenced by `Run.cancel`. In C, create it with `meruni_cancel_create`. After `meruni_cancel_request`, wait for associated calls to return before releasing it. Synchronous Node and Lua APIs accept resource budgets but expose no cancellation flag. Each call starts fresh counters. Failure does not affect later calls on the same diagram.
 
-## 各入口的约定
+## Binding conventions
 
-| 入口 | 新契约 |
+| Interface | Contract |
 | --- | --- |
-| Zig | 只导出上述对象、查询、值类型和格式化函数。公开入口不要求调用方掌握内部 arena 的组织方式 |
-| C | 不透明句柄，输入和只读切片都带长度。构造函数返回状态并写出句柄或定长失败信息；失败时输出句柄为空。用初始化函数取得默认选项，用显式存在位区分缺省与零。每次取得的所有权恰好释放一次。直接访问行、片段和几何，不通过 JSON 中转 |
-| Node、LuaJIT、Lua 5.4 | `Diagram` 和 `Layout` 使用原生对象，`Frame` 转为宿主值。显式 `close()` 可重复调用，终结器只回收未关闭的引用。关闭后访问返回明确错误。两种 Lua 保持独立构建和加载路径 |
-| CLI | 调用同一个快捷入口，格式化为文本、ANSI 或协议 v2 JSON。`protocol_version` 属于序列化层，不写入 `Frame` |
+| Zig | Exposes the objects, queries, value types, and formatters described above. Callers need not know the internal arena structure. |
+| C | Opaque handles and length-bearing inputs and read-only slices. Constructors return status and write a handle or fixed-size failure details. Failure clears the handle. Initialize options for defaults and use presence bits to distinguish zero from omission. Release each acquired reference once. Access lines, spans, and geometry directly without JSON. |
+| Node, LuaJIT, Lua 5.4 | Native `Diagram` and `Layout` objects, host values for `Frame`. Explicit `close()` is idempotent. Finalizers release only open references. Access after closing returns an explicit error. The Lua builds and load paths stay separate. |
+| CLI | Uses the shared convenience call and formats text, ANSI, or protocol v2 JSON. `protocol_version` belongs to serialization, not `Frame`. |
 
-C 通过 `meruni_parse`、`meruni_layout_create`、`meruni_frame_create` 分阶段调用，或用 `meruni_render`、`meruni_diagram_render` 直接取字符图。`meruni_cursor` 和 `meruni_path_cursor` 从全零开始，每个元素单独迭代。Node 与 Lua 共享语义和对象转换规则，宿主只处理参数类型、句柄生命周期和数据搬运。坐标、元素编号和源码偏移在所有入口都从 0 开始，Lua 表的序列索引仍按 Lua 习惯。跨入口比较按字段含义进行，不依赖 JSON 键顺序或本地化消息。
+C callers can use `meruni_parse`, `meruni_layout_create`, and `meruni_frame_create` in stages or obtain frames directly with `meruni_render` and `meruni_diagram_render`. Zero-initialize `meruni_cursor` and `meruni_path_cursor` and iterate each element separately. Node and Lua share semantics and conversion rules. Host adapters handle argument types, handle lifetimes, and data transfer. Coordinates, element numbers, and source offsets start at zero everywhere. Lua sequence indices follow Lua conventions. Compare field meanings across interfaces, not JSON key order or localized messages.
 
-JSON、Node 和 Lua 的 `frame.lines` 每行包含 `text` 和 `spans`。片段是 `[start, end, role, style?]`，`style` 索引 `frame.styles`。Node 要按 UTF-8 字节切分，如 `Buffer.from(line.text).toString('utf8', start, end)`；Lua 用 `line.text:sub(start + 1, end)`。Zig 的 `Span` 与 C 的 `meruni_span` 使用具名字段。
+In JSON, Node, and Lua, each `frame.lines` entry contains `text` and `spans`. A span is `[start, end, role, style?]` where `style` indexes `frame.styles`. Slice by UTF-8 bytes with `Buffer.from(line.text).toString('utf8', start, end)` in Node or `line.text:sub(start + 1, end)` in Lua. Zig’s `Span` and C’s `meruni_span` use named fields.
 
-## 实现位置
+## Implementation
 
-| 模块 | 职责 |
+| Modules | Responsibilities |
 | --- | --- |
-| [对象与入口](../src/core.zig)、[调用参数](../src/run.zig) | 句柄生命周期、阶段预算、分配器、失败分类 |
-| [文档](../src/document.zig)、[源码索引](../src/source.zig) | 扫描与分发、绑定选择器、合并前向引用、收集和排序来源 |
-| [公共类型](../src/common.zig)、[字素计宽](../src/width.zig) | 分离解析上下文和布局工作区；测量和放置使用同一套字素边界 |
-| [关系图](../src/relations.zig)、[类图布局](../src/class_layout.zig)、[独立面板](../src/panels.zig) | 从只读声明生成本次布局的框、折行和端口；独立区域可按宽高换行组合 |
-| [路由](../src/route.zig)、[路径](../src/paths.zig)、[跨框布局](../src/cross.zig) | 分层、排序、松弛、轨道排程、跨框端口和共享干线 |
-| [结构笔画](../src/stroke.zig)、[绘制计划](../src/plan.zig)、[ANSI](../src/ansi.zig) | 冻结胜出候选，查询几何和命中，生成字符图并按需格式化 |
+| [Objects and entry points](../src/core.zig), [call parameters](../src/run.zig) | Handle lifetimes, stage budgets, allocators, failure classification |
+| [Document](../src/document.zig), [source index](../src/source.zig) | Scan and dispatch, bind selectors, merge forward references, collect and sort origins |
+| [Shared types](../src/common.zig), [grapheme width](../src/width.zig) | Separate parse context from layout workspace and use identical grapheme boundaries for measurement and placement |
+| [Relationships](../src/relations.zig), [class layout](../src/class_layout.zig), [independent panels](../src/panels.zig) | Generate boxes, wrapping, and ports from read-only declarations and combine independent regions according to available dimensions |
+| [Routing](../src/route.zig), [paths](../src/paths.zig), [cross-frame layout](../src/cross.zig) | Layering, ordering, relaxation, track scheduling, cross-frame ports, shared trunks |
+| [Structural strokes](../src/stroke.zig), [drawing plan](../src/plan.zig), [ANSI](../src/ansi.zig) | Freeze the selected candidate, query geometry and hits, generate frames, and format on demand |
 
-## 发布验收
+## Release criteria
 
-### 必须成立的行为
+### Required behavior
 
-- **一次解析，多次布局。** 对每个图种运行 `120 列 → 40 列 → 仅 1 行 → 极小预算 → 80 列 → 120 列`。每步与同参数单次调用对照，首尾完全一致。单独统计复用路径，证明只解析一次，`size()`、命中、绘制和换色均不重新布局。
-- **对象独立。** 解析后覆盖输入；释放外部 `Diagram` 后继续查询和绘制；销毁 `Layout` 后继续读取、着色 `Frame`。并发重排与串行对照，交错释放，检查泄漏、悬空引用和宿主终结器重复释放。
-- **尺寸正确。** 自然尺寸、恰好容纳、任一轴减一、两轴同时受限和零空间都要测。缩小后允许重排或明确失败，不能越界。验证横纵组合切换、标题偏移、裁边、双格字素与组合字符。
-- **图与语义相符。** 从最终字符图独立追线，并与输入的端点集合比较，不能只让布局自己证明自己。故意断线、交换同名节点的链接或交换两端多重性时，检查必须失败。覆盖四向、平行边、自环、回边、跨框、共享干线和折叠。
-- **源码可定位。** 覆盖 BOM、CRLF、多行 Markdown、实体、同名不同作用域、多端点展开和隐式声明。验证源码到元素、元素到区域、命中到源码三个方向。折行不得改变来源。
-- **失败可恢复。** 对解析、布局、绘制和绑定构造注入分配失败；测试恰好达到预算和差一个单位、取消、超长标签、极深嵌套、非法字节和随机输入。不得崩溃、挂起、输出半张图或泄漏之前候选的诊断。
-- **各入口一致。** 同一批成功和失败输入对照 Zig、C、Node、两套 Lua 和 CLI。核对字符图、角色、样式、链接、诊断范围和预算项。对暴露 `Layout` 的入口再核对几何与命中。实际执行各平台支持的构建与宿主组合；跳过和交叉构建不能计为运行通过。
+- **Parse once, lay out repeatedly.** For each type, run `120 columns → 40 columns → 1 row → minimal budget → 80 columns → 120 columns`. Compare each step with a single call using identical options. First and last results must match exactly. Count operations separately to verify one parse and no new layout for `size()`, hits, rendering, or recoloring.
+- **Independent lifetimes.** Overwrite the input after parsing. Query and render after releasing the external `Diagram`. Read and color the `Frame` after destroying the `Layout`. Compare concurrent and serial layouts, interleave releases, and check leaks, dangling references, and double releases by host finalizers.
+- **Correct dimensions.** Test natural size, exact fit, one less on either axis, simultaneous constraints, and zero space. Shrinking may trigger reflow or explicit failure, never overflow. Check horizontal and vertical composition changes, title offsets, trimming, wide graphemes, and combining characters.
+- **Semantic fidelity.** Independently trace final output against input endpoints rather than relying on layout self-checks. Deliberately breaking a path, swapping links on same-name nodes, or exchanging endpoint multiplicities must fail checks. Cover four directions, parallel edges, self-loops, back edges, frame crossings, shared trunks, and collapse.
+- **Source mapping.** Cover BOM, CRLF, multiline Markdown, entities, identical names in distinct scopes, multiple endpoint expansion, and implicit declarations. Check source to element, element to region, and hit to source. Wrapping must preserve origins.
+- **Recovery.** Inject allocation failures in parsing, layout, rendering, and binding construction. Test exact and one-unit-short budgets, cancellation, oversized labels, deep nesting, invalid bytes, and random input. No crashes, hangs, partial diagrams, or diagnostics from previous candidates.
+- **Consistent interfaces.** Compare the same successes and failures across Zig, C, Node, both Lua builds, and the CLI. Check frames, roles, styles, links, diagnostic ranges, and budget fields. For interfaces exposing `Layout`, also compare geometry and hits. Run supported builds and hosts on each platform. Skips and cross-builds are not runtime passes.
 
-### 质量基线
+### Quality baseline
 
-下表来自重构前的[复杂样例集](../fixtures/eval/manifest.json)，包含先前的类图优化。用同一批输入逐张比较，不能只比较成功总数。交叉和弯折只统计最终连线片段，不计边框和文字。
+These [complex cases](../fixtures/eval/manifest.json) predate the refactor and include the earlier class diagram optimizations. Compare each input individually, not just total successes. Count crossings and bends only in final edge spans, excluding borders and text.
 
-| 样例与约束 | 重构前 | 发布要求 |
+| Examples and constraints | Before refactor | Release requirement |
 | --- | --- | --- |
-| 全部复杂样例，自然宽度、120、80、60、40 列 | 分别成功 21、21、19、13、10 张 | 原本可渲染的输入不得变成失败；新增成功必须通过语义检查 |
-| [编译器类图](../fixtures/eval/class-compiler-ir.mmd)，自然宽度和 40 列 | `69×33`、`39×35`，均无交叉和弯折 | 两种宽度保留直连、完整泛型、样式和备注；`40×35` 视口可用 |
-| [插件系统类图](../fixtures/eval/class-plugin-architecture-lr.mmd)，自然宽度和 72 列 | `78×11`、`72×11`，均无交叉、4 次弯折 | 保留独立回边、自环、双向标记和多重性，不新增交叉或弯折 |
+| All complex cases at natural width, 120, 80, 60, and 40 columns | 21, 21, 19, 13, and 10 successes respectively | No previously rendered input may fail. New successes must pass semantic checks. |
+| [Compiler classes](../fixtures/eval/class-compiler-ir.mmd) at natural width and 40 columns | `69×33` and `39×35`, no crossings or bends | Preserve direct links, complete generics, styles, and notes at both widths. Fit a `40×35` viewport. |
+| [Plugin classes](../fixtures/eval/class-plugin-architecture-lr.mmd) at natural width and 72 columns | `78×11` and `72×11`, no crossings and four bends each | Preserve separate back edges, self-loops, bidirectional markers, and multiplicities without adding crossings or bends. |
 
-延续[布局测量](../scripts/measure-layout.mjs)的稳定性检查：等宽改名不移动无关节点；变宽时逐例比较移动节点数和最大位移。对照[拓扑测试](../tests/topology.zig)和[语义测试](../tests/semantics.zig)保留独立判据。协议变化与视觉变化分别列差异，只有审阅并批准后才单独更新快照和预览。
+Keep the [layout measurement](../scripts/measure-layout.mjs) stability checks. Equal-width renames must not move unrelated nodes. For wider names, compare moved node counts and maximum displacement per case. Retain independent criteria from [topology](../tests/topology.zig) and [semantic tests](../tests/semantics.zig). Report protocol and visual differences separately. Update snapshots and previews separately only after review and approval.
 
-### 性能与最终检查
+### Performance and final checks
 
-在同机、同优化级别、同一批输入上交替运行基线和候选。用 [Zig 基准](../bench.zig)和 [Node 基准](../scripts/bench-node.mjs)分别测单次调用、只解析、复用模型重排、已有布局绘制、宿主对象转换和释放。记录耗时中位数、峰值临时内存及每种句柄的保留字节。先确认双方得到了正确结果，不能把快速失败记作提速。
+Alternate baseline and candidate on the same machine with identical optimization levels and inputs. Use the [Zig](../bench.zig) and [Node](../scripts/bench-node.mjs) benchmarks to measure single calls, parsing alone, layout with model reuse, rendering existing layouts, host conversion, and release. Record median times, peak temporary memory, and retained bytes by handle type. Verify correct results first. Fast failures are not speedups.
 
-本次重构的阻断线：同一用例连续三轮单次渲染中位耗时均比基线增加超过 `max(1 微秒, 基线的 10%)` 时，先定位再发布。重复缩放批次必须与逐次解析对照，报告节省的解析次数和实际耗时；循环释放后存活分配不能随次数增长。本机测量结果和未验证项见[验收记录](acceptance.md#性能)。
+For this refactor, investigate before release if a case’s median single-render time exceeds baseline by more than `max(1 µs, 10% of baseline)` for three consecutive rounds. Compare resize batches with reparsing each time and report parses saved and elapsed time. Live allocations after cleanup must not grow with iteration count. See [Acceptance tests](acceptance.md#performance) for local measurements and unverified items.
 
-最终执行[仓库验收流程](acceptance.md)，另核对新头文件与动态库符号、TypeScript 声明与原生对象、两套 Lua 模块的加载路径，以及发布包中的示例。交付记录列出未运行的平台、跳过项、全部已审阅差异和未解决的限制。需要撤回时整体回退到上一版制品，不混用两代 ABI。
+Run the [repository acceptance procedure](acceptance.md). Also check header and library symbols, TypeScript declarations against native objects, both Lua module paths, and packaged examples. Record untested platforms, skips, all reviewed differences, and unresolved limitations. To roll back, restore the previous artifacts together. Never mix ABI generations.

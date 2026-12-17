@@ -334,63 +334,63 @@ if (writeDocs) {
 
   // 1. Write docs/eval-complex.md
   const md = [
-    '# 复杂图表评测对照（Meruni vs lovely-mermaid 0.3.3）',
+    '# Complex diagram comparison (Meruni vs lovely-mermaid 0.3.3)',
     '',
-    `本页汇总仓库内置的 ${totalCases} 个复杂 Mermaid 评测样例（覆盖全部 ${kinds.length} 种图），对比当前 Meruni 原生渲染器与离线固化的 \`lovely-mermaid@0.3.3\` 参考基线。彩色并排预览见 [eval-complex.html](eval-complex.html)，原始输入与基线位于 \`fixtures/eval/\`。`,
+    `These ${totalCases} complex Mermaid examples cover all ${kinds.length} diagram types. They compare the native Meruni renderer with the frozen offline \`lovely-mermaid@0.3.3\` baseline. See the [side-by-side color preview](eval-complex.html). The inputs and baseline are in \`fixtures/eval/\`.`,
     '',
-    '## 汇总指标',
+    '## Summary',
     '',
-    '| 指标 | lovely-mermaid 0.3.3 | Meruni（当前） | 说明 |',
+    '| Metric | lovely-mermaid 0.3.3 | Meruni (current) | Notes |',
     '| --- | ---: | ---: | --- |',
-    `| 成功出图 | ${rows.filter(r => r.ref.status === 'art').length} / ${totalCases} | ${rows.filter(r => !r.cur.error).length} / ${totalCases} | 全部 ${kinds.length} 类图种的复杂真实语料（参考包不支持 gantt / xychart） |`,
-    `| 关键要素零丢失 | ${refZeroMissing} / ${totalCases} | ${curZeroMissing} / ${totalCases} | 按各样例 \`mustContain\` 检查节点、标签、属性与分支名 |`,
-    `| 窄屏预算达标 | ${refNarrowFit} / ${totalCases} | ${curNarrowFit} / ${totalCases} | \`lovely-mermaid\` 无列宽重排，仅计自然宽度是否落入预算 |`,
-    `| 累计警告数 | ${refTotalWarnings} | ${curTotalWarnings} | Meruni 仅对不可展示的图标/动画步骤与显式折叠发出诊断 |`,
+    `| Rendered | ${rows.filter(r => r.ref.status === 'art').length} / ${totalCases} | ${rows.filter(r => !r.cur.error).length} / ${totalCases} | All ${kinds.length} types (the reference lacks Gantt and XY charts) |`,
+    `| All required elements present | ${refZeroMissing} / ${totalCases} | ${curZeroMissing} / ${totalCases} | Each case uses \`mustContain\` to check nodes, labels, attributes, and branch names |`,
+    `| Within narrow width | ${refNarrowFit} / ${totalCases} | ${curNarrowFit} / ${totalCases} | \`lovely-mermaid\` does not reflow, so only its natural width counts |`,
+    `| Total warnings | ${refTotalWarnings} | ${curTotalWarnings} | Meruni reports omitted icons, static animation steps, and explicit collapse |`,
     '',
-    '## 逐项量化对照',
+    '## Results by case',
     '',
-    '| 样例 | 图种 | lovely-mermaid（宽×高 / 警告 / 缺失） | Meruni（宽×高 / 警告 / 缺失） | Meruni 窄屏适配 | 耗时参考（lovely vs Meruni，ms） |',
+    '| Case | Type | lovely-mermaid (W×H / warnings / missing) | Meruni (W×H / warnings / missing) | Meruni narrow layout | Time (lovely vs Meruni, ms) |',
     '| --- | --- | --- | --- | --- | --- |',
   ];
 
   for (const r of rows) {
     const refSummary = r.ref.status === 'art'
       ? `${r.refStats.width}×${r.refStats.rows} / ${r.ref.warnings.length} / ${r.refStats.missing.length}`
-      : `不支持（\`${r.ref.status}\`）`;
+      : `Unsupported (\`${r.ref.status}\`)`;
     const curSummary = `${r.curStats.width}×${r.curStats.rows} / ${r.cur.warnings.length} / ${r.curStats.missing.length}`;
-    const narrowSummary = `${r.item.narrowCols} 列 → ${r.narrow.width}×${r.narrow.lines.length}`;
+    const narrowSummary = `${r.item.narrowCols} columns → ${r.narrow.width}×${r.narrow.lines.length}`;
     const speedSummary = r.ref.medianMs != null && r.curMedianMs != null
-      ? `${r.ref.medianMs.toFixed(3)} vs ${r.curMedianMs.toFixed(3)}（${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×）`
+      ? `${r.ref.medianMs.toFixed(3)} vs ${r.curMedianMs.toFixed(3)} (${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×)`
       : `— vs ${r.curMedianMs?.toFixed(3) ?? '-'}`;
     md.push(`| [${r.item.id}](#${r.item.id}) | ${r.item.kind} | ${refSummary} | ${curSummary} | ${narrowSummary} | ${speedSummary} |`);
   }
 
-  md.push('', '## 复验命令', '', '```sh', `# 离线校验全部 ${totalCases} 个复杂样例不变量（无需网络与 npm 包）`, 'node scripts/eval-complex.mjs --check', '', '# 打印终端量化对照表并刷新文档与 HTML 预览', 'node scripts/eval-complex.mjs --write-docs', '', '# 如需重新采集 lovely-mermaid@0.3.3 参考基线', 'ref_dir=$(mktemp -d)', 'npm install --prefix "$ref_dir" --ignore-scripts --no-audit lovely-mermaid@0.3.3', 'node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermaid" --write-docs', '```', '', '## 逐例实测输出', '');
+  md.push('', '## Verification commands', '', '```sh', `# Check invariants for all ${totalCases} examples offline without npm packages.`, 'node scripts/eval-complex.mjs --check', '', '# Print the comparison and regenerate the Markdown and HTML previews.', 'node scripts/eval-complex.mjs --write-docs', '', '# Optional: recapture the lovely-mermaid@0.3.3 baseline.', 'ref_dir=$(mktemp -d)', 'npm install --prefix "$ref_dir" --ignore-scripts --no-audit lovely-mermaid@0.3.3', 'node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermaid" --write-docs', '```', '', '## Rendered examples', '');
 
   for (const r of rows) {
     md.push(`### ${r.item.id}`);
     md.push('');
-    md.push(`**${r.item.title}**（${r.item.kind}）— ${r.item.focus}。源码：[${r.item.id}.mmd](../fixtures/eval/${r.item.id}.mmd)`);
+    md.push(`**${r.item.title}** (${r.item.kind}) — ${r.item.focus}. Source: [${r.item.id}.mmd](../fixtures/eval/${r.item.id}.mmd)`);
     md.push('');
     if (r.ref.status === 'art') {
       const missNote = r.refStats.missing.length > 0
-        ? `；参考包缺失要素：${r.refStats.missing.map(s => `\`${s}\``).join('、')}`
+        ? `; missing from reference: ${r.refStats.missing.map(s => `\`${s}\``).join(', ')}`
         : '';
-      md.push(`- \`lovely-mermaid@0.3.3\`：${r.refStats.width}×${r.refStats.rows}（面积 ${r.refStats.cells}，交叉 ${r.refStats.crossings}，弯折 ${r.refStats.bends}，警告 ${r.ref.warnings.length}${missNote}）`);
+      md.push(`- \`lovely-mermaid@0.3.3\`: ${r.refStats.width}×${r.refStats.rows} (cells: ${r.refStats.cells}, crossings: ${r.refStats.crossings}, bends: ${r.refStats.bends}, warnings: ${r.ref.warnings.length}${missNote})`);
     } else {
-      md.push(`- \`lovely-mermaid@0.3.3\`：不支持该图种（返回 \`${r.ref.status}\`）`);
+      md.push(`- \`lovely-mermaid@0.3.3\`: Unsupported diagram type (returned \`${r.ref.status}\`)`);
     }
-    md.push(`- \`Meruni\`：${r.curStats.width}×${r.curStats.rows}（面积 ${r.curStats.cells}，交叉 ${r.curStats.crossings}，弯折 ${r.curStats.bends}，图例 ${r.curStats.legends}，警告 ${r.cur.warnings.length}）；限宽 ${r.item.narrowCols} 列时重排为 ${r.narrow.width}×${r.narrow.lines.length}`);
+    md.push(`- \`Meruni\`: ${r.curStats.width}×${r.curStats.rows} (cells: ${r.curStats.cells}, crossings: ${r.curStats.crossings}, bends: ${r.curStats.bends}, legends: ${r.curStats.legends}, warnings: ${r.cur.warnings.length}); at ${r.item.narrowCols} columns, reflows to ${r.narrow.width}×${r.narrow.lines.length}`);
     md.push('');
     if (r.ref.status === 'art') {
-      md.push('`lovely-mermaid@0.3.3` 输出：');
+      md.push('`lovely-mermaid@0.3.3` output:');
       md.push('');
       md.push('```text');
       md.push(...r.ref.lines);
       md.push('```');
       md.push('');
     }
-    md.push('`Meruni` 输出：');
+    md.push('`Meruni` output:');
     md.push('');
     md.push('```text');
     md.push(...r.cur.lines);
@@ -402,7 +402,7 @@ if (writeDocs) {
 
   // 2. Write docs/eval-complex.html
   const filterButtons = [
-    `<button class="filter-btn active" type="button" data-kind="all">全部 (${rows.length})</button>`,
+    `<button class="filter-btn active" type="button" data-kind="all">All (${rows.length})</button>`,
     ...kinds.map(k => `<button class="filter-btn" type="button" data-kind="${escHtml(k)}">${escHtml(k)} (${rows.filter(r => r.item.kind === k).length})</button>`),
   ].join('');
 
@@ -410,27 +410,27 @@ if (writeDocs) {
     const stack = Math.max(r.refStats.width, r.curStats.width) > 48;
     const refArt = r.ref.status === 'art';
     const refMissHtml = refArt && r.refStats.missing.length
-      ? `<div class="note-bar note-bar--miss">参考包缺失要素 (${r.refStats.missing.length})：${r.refStats.missing.map(m => `<code>${escHtml(m)}</code>`).join(' ')}</div>`
+      ? `<div class="note-bar note-bar--miss">Missing from reference (${r.refStats.missing.length}): ${r.refStats.missing.map(m => `<code>${escHtml(m)}</code>`).join(' ')}</div>`
       : '';
     const refWarnHtml = refArt && r.ref.warnings.length
-      ? `<div class="note-bar note-bar--warn">参考包警告 (${r.ref.warnings.length})：${r.ref.warnings.map(escHtml).join(' | ')}</div>`
+      ? `<div class="note-bar note-bar--warn">Reference warnings (${r.ref.warnings.length}): ${r.ref.warnings.map(escHtml).join(' | ')}</div>`
       : '';
     const curWarnHtml = r.cur.warnings.length
-      ? `<div class="note-bar note-bar--warn">Meruni 诊断 (${r.cur.warnings.length})：${r.cur.warnings.map(escHtml).join(' | ')}</div>`
+      ? `<div class="note-bar note-bar--warn">Meruni diagnostics (${r.cur.warnings.length}): ${r.cur.warnings.map(escHtml).join(' | ')}</div>`
       : '';
     const speedBadge = r.ref.medianMs != null && r.curMedianMs != null
       ? `${r.ref.medianMs.toFixed(2)}ms → ${r.curMedianMs.toFixed(2)}ms (${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×)`
       : (r.curMedianMs != null ? `Meruni ${r.curMedianMs.toFixed(2)}ms` : '');
     const hasNarrowDiff = r.narrow.width !== r.cur.width || r.narrow.lines.length !== r.cur.lines.length;
     const narrowToggle = hasNarrowDiff
-      ? `<div class="mode-switch"><button type="button" class="mode-btn active" data-mode="natural">自然宽度 (${r.cur.width}×${r.cur.lines.length})</button><button type="button" class="mode-btn" data-mode="narrow">窄屏 ${r.item.narrowCols} 列 (${r.narrow.width}×${r.narrow.lines.length})</button></div>`
-      : `<span class="narrow-ok">自然宽已满足 ≤ ${r.item.narrowCols} 列</span>`;
+      ? `<div class="mode-switch"><button type="button" class="mode-btn active" data-mode="natural">Natural width (${r.cur.width}×${r.cur.lines.length})</button><button type="button" class="mode-btn" data-mode="narrow">Narrow: ${r.item.narrowCols} columns (${r.narrow.width}×${r.narrow.lines.length})</button></div>`
+      : `<span class="narrow-ok">Natural width ≤ ${r.item.narrowCols} columns</span>`;
     const refMetaText = refArt
-      ? `${r.refStats.width}×${r.refStats.rows} · 交叉 ${r.refStats.crossings} · 弯折 ${r.refStats.bends} · 警告 ${r.ref.warnings.length} · 缺失 ${r.refStats.missing.length}`
-      : `不支持该图种 (${r.ref.status})`;
+      ? `${r.refStats.width}×${r.refStats.rows} · crossings: ${r.refStats.crossings} · bends: ${r.refStats.bends} · warnings: ${r.ref.warnings.length} · missing: ${r.refStats.missing.length}`
+      : `Unsupported diagram type (${r.ref.status})`;
     const refBodyHtml = refArt
       ? `<pre class="art"><code>${renderSpansHtml(r.ref.spans)}</code></pre>`
-      : `<div class="note-bar note-bar--miss">lovely-mermaid@0.3.3 未实现 <code>${escHtml(r.item.kind)}</code> 图种，返回 <code>${escHtml(r.ref.status)}</code>。</div>`;
+      : `<div class="note-bar note-bar--miss">lovely-mermaid@0.3.3 does not support <code>${escHtml(r.item.kind)}</code> and returned <code>${escHtml(r.ref.status)}</code>.</div>`;
 
     return `
 <section class="case-card" id="${escHtml(r.item.id)}" data-kind="${escHtml(r.item.kind)}">
@@ -457,8 +457,8 @@ if (writeDocs) {
     </div>
     <div class="pane pane--cur">
       <div class="pane-head">
-        <span class="pane-title pane-title--cur">Meruni（当前）</span>
-        <span class="pane-meta" data-meta-natural="${r.curStats.width}×${r.curStats.rows} · 交叉 ${r.curStats.crossings} · 弯折 ${r.curStats.bends} · 警告 ${r.cur.warnings.length} · 缺失 0" data-meta-narrow="${r.narrowStats.width}×${r.narrowStats.rows} (限 ${r.item.narrowCols} 列) · 交叉 ${r.narrowStats.crossings} · 弯折 ${r.narrowStats.bends} · 缺失 0">${r.curStats.width}×${r.curStats.rows} · 交叉 ${r.curStats.crossings} · 弯折 ${r.curStats.bends} · 警告 ${r.cur.warnings.length} · 缺失 0</span>
+        <span class="pane-title pane-title--cur">Meruni (current)</span>
+        <span class="pane-meta" data-meta-natural="${r.curStats.width}×${r.curStats.rows} · crossings: ${r.curStats.crossings} · bends: ${r.curStats.bends} · warnings: ${r.cur.warnings.length} · missing: 0" data-meta-narrow="${r.narrowStats.width}×${r.narrowStats.rows} (limit: ${r.item.narrowCols} columns) · crossings: ${r.narrowStats.crossings} · bends: ${r.narrowStats.bends} · missing: 0">${r.curStats.width}×${r.curStats.rows} · crossings: ${r.curStats.crossings} · bends: ${r.curStats.bends} · warnings: ${r.cur.warnings.length} · missing: 0</span>
       </div>
       <pre class="art" data-view="natural"><code>${renderSpansHtml(r.cur.spans)}</code></pre>
       ${hasNarrowDiff ? `<pre class="art" data-view="narrow" hidden><code>${renderSpansHtml(r.narrow.spans)}</code></pre>` : ''}
@@ -466,18 +466,18 @@ if (writeDocs) {
     </div>
   </div>
   <details class="src-box">
-    <summary>Mermaid 源码（fixtures/eval/${escHtml(r.item.id)}.mmd）</summary>
+    <summary>Mermaid source (fixtures/eval/${escHtml(r.item.id)}.mmd)</summary>
     <pre><code>${escHtml(r.source.trimEnd())}</code></pre>
   </details>
 </section>`;
   }).join('\n');
 
   const html = `<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meruni vs lovely-mermaid 0.3.3 · 复杂图表评测对照</title>
+<title>Meruni vs lovely-mermaid 0.3.3 · Complex diagram comparison</title>
 <style>
 :root { color-scheme: dark; --bg: #0f141c; --panel: #171e2a; --card: #1b2331; --term: #121720; --border: #2a3446; --ink: #e4ebf5; --muted: #9aa8be; --ref: #f0a78a; --cur: #73dbba; --warn: #ffcb82; }
 * { box-sizing: border-box; }
@@ -538,16 +538,16 @@ pre.art i.w { font-style: normal; display: inline-block; width: 2ch; text-align:
 <body>
 <main>
   <header>
-    <h1>Meruni vs lovely-mermaid 0.3.3 · 复杂图表评测对照</h1>
-    <p>${totalCases} 个覆盖全部 ${kinds.length} 种 Mermaid 图的复杂工程样例。对比离线固化的 <code>lovely-mermaid@0.3.3</code> 实测输出与当前 <code>Meruni</code> 原生渲染输出（支持切换窄屏重排视图）。由 <code>node scripts/eval-complex.mjs --write-docs</code> 自动生成。</p>
+    <h1>Meruni vs lovely-mermaid 0.3.3 · Complex diagram comparison</h1>
+    <p>Compare ${totalCases} complex examples across all ${kinds.length} Mermaid diagram types. Switch between natural and narrow layouts to compare frozen <code>lovely-mermaid@0.3.3</code> output with the native <code>Meruni</code> renderer. Generated by <code>node scripts/eval-complex.mjs --write-docs</code>.</p>
   </header>
-  <section class="summary-grid" aria-label="汇总统计">
-    <div class="stat"><div class="stat-label">复杂样例覆盖</div><div class="stat-value">${totalCases} 项 / ${kinds.length} 图种</div><div class="stat-sub">Meruni 全过；参考包出图 ${rows.filter(r => r.ref.status === 'art').length}/${totalCases}</div></div>
-    <div class="stat"><div class="stat-label">关键要素零丢失</div><div class="stat-value">${curZeroMissing}/${totalCases} vs ${refZeroMissing}/${totalCases}</div><div class="stat-sub">Meruni vs lovely-mermaid</div></div>
-    <div class="stat"><div class="stat-label">窄屏预算达标</div><div class="stat-value">${curNarrowFit}/${totalCases} vs ${refNarrowFit}/${totalCases}</div><div class="stat-sub">Meruni 支持自动重排与按词折行</div></div>
-    <div class="stat"><div class="stat-label">累计解析警告</div><div class="stat-value">${curTotalWarnings} vs ${refTotalWarnings}</div><div class="stat-sub">Meruni 仅保留不可绘制特性诊断</div></div>
+  <section class="summary-grid" aria-label="Summary statistics">
+    <div class="stat"><div class="stat-label">Coverage</div><div class="stat-value">${totalCases} cases / ${kinds.length} types</div><div class="stat-sub">Meruni rendered all; reference rendered ${rows.filter(r => r.ref.status === 'art').length}/${totalCases}</div></div>
+    <div class="stat"><div class="stat-label">All required elements present</div><div class="stat-value">${curZeroMissing}/${totalCases} vs ${refZeroMissing}/${totalCases}</div><div class="stat-sub">Meruni vs lovely-mermaid</div></div>
+    <div class="stat"><div class="stat-label">Within narrow width</div><div class="stat-value">${curNarrowFit}/${totalCases} vs ${refNarrowFit}/${totalCases}</div><div class="stat-sub">Meruni reflows and wraps at word boundaries</div></div>
+    <div class="stat"><div class="stat-label">Total parse warnings</div><div class="stat-value">${curTotalWarnings} vs ${refTotalWarnings}</div><div class="stat-sub">Meruni reports features it cannot draw</div></div>
   </section>
-  <nav class="toolbar" aria-label="按图种筛选">${filterButtons}</nav>
+  <nav class="toolbar" aria-label="Filter by diagram type">${filterButtons}</nav>
   ${cardsHtml}
 </main>
 <script>

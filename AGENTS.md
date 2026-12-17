@@ -1,31 +1,31 @@
 # meruni
 
-使用 Zig 实现面向字符网格的 Mermaid 排版核心库、CLI 与多宿主原生模块（C ABI、LuaJIT / Neovim、Lua 5.4、Node-API），零外部运行时依赖。
+Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes a CLI and native interfaces for C, LuaJIT / Neovim, Lua 5.4, and Node-API, with no external runtime dependencies.
 
-## 项目入口
+## Project guide
 
-- 环境与依赖：Zig 最低版本以 [build.zig.zon](build.zig.zon) 的 `minimum_zig_version` 为准（本地通过 [mise.toml](mise.toml) 固定同版本）。完整跨入口验收另需 Node.js 24+、Python 3.10+、带 LuaJIT 的 Neovim，以及可选的独立 Lua 5.4（可通过 `LUA54` 指定路径）；文件检查依赖 `hk`（>= 2.17.0）、`uv` 与 `python3`。
-- 代码与测试：核心库入口为 `src/meruni.zig`，对象生命周期见 `src/core.zig` 和 [核心设计](docs/core-design.md)，CLI 入口在 `src/main.zig`；C/Lua/Node 绑定在 `bindings/` 与 `include/meruni.h`；Zig 测试位于 `test.zig` 与 `tests/*.zig`，CLI 与宿主验收在 `tests/cli.mjs` 与 `tests/native.lua`；调用示例位于 `examples/`，参考对照、审计与图册生成脚本位于 `scripts/`；快照与测试语料位于 `fixtures/`。
-- 本地检查：
-  - 只读格式检查：`zig build fmt-check`（就地格式化：`zig build fmt`）
-  - 核心单元测试：`zig build test`
-  - 全量跨入口验收：`./verify.sh --release=safe`（或 `./scripts/verify-release.sh`）
-  - 仓库文件与格式检查：`hk check --all`（`hk install` 启用提交前钩子）
-  - 性能基准：`zig build bench`
-  - 快捷任务入口：见 [Makefile](Makefile)（`make help` 查看全部构建、验收与参考对照目标）
-- 使用与设计说明：入口用法见 [README.md](README.md)，验收流程见 [docs/acceptance.md](docs/acceptance.md)，语法覆盖与差项见 [docs/syntax-parity.md](docs/syntax-parity.md)，图册预览见 [docs/gallery.md](docs/gallery.md)。
+- Requirements: `minimum_zig_version` in [build.zig.zon](build.zig.zon) sets the minimum Zig version. [mise.toml](mise.toml) pins the same version locally. Full cross-interface acceptance also requires Node.js 24+, Python 3.10+, and Neovim with LuaJIT. Standalone Lua 5.4 is optional. Set `LUA54` to specify its path. File checks require `hk` (>= 2.17.0), `uv`, and `python3`.
+- Code and tests: the library entry point is `src/meruni.zig`. See `src/core.zig` and [Core design](docs/core-design.md) for object lifetimes. The CLI starts in `src/main.zig`. C, Lua, and Node bindings live in `bindings/` and `include/meruni.h`. Zig tests live in `test.zig` and `tests/*.zig`. CLI and host acceptance tests live in `tests/cli.mjs` and `tests/native.lua`. See `examples/` for callers, `scripts/` for reference comparisons, audits, and gallery generation, and `fixtures/` for snapshots and test inputs.
+- Local checks:
+  - Check formatting without writing: `zig build fmt-check`. Format in place: `zig build fmt`.
+  - Core unit tests: `zig build test`.
+  - Full cross-interface acceptance: `./verify.sh --release=safe` or `./scripts/verify-release.sh`.
+  - Repository file and format checks: `hk check --all`. Run `hk install` to enable pre-commit hooks.
+  - Benchmarks: `zig build bench`.
+  - Shortcuts: see the [Makefile](Makefile). Run `make help` for build, acceptance, and reference comparison targets.
+- Documentation: [Usage](README.md), [acceptance tests](docs/acceptance.md), [syntax coverage and differences](docs/syntax-parity.md), and [gallery](docs/gallery.md).
 
-## 工作约束
+## Working rules
 
-- 修改前阅读相关实现、测试和文档约束；只处理请求范围内的内容，保留已有修改。
-- 配置、实现和文档各自维护其拥有的事实，不重复维护版本号、工具参数或文件清单；CLI 版本号从 `build.zig.zon` 经 `build.zig` 注入。
-- 检查与修复分开执行。格式化或 hook 修复后审阅差异，不自动暂存文件。
-- 验收测试不得覆盖 `fixtures/` 下的基线快照；只有在契约或布局改动经核准后才更新快照与图册。旧快照只用于离线对照，不在核心或绑定中维护旧协议。
-- 按改动范围执行验证，报告实际结果、未验证项（如缺失的 Lua 5.4 宿主或未实机运行的平台）和环境限制。
+- Read the relevant implementation, tests, and documentation constraints before editing. Stay within the request and preserve existing changes.
+- Keep each fact in the configuration, implementation, or documentation that owns it. Do not duplicate version numbers, tool arguments, or file lists. `build.zig` injects the CLI version from `build.zig.zon`.
+- Run checks and fixes separately. Review diffs after formatting or hook fixes. Do not stage files automatically.
+- Acceptance tests must never overwrite baseline snapshots in `fixtures/`. Update snapshots and the gallery only after approval of contract or layout changes. Use old snapshots for offline comparisons only. Do not maintain legacy protocols in the core or bindings.
+- Match verification to the change. Report actual results, unverified items (such as missing Lua 5.4 hosts or platforms not run natively), and environment limits.
 
-## 项目边界
+## Project constraints
 
-- **零外部运行时依赖**：构建与渲染不访问网络，Unicode 17.0.0 属性表直接嵌入 `src/unicode/ucd.bin`；`lovely-mermaid@0.3.3` 仅作为离线参考比对工具，不写入运行时依赖。
-- **Lua ABI 隔离**：LuaJIT（`bindings/lua.zig` -> `zig-out/lib/meruni_native.so`，Windows 为 `zig-out/bin/meruni_native.dll`）与 Lua 5.4（`bindings/lua54.zig` -> `zig-out/lib/lua54/meruni_native.so`）导出相同符号但 ABI 不兼容，绝不混用搜索路径或链接到同一模块。
-- **跨平台边界**：默认 `zig build` 在 Unix 上构建 CLI 及全部 4 个动态库；Windows 目标默认 `-Dbindings=false`，仅构建 CLI 与 C ABI 动态库。Windows 用 `zig build lua` 单独构建 LuaJIT 模块，或用 `-Dbindings=true` 将其纳入默认构建；通过 `bindings/lua51.def` 导入宿主的 LuaJIT，不附带 Lua 运行时。不在未实机运行的平台上宣称运行时验收通过。
-- **安全与资源限制**：不执行终端控制字符与双向格式控制字符，链接仅允许受限安全子集；默认通过 `Limits` 限制单次输入字节数与画布格数，调用方需调整预算时通过 `Run.limits` 显式传入；`Viewport` 只限制列数和行数，零不表示缺省。
+- **No external runtime dependencies.** Building and rendering must work offline. Embed Unicode 17.0.0 property tables directly from `src/unicode/ucd.bin`. Use `lovely-mermaid@0.3.3` only for offline reference comparisons, never as a runtime dependency.
+- **Isolate Lua ABIs.** LuaJIT (`bindings/lua.zig` → `zig-out/lib/meruni_native.so` or `zig-out/bin/meruni_native.dll` on Windows) and Lua 5.4 (`bindings/lua54.zig` → `zig-out/lib/lua54/meruni_native.so`) export identical symbols with incompatible ABIs. Never mix search paths or link both into one module.
+- **Platform support.** On Unix, `zig build` builds the CLI and all four shared libraries by default. Windows targets default to `-Dbindings=false` and build only the CLI and C ABI library. On Windows, run `zig build lua` separately or pass `-Dbindings=true` to include LuaJIT in the default build. Import the host’s LuaJIT through `bindings/lua51.def`. Do not bundle a Lua runtime. Never claim runtime acceptance on platforms not actually tested.
+- **Safety and resources.** Never execute terminal controls or bidirectional formatting controls. Allow only the restricted safe link subset. `Limits` bounds input bytes per call and canvas cells by default. Callers must explicitly override budgets through `Run.limits`. `Viewport` constrains only columns and rows. Zero does not mean omitted.

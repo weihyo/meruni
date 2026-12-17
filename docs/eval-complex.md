@@ -1,67 +1,67 @@
-# 复杂图表评测对照（Meruni vs lovely-mermaid 0.3.3）
+# Complex diagram comparison (Meruni vs lovely-mermaid 0.3.3)
 
-本页汇总仓库内置的 21 个复杂 Mermaid 评测样例（覆盖全部 11 种图），对比当前 Meruni 原生渲染器与离线固化的 `lovely-mermaid@0.3.3` 参考基线。彩色并排预览见 [eval-complex.html](eval-complex.html)，原始输入与基线位于 `fixtures/eval/`。
+These 21 complex Mermaid examples cover all 11 diagram types. They compare the native Meruni renderer with the frozen offline `lovely-mermaid@0.3.3` baseline. See the [side-by-side color preview](eval-complex.html). The inputs and baseline are in `fixtures/eval/`.
 
-## 汇总指标
+## Summary
 
-| 指标 | lovely-mermaid 0.3.3 | Meruni（当前） | 说明 |
+| Metric | lovely-mermaid 0.3.3 | Meruni (current) | Notes |
 | --- | ---: | ---: | --- |
-| 成功出图 | 19 / 21 | 21 / 21 | 全部 11 类图种的复杂真实语料（参考包不支持 gantt / xychart） |
-| 关键要素零丢失 | 6 / 21 | 21 / 21 | 按各样例 `mustContain` 检查节点、标签、属性与分支名 |
-| 窄屏预算达标 | 10 / 21 | 21 / 21 | `lovely-mermaid` 无列宽重排，仅计自然宽度是否落入预算 |
-| 累计警告数 | 18 | 5 | Meruni 仅对不可展示的图标/动画步骤与显式折叠发出诊断 |
+| Rendered | 19 / 21 | 21 / 21 | All 11 types (the reference lacks Gantt and XY charts) |
+| All required elements present | 6 / 21 | 21 / 21 | Each case uses `mustContain` to check nodes, labels, attributes, and branch names |
+| Within narrow width | 10 / 21 | 21 / 21 | `lovely-mermaid` does not reflow, so only its natural width counts |
+| Total warnings | 18 | 5 | Meruni reports omitted icons, static animation steps, and explicit collapse |
 
-## 逐项量化对照
+## Results by case
 
-| 样例 | 图种 | lovely-mermaid（宽×高 / 警告 / 缺失） | Meruni（宽×高 / 警告 / 缺失） | Meruni 窄屏适配 | 耗时参考（lovely vs Meruni，ms） |
+| Case | Type | lovely-mermaid (W×H / warnings / missing) | Meruni (W×H / warnings / missing) | Meruni narrow layout | Time (lovely vs Meruni, ms) |
 | --- | --- | --- | --- | --- | --- |
-| [flow-microservices-gateway](#flow-microservices-gateway) | flowchart | 126×16 / 0 / 0 | 79×19 / 0 / 0 | 70 列 → 70×18 | 0.355 vs 0.327（1.1×） |
-| [flow-microservices-collapsed](#flow-microservices-collapsed) | flowchart | 126×16 / 0 / 1 | 75×15 / 2 / 0 | 80 列 → 75×15 | 0.319 vs 0.813（0.4×） |
-| [flow-ci-cd-pipeline](#flow-ci-cd-pipeline) | flowchart | 105×10 / 0 / 0 | 107×10 / 0 / 0 | 80 列 → 79×12 | 0.162 vs 0.034（4.7×） |
-| [flow-event-sourcing-loop](#flow-event-sourcing-loop) | flowchart | 122×10 / 0 / 0 | 123×10 / 0 / 0 | 90 列 → 88×12 | 0.162 vs 0.035（4.7×） |
-| [flow-mixed-nested-subgraphs](#flow-mixed-nested-subgraphs) | flowchart | 27×39 / 0 / 0 | 50×24 / 0 / 0 | 80 列 → 50×24 | 0.160 vs 0.079（2.0×） |
-| [flow-dense-bipartite-scoped](#flow-dense-bipartite-scoped) | flowchart | 28×26 / 0 / 0 | 63×98 / 0 / 0 | 60 列 → 45×98 | 0.140 vs 0.368（0.4×） |
-| [flow-rich-v2-metadata](#flow-rich-v2-metadata) | flowchart | 66×15 / 1 / 2 | 83×4 / 2 / 0 | 80 列 → 67×5 | 0.101 vs 0.042（2.4×） |
-| [seq-oauth-pkce-flow](#seq-oauth-pkce-flow) | sequence | 174×51 / 1 / 7 | 102×61 / 0 / 0 | 120 列 → 102×61 | 0.625 vs 0.139（4.5×） |
-| [seq-distributed-saga](#seq-distributed-saga) | sequence | 81×54 / 0 / 0 | 75×54 / 0 / 0 | 120 列 → 75×54 | 0.328 vs 0.103（3.2×） |
-| [state-order-lifecycle](#state-order-lifecycle) | state | 43×43 / 0 / 1 | 37×64 / 0 / 0 | 80 列 → 37×64 | 0.198 vs 1.619（0.1×） |
-| [state-parallel-media-player](#state-parallel-media-player) | state | 42×39 / 0 / 1 | 60×33 / 0 / 0 | 45 列 → 22×68 | 0.217 vs 0.091（2.4×） |
-| [class-compiler-ir](#class-compiler-ir) | class | 70×28 / 0 / 4 | 69×33 / 0 / 0 | 80 列 → 69×33 | 0.215 vs 0.064（3.4×） |
-| [class-plugin-architecture-lr](#class-plugin-architecture-lr) | class | 101×9 / 1 / 1 | 78×11 / 0 / 0 | 100 列 → 78×11 | 0.145 vs 0.045（3.2×） |
-| [er-ecommerce-schema](#er-ecommerce-schema) | er | 106×17 / 4 / 4 | 104×35 / 0 / 0 | 80 列 → 54×39 | 0.242 vs 0.079（3.1×） |
-| [er-social-graph-cycles](#er-social-graph-cycles) | er | 21×9 / 3 / 4 | 38×25 / 0 / 0 | 60 列 → 38×25 | 0.055 vs 0.041（1.3×） |
-| [git-release-train](#git-release-train) | gitgraph | 47×9 / 7 / 4 | 58×15 / 0 / 0 | 80 列 → 58×15 | 0.083 vs 0.025（3.3×） |
-| [timeline-product-roadmap](#timeline-product-roadmap) | timeline | 50×11 / 0 / 2 | 37×16 / 0 / 0 | 32 列 → 32×16 | 0.134 vs 0.021（6.4×） |
-| [mindmap-system-architecture](#mindmap-system-architecture) | mindmap | 23×11 / 0 / 3 | 29×12 / 1 / 0 | 32 列 → 29×12 | 0.108 vs 0.015（7.4×） |
-| [pie-latency-breakdown](#pie-latency-breakdown) | pie | 60×7 / 1 / 1 | 60×7 / 0 / 0 | 44 列 → 44×7 | 0.115 vs 0.013（8.8×） |
-| [gantt-release-schedule](#gantt-release-schedule) | gantt | 不支持（`null`） | 73×13 / 0 / 0 | 56 列 → 56×13 | — vs 0.024 |
-| [xychart-throughput-latency](#xychart-throughput-latency) | xychart | 不支持（`null`） | 38×15 / 0 / 0 | 42 列 → 38×15 | — vs 0.034 |
+| [flow-microservices-gateway](#flow-microservices-gateway) | flowchart | 126×16 / 0 / 0 | 79×19 / 0 / 0 | 70 columns → 70×18 | 0.355 vs 0.327 (1.1×) |
+| [flow-microservices-collapsed](#flow-microservices-collapsed) | flowchart | 126×16 / 0 / 1 | 75×15 / 2 / 0 | 80 columns → 75×15 | 0.319 vs 0.813 (0.4×) |
+| [flow-ci-cd-pipeline](#flow-ci-cd-pipeline) | flowchart | 105×10 / 0 / 0 | 107×10 / 0 / 0 | 80 columns → 79×12 | 0.162 vs 0.034 (4.7×) |
+| [flow-event-sourcing-loop](#flow-event-sourcing-loop) | flowchart | 122×10 / 0 / 0 | 123×10 / 0 / 0 | 90 columns → 88×12 | 0.162 vs 0.035 (4.7×) |
+| [flow-mixed-nested-subgraphs](#flow-mixed-nested-subgraphs) | flowchart | 27×39 / 0 / 0 | 50×24 / 0 / 0 | 80 columns → 50×24 | 0.160 vs 0.079 (2.0×) |
+| [flow-dense-bipartite-scoped](#flow-dense-bipartite-scoped) | flowchart | 28×26 / 0 / 0 | 63×98 / 0 / 0 | 60 columns → 45×98 | 0.140 vs 0.368 (0.4×) |
+| [flow-rich-v2-metadata](#flow-rich-v2-metadata) | flowchart | 66×15 / 1 / 2 | 83×4 / 2 / 0 | 80 columns → 67×5 | 0.101 vs 0.042 (2.4×) |
+| [seq-oauth-pkce-flow](#seq-oauth-pkce-flow) | sequence | 174×51 / 1 / 7 | 102×61 / 0 / 0 | 120 columns → 102×61 | 0.625 vs 0.139 (4.5×) |
+| [seq-distributed-saga](#seq-distributed-saga) | sequence | 81×54 / 0 / 0 | 75×54 / 0 / 0 | 120 columns → 75×54 | 0.328 vs 0.103 (3.2×) |
+| [state-order-lifecycle](#state-order-lifecycle) | state | 43×43 / 0 / 1 | 37×64 / 0 / 0 | 80 columns → 37×64 | 0.198 vs 1.619 (0.1×) |
+| [state-parallel-media-player](#state-parallel-media-player) | state | 42×39 / 0 / 1 | 60×33 / 0 / 0 | 45 columns → 22×68 | 0.217 vs 0.091 (2.4×) |
+| [class-compiler-ir](#class-compiler-ir) | class | 70×28 / 0 / 4 | 69×33 / 0 / 0 | 80 columns → 69×33 | 0.215 vs 0.064 (3.4×) |
+| [class-plugin-architecture-lr](#class-plugin-architecture-lr) | class | 101×9 / 1 / 1 | 78×11 / 0 / 0 | 100 columns → 78×11 | 0.145 vs 0.045 (3.2×) |
+| [er-ecommerce-schema](#er-ecommerce-schema) | er | 106×17 / 4 / 4 | 104×35 / 0 / 0 | 80 columns → 54×39 | 0.242 vs 0.079 (3.1×) |
+| [er-social-graph-cycles](#er-social-graph-cycles) | er | 21×9 / 3 / 4 | 38×25 / 0 / 0 | 60 columns → 38×25 | 0.055 vs 0.041 (1.3×) |
+| [git-release-train](#git-release-train) | gitgraph | 47×9 / 7 / 4 | 58×15 / 0 / 0 | 80 columns → 58×15 | 0.083 vs 0.025 (3.3×) |
+| [timeline-product-roadmap](#timeline-product-roadmap) | timeline | 50×11 / 0 / 2 | 37×16 / 0 / 0 | 32 columns → 32×16 | 0.134 vs 0.021 (6.4×) |
+| [mindmap-system-architecture](#mindmap-system-architecture) | mindmap | 23×11 / 0 / 3 | 29×12 / 1 / 0 | 32 columns → 29×12 | 0.108 vs 0.015 (7.4×) |
+| [pie-latency-breakdown](#pie-latency-breakdown) | pie | 60×7 / 1 / 1 | 60×7 / 0 / 0 | 44 columns → 44×7 | 0.115 vs 0.013 (8.8×) |
+| [gantt-release-schedule](#gantt-release-schedule) | gantt | Unsupported (`null`) | 73×13 / 0 / 0 | 56 columns → 56×13 | — vs 0.024 |
+| [xychart-throughput-latency](#xychart-throughput-latency) | xychart | Unsupported (`null`) | 38×15 / 0 / 0 | 42 columns → 38×15 | — vs 0.034 |
 
-## 复验命令
+## Verification commands
 
 ```sh
-# 离线校验全部 21 个复杂样例不变量（无需网络与 npm 包）
+# Check invariants for all 21 examples offline without npm packages.
 node scripts/eval-complex.mjs --check
 
-# 打印终端量化对照表并刷新文档与 HTML 预览
+# Print the comparison and regenerate the Markdown and HTML previews.
 node scripts/eval-complex.mjs --write-docs
 
-# 如需重新采集 lovely-mermaid@0.3.3 参考基线
+# Optional: recapture the lovely-mermaid@0.3.3 baseline.
 ref_dir=$(mktemp -d)
 npm install --prefix "$ref_dir" --ignore-scripts --no-audit lovely-mermaid@0.3.3
 node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermaid" --write-docs
 ```
 
-## 逐例实测输出
+## Rendered examples
 
 ### flow-microservices-gateway
 
-**微服务网关与三层跨子图调用**（flowchart）— 三层子图跨框通信、混合方向、双向同步与虚线遥测。源码：[flow-microservices-gateway.mmd](../fixtures/eval/flow-microservices-gateway.mmd)
+**Microservice gateway across three tiers** (flowchart) — Cross-frame calls across three tiers, mixed directions, two-way synchronization, and dashed telemetry. Source: [flow-microservices-gateway.mmd](../fixtures/eval/flow-microservices-gateway.mmd)
 
-- `lovely-mermaid@0.3.3`：126×16（面积 2016，交叉 0，弯折 4，警告 0）
-- `Meruni`：79×19（面积 1501，交叉 4，弯折 26，图例 0，警告 0）；限宽 70 列时重排为 70×18
+- `lovely-mermaid@0.3.3`: 126×16 (cells: 2016, crossings: 0, bends: 4, warnings: 0)
+- `Meruni`: 79×19 (cells: 1501, crossings: 4, bends: 26, legends: 0, warnings: 0); at 70 columns, reflows to 70×18
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                                                                                                              ┌ Data Plane ───┐
@@ -82,7 +82,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
                           └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 ┌ Edge Gateway ──┐                                           ┌ Data Plane ────┐
@@ -108,12 +108,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### flow-microservices-collapsed
 
-**微服务网关显式折叠视图（view: collapsed）**（flowchart）— 显式折叠 Edge 与 Data 子图为 [3 nodes] 摘要框，保持 Core 展开并清晰标注诊断，80 列内轻松放下。源码：[flow-microservices-collapsed.mmd](../fixtures/eval/flow-microservices-collapsed.mmd)
+**Microservice gateway with explicit collapse (view: collapsed)** (flowchart) — Edge and Data collapse to [3 nodes] summaries while Core stays expanded, with diagnostics and an 80-column limit. Source: [flow-microservices-collapsed.mmd](../fixtures/eval/flow-microservices-collapsed.mmd)
 
-- `lovely-mermaid@0.3.3`：126×16（面积 2016，交叉 0，弯折 4，警告 0；参考包缺失要素：`[3 nodes]`）
-- `Meruni`：75×15（面积 1125，交叉 10，弯折 24，图例 0，警告 2）；限宽 80 列时重排为 75×15
+- `lovely-mermaid@0.3.3`: 126×16 (cells: 2016, crossings: 0, bends: 4, warnings: 0; missing from reference: `[3 nodes]`)
+- `Meruni`: 75×15 (cells: 1125, crossings: 10, bends: 24, legends: 0, warnings: 2); at 80 columns, reflows to 75×15
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                                                                                                              ┌ Data Plane ───┐
@@ -134,7 +134,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
                           └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                     ┌ Core Services ────────────────────┐
@@ -156,12 +156,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### flow-ci-cd-pipeline
 
-**CI/CD 多分支汇合与双回边流水线**（flowchart）— 条件分叉、多路汇合标签、LR 双回边总线合并与粗线主路径。源码：[flow-ci-cd-pipeline.mmd](../fixtures/eval/flow-ci-cd-pipeline.mmd)
+**CI/CD pipeline with joins and two back edges** (flowchart) — Conditional branches, labeled joins, a shared LR return trunk, and a thick main path. Source: [flow-ci-cd-pipeline.mmd](../fixtures/eval/flow-ci-cd-pipeline.mmd)
 
-- `lovely-mermaid@0.3.3`：105×10（面积 1050，交叉 0，弯折 7，警告 0）
-- `Meruni`：107×10（面积 1070，交叉 0，弯折 7，图例 0，警告 0）；限宽 80 列时重排为 79×12
+- `lovely-mermaid@0.3.3`: 105×10 (cells: 1050, crossings: 0, bends: 7, warnings: 0)
+- `Meruni`: 107×10 (cells: 1070, crossings: 0, bends: 7, legends: 0, warnings: 0); at 80 columns, reflows to 79×12
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                 ┌───────────────┐
@@ -176,7 +176,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
       └─────────────────────────────────────── rollback ─────────────────────────────────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                  ┌───────────────┐ pass
@@ -193,12 +193,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### flow-event-sourcing-loop
 
-**事件溯源双入口循环架构**（flowchart）— 零入度双入口、破环定层、外部回边车道、双语标签与 90 列按词折行。源码：[flow-event-sourcing-loop.mmd](../fixtures/eval/flow-event-sourcing-loop.mmd)
+**Event sourcing loop with two entry points** (flowchart) — Two zero-indegree roots, cycle breaking for layering, outer return lanes, bilingual labels, and 90-column word wrapping. Source: [flow-event-sourcing-loop.mmd](../fixtures/eval/flow-event-sourcing-loop.mmd)
 
-- `lovely-mermaid@0.3.3`：122×10（面积 1220，交叉 0，弯折 5，警告 0）
-- `Meruni`：123×10（面积 1230，交叉 0，弯折 5，图例 0，警告 0）；限宽 90 列时重排为 88×12
+- `lovely-mermaid@0.3.3`: 122×10 (cells: 1220, crossings: 0, bends: 5, warnings: 0)
+- `Meruni`: 123×10 (cells: 1230, crossings: 0, bends: 5, legends: 0, warnings: 0); at 90 columns, reflows to 88×12
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                                                             ┌────────────┐
@@ -213,7 +213,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
                               └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                                                               ┌────────────┐
@@ -230,12 +230,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### flow-mixed-nested-subgraphs
 
-**三层混合方向嵌套与中文顶边连线**（flowchart）— 三层嵌套子图、混合 TD/LR 方向、跨层穿透门与中文顶边连线。源码：[flow-mixed-nested-subgraphs.mmd](../fixtures/eval/flow-mixed-nested-subgraphs.mmd)
+**Three nested levels with mixed directions and Chinese edge labels** (flowchart) — Nested TD/LR subgraphs, gates across levels, and Chinese labels along the top edge. Source: [flow-mixed-nested-subgraphs.mmd](../fixtures/eval/flow-mixed-nested-subgraphs.mmd)
 
-- `lovely-mermaid@0.3.3`：27×39（面积 1053，交叉 0，弯折 2，警告 0）
-- `Meruni`：50×24（面积 1200，交叉 2，弯折 8，图例 0，警告 0）；限宽 80 列时重排为 50×24
+- `lovely-mermaid@0.3.3`: 27×39 (cells: 1053, crossings: 0, bends: 2, warnings: 0)
+- `Meruni`: 50×24 (cells: 1200, crossings: 2, bends: 8, legends: 0, warnings: 0); at 80 columns, reflows to 50×24
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
          ┌────────┐
@@ -279,7 +279,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 └──────────┘   └──────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                     ┌────────┐
@@ -310,12 +310,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### flow-dense-bipartite-scoped
 
-**跨子图 6×6 完全二部路由网**（flowchart）— 36 条跨子图独立可追踪连线、60 列轨道复用与零端点丢失。源码：[flow-dense-bipartite-scoped.mmd](../fixtures/eval/flow-dense-bipartite-scoped.mmd)
+**Complete 6×6 bipartite graph across subgraphs** (flowchart) — 36 individually traceable edges, track reuse at 60 columns, and no missing endpoints. Source: [flow-dense-bipartite-scoped.mmd](../fixtures/eval/flow-dense-bipartite-scoped.mmd)
 
-- `lovely-mermaid@0.3.3`：28×26（面积 728，交叉 0，弯折 0，警告 0）
-- `Meruni`：63×98（面积 6174，交叉 225，弯折 72，图例 0，警告 0）；限宽 60 列时重排为 45×98
+- `lovely-mermaid@0.3.3`: 28×26 (cells: 728, crossings: 0, bends: 0, warnings: 0)
+- `Meruni`: 63×98 (cells: 6174, crossings: 225, bends: 72, legends: 0, warnings: 0); at 60 columns, reflows to 45×98
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
 ┌ Producer ┐    ┌ Consumer ┐
@@ -346,7 +346,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 └──────────┘    └──────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 ┌ Producer ┐                                       ┌ Consumer ┐
@@ -451,12 +451,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### flow-rich-v2-metadata
 
-**Mermaid v2 形状、多行 Markdown 与样式元数据**（flowchart）— v2 节点属性、多行 Markdown 标签、多键边注解、linkStyle、class 与安全链接。源码：[flow-rich-v2-metadata.mmd](../fixtures/eval/flow-rich-v2-metadata.mmd)
+**Mermaid v2 shapes, multiline Markdown, and style metadata** (flowchart) — Node properties, multiline Markdown labels, multi-key edge annotations, linkStyle, classes, and safe links. Source: [flow-rich-v2-metadata.mmd](../fixtures/eval/flow-rich-v2-metadata.mmd)
 
-- `lovely-mermaid@0.3.3`：66×15（面积 990，交叉 0，弯折 2，警告 1；参考包缺失要素：`Check`、`[1]`）
-- `Meruni`：83×4（面积 332，交叉 1，弯折 6，图例 0，警告 2）；限宽 80 列时重排为 67×5
+- `lovely-mermaid@0.3.3`: 66×15 (cells: 990, crossings: 0, bends: 2, warnings: 1; missing from reference: `Check`, `[1]`)
+- `Meruni`: 83×4 (cells: 332, crossings: 1, bends: 6, legends: 0, warnings: 2); at 80 columns, reflows to 67×5
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
 ╭──────────────────────╮
@@ -476,7 +476,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
     └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ async ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
  ╭──────────────╮  [1] ╔════════════╗ lookup  ╭─────────────╮        ╔════════════╗
@@ -487,12 +487,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### seq-oauth-pkce-flow
 
-**OAuth2 + PKCE 授权与生命周期时序**（sequence）— 5 参与者、角色类型、box 分组、autonumber、嵌套 alt/loop、create/destroy 与宽 Note over。源码：[seq-oauth-pkce-flow.mmd](../fixtures/eval/seq-oauth-pkce-flow.mmd)
+**OAuth2 and PKCE authorization sequence** (sequence) — Five participants, role types, box groups, autonumber, nested alt/loop, create/destroy, and a wide Note over. Source: [seq-oauth-pkce-flow.mmd](../fixtures/eval/seq-oauth-pkce-flow.mmd)
 
-- `lovely-mermaid@0.3.3`：174×51（面积 8874，交叉 0，弯折 0，警告 1；参考包缺失要素：`SPA`、`Auth`、`Token`、`Client Zone`、`create Token`、`destroy Token`、`access_token & refresh_token`）
-- `Meruni`：102×61（面积 6222，交叉 9，弯折 0，图例 0，警告 0）；限宽 120 列时重排为 102×61
+- `lovely-mermaid@0.3.3`: 174×51 (cells: 8874, crossings: 0, bends: 0, warnings: 1; missing from reference: `SPA`, `Auth`, `Token`, `Client Zone`, `create Token`, `destroy Token`, `access_token & refresh_token`)
+- `Meruni`: 102×61 (cells: 6222, crossings: 9, bends: 0, legends: 0, warnings: 0); at 120 columns, reflows to 102×61
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
 ┌──────┐ ┌──────────────────────────┐ ┌──────────────────────────┐ ┌──────────────────────────┐            ┌─────┐                      ┌────┐                 ┌───┐  ┌─────┐
@@ -548,7 +548,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 └──────┘ └──────────────────────────┘ └──────────────────────────┘ └──────────────────────────┘            └─────┘                      └────┘                 └───┘  └─────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 ┌─────────┐                ┌────────────┐                ┌───────────┐ ┌────────────┐       ┌───────┐
@@ -616,12 +616,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### seq-distributed-saga
 
-**分布式 Saga 并行编排与熔断补偿**（sequence）— par/and 并行段、critical/option、break、左右注释、自调用重试与双向/异步消息。源码：[seq-distributed-saga.mmd](../fixtures/eval/seq-distributed-saga.mmd)
+**Parallel distributed saga with circuit breaker compensation** (sequence) — Parallel par/and fragments, critical/option, break, notes on both sides, self-call retries, and bidirectional and asynchronous messages. Source: [seq-distributed-saga.mmd](../fixtures/eval/seq-distributed-saga.mmd)
 
-- `lovely-mermaid@0.3.3`：81×54（面积 4374，交叉 0，弯折 2，警告 0）
-- `Meruni`：75×54（面积 4050，交叉 4，弯折 2，图例 0，警告 0）；限宽 120 列时重排为 75×54
+- `lovely-mermaid@0.3.3`: 81×54 (cells: 4374, crossings: 0, bends: 2, warnings: 0)
+- `Meruni`: 75×54 (cells: 4050, crossings: 4, bends: 2, legends: 0, warnings: 0); at 120 columns, reflows to 75×54
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                 ┌───────┐       ┌─────┐              ┌───────┐ ┌──────┐  ┌─────┐
@@ -680,7 +680,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
                 └───────┘       └─────┘              └───────┘ └──────┘  └─────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                 ┌───────┐          ┌─────┐              ┌───────┐ ┌──────┐
@@ -741,12 +741,12 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 
 ### state-order-lifecycle
 
-**订单全生命周期跨层复合状态机**（state）— 多层嵌套复合状态、跨作用域成员转移、选择伪状态、多行备注与回退边。源码：[state-order-lifecycle.mmd](../fixtures/eval/state-order-lifecycle.mmd)
+**Order lifecycle across nested composite states** (state) — Nested states, cross-scope member transitions, choice pseudostates, multiline notes, and back edges. Source: [state-order-lifecycle.mmd](../fixtures/eval/state-order-lifecycle.mmd)
 
-- `lovely-mermaid@0.3.3`：43×43（面积 1849，交叉 0，弯折 6，警告 0；参考包缺失要素：`SLA target: 24h`）
-- `Meruni`：37×64（面积 2368，交叉 1，弯折 16，图例 6，警告 0）；限宽 80 列时重排为 37×64
+- `lovely-mermaid@0.3.3`: 43×43 (cells: 1849, crossings: 0, bends: 6, warnings: 0; missing from reference: `SLA target: 24h`)
+- `Meruni`: 37×64 (cells: 2368, crossings: 1, bends: 16, legends: 6, warnings: 0); at 80 columns, reflows to 37×64
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
         ╭───╮  ╭──────────────╮
@@ -794,7 +794,7 @@ rejected▼ ▼out_of_stock                  │
         ╰───╯
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
            ╭───╮
@@ -865,12 +865,12 @@ rejected▼ ▼out_of_stock                  │
 
 ### state-parallel-media-player
 
-**三路并发媒体播放器状态机**（state）— 三路并行区域（--）、跨区域同名状态隔离、复合外框样式与 45 列窄屏堆叠。源码：[state-parallel-media-player.mmd](../fixtures/eval/state-parallel-media-player.mmd)
+**Media player with three parallel regions** (state) — Three regions separated by --, isolated duplicate names, composite frame styles, and stacking at 45 columns. Source: [state-parallel-media-player.mmd](../fixtures/eval/state-parallel-media-player.mmd)
 
-- `lovely-mermaid@0.3.3`：42×39（面积 1638，交叉 0，弯折 0，警告 0；参考包缺失要素：`Playing`）
-- `Meruni`：60×33（面积 1980，交叉 0，弯折 0，图例 0，警告 0）；限宽 45 列时重排为 22×68
+- `lovely-mermaid@0.3.3`: 42×39 (cells: 1638, crossings: 0, bends: 0, warnings: 0; missing from reference: `Playing`)
+- `Meruni`: 60×33 (cells: 1980, crossings: 0, bends: 0, legends: 0, warnings: 0); at 45 columns, reflows to 22×68
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                    ╭───╮
@@ -914,7 +914,7 @@ rejected▼ ▼out_of_stock                  │
                    ╰───╯
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                             ╭───╮
@@ -954,12 +954,12 @@ rejected▼ ▼out_of_stock                  │
 
 ### class-compiler-ir
 
-**编译器前端与嵌套命名空间泛型类图**（class）— 多层命名空间、嵌套泛型、构造型、字段/方法、多重性、节点备注与多目标 class 样式。源码：[class-compiler-ir.mmd](../fixtures/eval/class-compiler-ir.mmd)
+**Compiler front end with generic classes in nested namespaces** (class) — Nested namespaces and generics, stereotypes, fields, methods, multiplicities, node notes, and multi-target class styles. Source: [class-compiler-ir.mmd](../fixtures/eval/class-compiler-ir.mmd)
 
-- `lovely-mermaid@0.3.3`：70×28（面积 1960，交叉 0，弯折 2，警告 0；参考包缺失要素：`Front-end IR ownership model`、`Compiler / AST`、`Map<String,List<Expr>>`、`pure AST nodes`）
-- `Meruni`：69×33（面积 2277，交叉 0，弯折 0，图例 0，警告 0）；限宽 80 列时重排为 69×33
+- `lovely-mermaid@0.3.3`: 70×28 (cells: 1960, crossings: 0, bends: 2, warnings: 0; missing from reference: `Front-end IR ownership model`, `Compiler / AST`, `Map<String,List<Expr>>`, `pure AST nodes`)
+- `Meruni`: 69×33 (cells: 2277, crossings: 0, bends: 0, legends: 0, warnings: 0); at 80 columns, reflows to 69×33
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
  ┌───────────────────────────────┐  ┌────────────────────────────────┐
@@ -992,7 +992,7 @@ rejected▼ ▼out_of_stock                  │
                             └─────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 Front-end IR ownership model
@@ -1032,12 +1032,12 @@ Front-end IR ownership model
 
 ### class-plugin-architecture-lr
 
-**水平方向插件系统循环与双向关系网**（class）— direction LR、双向关系、聚合/组合、自关联、循环依赖与多重性跟随方向。源码：[class-plugin-architecture-lr.mmd](../fixtures/eval/class-plugin-architecture-lr.mmd)
+**Horizontal plugin graph with cycles and bidirectional relationships** (class) — LR layout, two-way links, aggregation, composition, self-links, cyclic dependencies, and direction-aware multiplicities. Source: [class-plugin-architecture-lr.mmd](../fixtures/eval/class-plugin-architecture-lr.mmd)
 
-- `lovely-mermaid@0.3.3`：101×9（面积 909，交叉 0，弯折 7，警告 1；参考包缺失要素：`routes`）
-- `Meruni`：78×11（面积 858，交叉 0，弯折 4，图例 0，警告 0）；限宽 100 列时重排为 78×11
+- `lovely-mermaid@0.3.3`: 101×9 (cells: 909, crossings: 0, bends: 7, warnings: 1; missing from reference: `routes`)
+- `Meruni`: 78×11 (cells: 858, crossings: 0, bends: 4, legends: 0, warnings: 0); at 100 columns, reflows to 78×11
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
 ┌──────────┐1
@@ -1051,7 +1051,7 @@ Front-end IR ownership model
      └────────────────────────────── 1 wraps 1 ───────────────────────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
    ┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ notifies ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
@@ -1069,12 +1069,12 @@ Front-end IR ownership model
 
 ### er-ecommerce-schema
 
-**电商多分组库表与属性注释 ER 图**（er）— 嵌套 ER 分组、各自内部方向、PK/FK/UK 组合键、数组类型、Tab 属性规范化与 80 列折行。源码：[er-ecommerce-schema.mmd](../fixtures/eval/er-ecommerce-schema.mmd)
+**E-commerce schema with grouped tables and attribute comments** (er) — Nested ER groups with independent directions, composite PK/FK/UK keys, arrays, tab normalization, and wrapping at 80 columns. Source: [er-ecommerce-schema.mmd](../fixtures/eval/er-ecommerce-schema.mmd)
 
-- `lovely-mermaid@0.3.3`：106×17（面积 1802，交叉 0，弯折 2，警告 4；参考包缺失要素：`Identity Domain`、`Commerce Domain`、`primary email`、`ordered count`）
-- `Meruni`：104×35（面积 3640，交叉 1，弯折 4，图例 0，警告 0）；限宽 80 列时重排为 54×39
+- `lovely-mermaid@0.3.3`: 106×17 (cells: 1802, crossings: 0, bends: 2, warnings: 4; missing from reference: `Identity Domain`, `Commerce Domain`, `primary email`, `ordered count`)
+- `Meruni`: 104×35 (cells: 3640, crossings: 1, bends: 4, legends: 0, warnings: 0); at 80 columns, reflows to 54×39
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
  ┌─────────────────┐                             ┌───────────────┐
@@ -1096,7 +1096,7 @@ Front-end IR ownership model
  └─────────────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                                  ┌────────────────────────────────────┐
@@ -1138,12 +1138,12 @@ Front-end IR ownership model
 
 ### er-social-graph-cycles
 
-**社交网络引号实体、循环与平行关系 ER 图**（er）— 带空格引号实体、实体解码、别名、文字基数、自关联、循环与平行多重关系。源码：[er-social-graph-cycles.mmd](../fixtures/eval/er-social-graph-cycles.mmd)
+**Social graph with quoted entities, cycles, and parallel relationships** (er) — Quoted names with spaces, entity decoding, aliases, textual cardinalities, self-links, cycles, and parallel relationships. Source: [er-social-graph-cycles.mmd](../fixtures/eval/er-social-graph-cycles.mmd)
 
-- `lovely-mermaid@0.3.3`：21×9（面积 189，交叉 0，弯折 0，警告 3；参考包缺失要素：`R&D Group`、`follows`、`joins`、`moderates`）
-- `Meruni`：38×25（面积 950，交叉 6，弯折 10，图例 0，警告 0）；限宽 60 列时重排为 38×25
+- `lovely-mermaid@0.3.3`: 21×9 (cells: 189, crossings: 0, bends: 0, warnings: 3; missing from reference: `R&D Group`, `follows`, `joins`, `moderates`)
+- `Meruni`: 38×25 (cells: 950, crossings: 6, bends: 10, legends: 0, warnings: 0); at 60 columns, reflows to 38×25
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
  ┌─────────────┐
@@ -1157,7 +1157,7 @@ Front-end IR ownership model
   └───────────┘
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 ┌─────────────┐ *  follows
@@ -1189,12 +1189,12 @@ Front-end IR ownership model
 
 ### git-release-train
 
-**多分支发布列车与带父提交拣选 Git 图**（gitgraph）— 自定义 mainBranchName、branch order、交叉合并、HIGHLIGHT/REVERSE 与 cherry-pick parent。源码：[git-release-train.mmd](../fixtures/eval/git-release-train.mmd)
+**Multi-branch release train with parent-specific cherry-picks** (gitgraph) — Custom mainBranchName, branch order, cross-merges, HIGHLIGHT/REVERSE, and cherry-pick parent. Source: [git-release-train.mmd](../fixtures/eval/git-release-train.mmd)
 
-- `lovely-mermaid@0.3.3`：47×9（面积 423，交叉 0，弯折 5，警告 7；参考包缺失要素：`trunk`、`v2.0.0`、`◉`、`⊗`）
-- `Meruni`：58×15（面积 870，交叉 2，弯折 6，图例 0，警告 0）；限宽 80 列时重排为 58×15
+- `lovely-mermaid@0.3.3`: 47×9 (cells: 423, crossings: 0, bends: 5, warnings: 7; missing from reference: `trunk`, `v2.0.0`, `◉`, `⊗`)
+- `Meruni`: 58×15 (cells: 870, crossings: 2, bends: 6, legends: 0, warnings: 0); at 80 columns, reflows to 58×15
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
   ●     ⟲ merge-hotfix (release/2.0) [backport]
@@ -1208,7 +1208,7 @@ Front-end IR ownership model
 ●       init (main)
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 ●       ship-2.0 (trunk) [v2.0.0] ⇐ release/2.0
@@ -1230,12 +1230,12 @@ Front-end IR ownership model
 
 ### timeline-product-roadmap
 
-**多阶段路线图与引号分隔符时间线**（timeline）— 标题实体解码、多 section、多事件续行、引号内含冒号/分号/注释符与 32 列窄屏按词折行。源码：[timeline-product-roadmap.mmd](../fixtures/eval/timeline-product-roadmap.mmd)
+**Product roadmap with quoted delimiters** (timeline) — Title entity decoding, multiple sections, event continuations, quoted colons, semicolons and comment markers, and word wrapping at 32 columns. Source: [timeline-product-roadmap.mmd](../fixtures/eval/timeline-product-roadmap.mmd)
 
-- `lovely-mermaid@0.3.3`：50×11（面积 550，交叉 0，弯折 0，警告 0；参考包缺失要素：`R&D 2025-2026 Roadmap`、`10:30; sync %% raw`）
-- `Meruni`：37×16（面积 592，交叉 0，弯折 0，图例 0，警告 0）；限宽 32 列时重排为 32×16
+- `lovely-mermaid@0.3.3`: 50×11 (cells: 550, crossings: 0, bends: 0, warnings: 0; missing from reference: `R&D 2025-2026 Roadmap`, `10:30; sync %% raw`)
+- `Meruni`: 37×16 (cells: 592, crossings: 0, bends: 0, legends: 0, warnings: 0); at 32 columns, reflows to 32×16
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                    ── R&amp ──
@@ -1251,7 +1251,7 @@ D 2025-2026 Roadmap
 2026 Q2             ─ Narrow terminal reflow and …
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
      ── R&D 2025-2026 Roadmap ──
@@ -1274,12 +1274,12 @@ D 2025-2026 Roadmap
 
 ### mindmap-system-architecture
 
-**五层协议栈思维导图（全形状与括号正文）**（mindmap）— 5 层缩进、全 7 种形状含 (((...)))、含括号/方括号正文不截断、图标警告与节点类。源码：[mindmap-system-architecture.mmd](../fixtures/eval/mindmap-system-architecture.mmd)
+**Five-level protocol stack with all mind map shapes** (mindmap) — Five indentation levels, all seven shapes including (((...))), intact parentheses and brackets, icon warnings, and node classes. Source: [mindmap-system-architecture.mmd](../fixtures/eval/mindmap-system-architecture.mmd)
 
-- `lovely-mermaid@0.3.3`：23×11（面积 253，交叉 0，弯折 5，警告 0；参考包缺失要素：`HTTP/3 (QUIC)`、`RFC [9114]`、`Canary Rollout (1% -> 100%)`）
-- `Meruni`：29×12（面积 348，交叉 0，弯折 5，图例 0，警告 1）；限宽 32 列时重排为 29×12
+- `lovely-mermaid@0.3.3`: 23×11 (cells: 253, crossings: 0, bends: 5, warnings: 0; missing from reference: `HTTP/3 (QUIC)`, `RFC [9114]`, `Canary Rollout (1% -> 100%)`)
+- `Meruni`: 29×12 (cells: 348, crossings: 0, bends: 5, legends: 0, warnings: 1); at 32 columns, reflows to 29×12
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
 (Edge Stack)
@@ -1295,7 +1295,7 @@ D 2025-2026 Roadmap
     └── 1% -> 100%
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
 Edge Stack
@@ -1314,12 +1314,12 @@ Edge Stack
 
 ### pie-latency-breakdown
 
-**长尾延迟分布饼图（实体标题与极小分片）**（pie）— showData、含实体长标题、极小非零长尾 0.05、零值项、长标签与 44 列窄屏重排。源码：[pie-latency-breakdown.mmd](../fixtures/eval/pie-latency-breakdown.mmd)
+**Long-tail latency shares with a tiny slice** (pie) — showData, a long title with entities, a nonzero tail of 0.05, zero values, long labels, and reflow at 44 columns. Source: [pie-latency-breakdown.mmd](../fixtures/eval/pie-latency-breakdown.mmd)
 
-- `lovely-mermaid@0.3.3`：60×7（面积 420，交叉 0，弯折 0，警告 1；参考包缺失要素：`P99 Latency & Tail Breakdown`）
-- `Meruni`：60×7（面积 420，交叉 0，弯折 0，图例 0，警告 0）；限宽 44 列时重排为 44×7
+- `lovely-mermaid@0.3.3`: 60×7 (cells: 420, crossings: 0, bends: 0, warnings: 1; missing from reference: `P99 Latency & Tail Breakdown`)
+- `Meruni`: 60×7 (cells: 420, crossings: 0, bends: 0, legends: 0, warnings: 0); at 44 columns, reflows to 44×7
 
-`lovely-mermaid@0.3.3` 输出：
+`lovely-mermaid@0.3.3` output:
 
 ```text
                       P99 Latency &amp
@@ -1331,7 +1331,7 @@ Cold Start Spike          ▏░░░░░░░░░░░░░░░░░
 Dead Letter Dropped       ░░░░░░░░░░░░░░░░░░░░   0%  (0)
 ```
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                 P99 Latency & Tail Breakdown
@@ -1345,12 +1345,12 @@ Dead Letter Dropped       ░░░░░░░░░░░░░░░░░░
 
 ### gantt-release-schedule
 
-**季度平台发布甘特图（多依赖与里程碑）**（gantt）— 多 section、done/active/crit/milestone 状态、after 多任务依赖、实体解码与 56 列窄屏压缩。源码：[gantt-release-schedule.mmd](../fixtures/eval/gantt-release-schedule.mmd)
+**Quarterly platform release with dependencies and milestones** (gantt) — Multiple sections, done/active/crit/milestone states, multiple after dependencies, entity decoding, and compression at 56 columns. Source: [gantt-release-schedule.mmd](../fixtures/eval/gantt-release-schedule.mmd)
 
-- `lovely-mermaid@0.3.3`：不支持该图种（返回 `null`）
-- `Meruni`：73×13（面积 949，交叉 0，弯折 0，图例 0，警告 0）；限宽 56 列时重排为 56×13
+- `lovely-mermaid@0.3.3`: Unsupported diagram type (returned `null`)
+- `Meruni`: 73×13 (cells: 949, crossings: 0, bends: 0, legends: 0, warnings: 0); at 56 columns, reflows to 56×13
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
                      Q2 Platform Release & Migration
@@ -1370,12 +1370,12 @@ Production Rollout   ░░░░░░░░░░░░░░░░░░░�
 
 ### xychart-throughput-latency
 
-**月度吞吐与延迟趋势柱线组合图**（xychart）— xychart-beta 柱线叠加、1/8 亚格精度方块、Y 轴刻度、类目 X 轴与实体标题。源码：[xychart-throughput-latency.mmd](../fixtures/eval/xychart-throughput-latency.mmd)
+**Monthly throughput and latency with bars and lines** (xychart) — xychart-beta overlays, eighth-cell blocks, Y ticks, a categorical X axis, and title entities. Source: [xychart-throughput-latency.mmd](../fixtures/eval/xychart-throughput-latency.mmd)
 
-- `lovely-mermaid@0.3.3`：不支持该图种（返回 `null`）
-- `Meruni`：38×15（面积 570，交叉 0，弯折 0，图例 0，警告 0）；限宽 42 列时重排为 38×15
+- `lovely-mermaid@0.3.3`: Unsupported diagram type (returned `null`)
+- `Meruni`: 38×15 (cells: 570, crossings: 0, bends: 0, legends: 0, warnings: 0); at 42 columns, reflows to 38×15
 
-`Meruni` 输出：
+`Meruni` output:
 
 ```text
     Monthly Throughput & P99 Trend

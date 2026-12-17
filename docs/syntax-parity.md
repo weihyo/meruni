@@ -1,60 +1,60 @@
-# 语法覆盖与参考差异
+# Syntax coverage and reference differences
 
-Meruni 实现十一种 Mermaid 图的终端子集（其中甘特图与 XY 图表超出 `lovely-mermaid@0.3.3` 支持范围）。判断一张图是否正确，先核对端点、方向、标签和样式，再看字符是否与参考包一致。下文的“参考包”指自动对照使用的 `lovely-mermaid@0.3.3`。Grok CLI 和 `codex-mermaid` 仅作设计参考。三个项目都不参与构建和渲染。
+Meruni supports a terminal-oriented subset of eleven Mermaid diagram types. Gantt and XY charts go beyond the reference package, `lovely-mermaid@0.3.3`. Check endpoints, direction, labels, and styles before comparing characters. Automated comparisons use only the reference package. Grok CLI and `codex-mermaid` inform the design. None of the three participates in building or rendering.
 
-## 对照结果
+## Comparison results
 
-运行方法见[验收记录](acceptance.md)。下面几组样例来自不同来源，不能合并成一个通过率。
+See [Acceptance tests](acceptance.md) for commands. These samples come from different sources. Do not combine them into a single pass rate.
 
-- [固定参考对照](../scripts/compare-reference.mjs)：40 次比较中，29 次的宽度、文字、角色、样式、链接与警告一致。10 次分别核对两边的差异，例如 ER 字段说明、类的命名空间和基数、Git 交叉与提交类型、时序箭头、长标签。另 1 次保留同一几何布局，单独验证复合状态外框的元数据。
-- [合成语法审计](../fixtures/parity/syntax-audit.tsv)：146 条中，双方都出图的有 134 条，其中 76 条完全一致；另有 11 条只有参考包出图，1 条只有 Meruni 出图。参考包会跳过某些错误，例如切换到不存在的分支后继续绘图。Meruni 拒绝这类输入。不同布局不能只靠同名文字确认样式归属。
-- [组合检查](../scripts/probe-combinations.mjs)：96 条流程图、56 条类图、98 条 ER 和 24 条时序图，共 274 条均出图，脚本未检出关键标签缺失。不要求排版相同。
+- [Pinned reference comparison](../scripts/compare-reference.mjs): 29 of 40 comparisons match in width, text, roles, styles, links, and warnings. Ten check each side separately for differences such as ER field comments, class namespaces and cardinalities, Git crossings and commit types, sequence arrows, and long labels. One checks identical geometry but verifies composite state frame metadata separately.
+- [Synthetic syntax audit](../fixtures/parity/syntax-audit.tsv): both renderers drew 134 of 146 cases, with 76 exact matches. Only the reference drew 11 cases and only Meruni drew one. The reference ignores some errors, such as checking out a nonexistent branch. Meruni rejects these inputs. When layouts differ, matching text alone cannot establish style ownership.
+- [Combination tests](../scripts/probe-combinations.mjs): all 274 cases rendered (96 flowcharts, 56 class, 98 ER, and 24 sequence diagrams). The script detected no missing key labels. Layouts need not match.
 
-## Grok CLI 与 lovely-mermaid
+## Grok CLI and lovely-mermaid
 
-据 [lovely-mermaid 的来源说明](https://github.com/xl0/lovely-mermaid#origin-and-credits)，它最初把 Grok CLI 的 Rust 终端渲染器移植到 TypeScript，之后独立演进。因此，固定版本的参考包不能代表当前 Grok CLI 的输出。
+According to [lovely-mermaid’s origin notes](https://github.com/xl0/lovely-mermaid#origin-and-credits), it began as a TypeScript port of Grok CLI’s Rust terminal renderer and then evolved independently. The pinned package does not represent current Grok CLI output.
 
-[Grok CLI 的 `mermaid.rs`（提交 `2bdd1d6`）](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-markdown/src/mermaid.rs)处理流程图、状态图、类图、ER 图和时序图。它按层排列流程图节点，用相邻层所连节点的平均位置调整层内顺序，减少交叉。长标签换行时优先在 `_`、`-`、`.`、`/` 等位置拆分标识符。Grok 可用省略号截断过长的节点标签；Meruni 保留正文，无法适配视口时返回 `no_fit`。
+[Grok CLI’s `mermaid.rs` at `2bdd1d6`](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-markdown/src/mermaid.rs) handles flowcharts and state, class, ER, and sequence diagrams. It layers flowchart nodes and reduces crossings by ordering each layer by the average positions of neighbors in adjacent layers. It prefers to wrap identifiers at `_`, `-`, `.`, or `/`. Grok can truncate long labels with an ellipsis. Meruni preserves the text and returns `no_fit` if necessary.
 
-## 与 codex-mermaid 对比
+## Comparison with codex-mermaid
 
-用 Meruni `eb084d0` 的 CLI 和 [Codex CLI 0.177.4 的 Rust 渲染库](https://github.com/openai/codex/tree/rust-v0.177.4/codex-rs/mermaid)分别渲染同一份源码。取 [fixtures](../fixtures/) 和 [fixtures/eval](../fixtures/eval/) 两个目录直属的 `.mmd` 文件，只选双方都支持的五类图：流程图、时序图、状态图、类图和 ER 图。其余六类图不计入。
+The Meruni CLI at `eb084d0` and the [Rust renderer from Codex CLI 0.177.4](https://github.com/openai/codex/tree/rust-v0.177.4/codex-rs/mermaid) rendered identical inputs. The sample includes only direct `.mmd` children of [fixtures](../fixtures/) and [fixtures/eval](../fixtures/eval/) in the five shared categories: flowchart, sequence, state, class, and ER. It excludes the other six types.
 
-| 可用列数 | Meruni 出图 | codex-mermaid 出图 |
+| Available columns | Meruni rendered | codex-mermaid rendered |
 | ---: | ---: | ---: |
 | 40 | 56 / 73 | 9 / 73 |
 | 80 | 70 / 73 | 16 / 73 |
 | 120 | 73 / 73 | 17 / 73 |
 
-这里的出图指 `meruni --columns N -` 退出码为 0，或 `codex_mermaid::render(source, N)` 返回成功。样例来自 Meruni，包含嵌套子图、复合状态和样式等 Codex 不支持的语法。80 列时，Codex 有 54 例不支持、2 例超宽、1 例超出资源限制；Meruni 有 3 例超宽。出图数不能说明连线是否正确，也不能推算一般 Mermaid 输入的兼容率。
+Success means `meruni --columns N -` exited with status 0 or `codex_mermaid::render(source, N)` succeeded. These Meruni samples include nested subgraphs, composite states, and styles that Codex does not support. At 80 columns, Codex rejected 54 unsupported cases, two oversized diagrams, and one resource limit violation. Three Meruni diagrams exceeded the width. Counts do not measure routing correctness or predict compatibility with arbitrary Mermaid input.
 
-- **宽度与高度**：[单条请求](../fixtures/request.mmd)按 LR 排列。Meruni 把标签放在两框之间，最窄为 26 列、3 行。Codex 从框底走线，用 22 列、8 行就能画完。对这张图，终端只有 22 至 25 列时，绕行比缩短水平线更有效。
-- **连线验证**：Codex 为每条边分配独立通道，交叉不表示汇合。其测试在四个方向穷举三节点有向图。Meruni 可以复用互不重叠的轨道，[拓扑测试](../tests/topology.zig)追踪有向边、多对多端点和跨框路径。两者都检查连接关系，不只比较快照。
-- **终端集成**：两者都返回可由宿主着色的语义片段。Meruni 另有边标签、标题、样式、链接和警告。[Codex 的 Markdown 预览](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/tui/src/markdown_render/mermaid.rs)只在代码围栏闭合后尝试渲染，失败时保留高亮源码并说明原因。Meruni 接收图源码，由宿主决定何时渲染、如何显示错误。
+- **Width and height**: the [single request](../fixtures/request.mmd) uses LR. Meruni places the label between boxes and needs at least 26 columns and 3 rows. Codex routes below the boxes in 22 columns and 8 rows. At 22–25 columns, this detour works better than shortening the horizontal line.
+- **Routing checks**: Codex gives each edge a separate channel and distinguishes crossings from joins. Its tests enumerate directed three-node graphs in four directions. Meruni can reuse tracks for disjoint segments. Its [topology tests](../tests/topology.zig) trace directed edges, many-to-many endpoints, and paths across frames. Both verify connectivity beyond snapshot comparisons.
+- **Terminal integration**: both return semantic spans for host coloring. Meruni also exposes edge labels, titles, styles, links, and warnings. [Codex Markdown previews](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/tui/src/markdown_render/mermaid.rs) wait for the closing fence and retain highlighted source with an explanation on failure. Meruni accepts diagram source directly. The host chooses when to render and how to present errors.
 
-## 各图种的表示方式
+## Diagram representations
 
-下表记录重构前的实测值，本轮未重跑这批外部示例。分母是[指定版本的 Mermaid 语法文档](https://github.com/mermaid-js/mermaid/tree/066bcec0ef73056b44c8a2a7d9b1d3662aee53dc/packages/docs/syntax)中的示例数。自然宽度和 80 列的出图数相同。表中计入有警告的结果，不能从出图数推断所有语义都与浏览器一致。
+These measurements predate the refactor. The external examples were not rerun for this revision. Denominators count examples in the [pinned Mermaid syntax documentation](https://github.com/mermaid-js/mermaid/tree/066bcec0ef73056b44c8a2a7d9b1d3662aee53dc/packages/docs/syntax). Natural and 80-column layouts had identical success counts. Counts include warnings and do not imply full semantic agreement with browser rendering.
 
-| 图种 | 出图 / 示例 | 表示方式与限制 |
+| Diagram | Rendered / examples | Representation and limitations |
 | --- | ---: | --- |
-| 流程图 | 107 / 108 | 支持四向、链式边、双向文本边、不可见对齐边、回边、自环、嵌套和混合方向跨框连接。形状归为矩形、圆角和判断框。动画步骤显示为静态标签，显式 `view: collapsed` 将子图折叠为节点数摘要框并聚合跨界边（附带诊断警告）；拒绝回调。 |
-| 时序图 | 37 / 37 | 按 ID 合并类型声明和消息中的参与者。`actor` 及角色类型单列一行，`box` 标出组名与成员。区分开口、实心、异步、叉号、双向与圆形端点；支持 `autonumber [start [step] | off]`。创建和销毁分别约束首条与末条消息，生命线只在对应区间绘制。 |
-| 状态图 | 21 / 21 | 保留起止伪状态、复合状态备注、并行区域、选择、分叉与汇合。跨层连接以实际成员为端点，无法确认重名端点时不猜测。窄屏可改变并行区域的排列，不改变区域内部方向。 |
-| 类图 | 33 / 33 | `Box~T~` 与 `Box` 使用同一查找键，泛型参数冲突时拒绝。命名空间路径、构造型、成员、全局与节点备注均以文字显示。分层布局优先直连相邻层，回边、自环和跨层边可走外侧。窄屏下先收紧间距，再按成员声明折行，不拆开泛型。平行关系或外侧空间不足时可改用独立轨道。反向排版时多重性和关系标记随端点移动。 |
-| ER | 25 / 25 | 支持带空格的引号实体、别名、属性说明、组合键、文字基数和嵌套组。封闭组按各自方向排版。跨组成员直连时改用带路径的标题并警告，避免把成员关系画成组间关系。 |
-| 饼图 | 2 / 2 | 用水平比例条显示非负数值；支持重名、零值、微小比例和 `showData`。极小非零值至少显示一个八分格，百分比按整数四舍五入。 |
-| 思维导图 | 12 / 12 | 保留缩进、多行标签和节点类。图标不绘制并返回警告；引号里的 `%%` 属于标签正文。 |
-| 时间线 | 13 / 13 | 支持 `TD` / `TB`、标题、分段、多事件与续行。引号内的冒号、分号和注释符不拆开事件。 |
-| Git 提交图 | 35 / 35 | 支持 `LR`/`TB`/`BT` 方向、`mainBranchName`、分支排序、提交、切换、合并和带父提交的拣选。普通、高亮和反向提交分别显示为 `●`、`◉`、`⊗`。不模拟浏览器的主题与曲线。 |
-| 甘特图 | — | 参考包未实现。支持标题、分段、`done`/`active`/`crit`/`milestone` 状态、日期与时长、`after` 多依赖、实体解码及窄屏压缩。 |
-| XY 图表 | — | 参考包未实现。支持 `xychart`/`xychart-beta`、类目与数值 X 轴、自动/显式 Y 轴、1/8 亚格精度柱状图及折线叠加。行数不足时，绘图区可从 10 行缩至 3 行，保留高、中、低三个刻度。 |
+| Flowchart | 107 / 108 | Four directions, chains, labeled bidirectional edges, invisible alignment edges, back edges, self-loops, nesting, and mixed-direction routing across frames. Shapes map to rectangular, rounded, or decision boxes. Animation steps become static labels. Explicit `view: collapsed` replaces subgraphs with node counts and aggregates boundary edges with a warning. Callbacks are rejected. |
+| Sequence | 37 / 37 | Declarations and messages identify participants by ID. Actors and role types get a separate row. `box` shows the group and members. Endpoints distinguish open, filled, asynchronous, cross, bidirectional, and circular forms. Supports `autonumber [start [step] \| off]`. Creation and destruction constrain first and last messages and the visible lifeline. |
+| State | 21 / 21 | Start and end pseudostates, composite state notes, parallel regions, choices, forks, and joins. Cross-level edges connect actual members. Ambiguous names are never guessed. Narrow layouts can rearrange parallel regions without changing their internal direction. |
+| Class | 33 / 33 | `Box~T~` and `Box` share a lookup key. Conflicting generic parameters are rejected. Namespace paths, stereotypes, members, and global and node notes appear as text. Adjacent layers favor direct paths. Back edges, self-loops, and longer edges can route outside. Narrow layouts tighten spacing before wrapping member declarations without splitting generics. Parallel relationships or limited outer space can require separate tracks. Multiplicities and markers follow endpoints when direction reverses. |
+| ER | 25 / 25 | Quoted names with spaces, aliases, attribute comments, composite keys, textual cardinalities, and nested groups. Self-contained groups use their own directions. Direct links between members of different groups trigger a warning and path-qualified titles so they do not look like group relationships. |
+| Pie | 2 / 2 | Horizontal bars show nonnegative values, including duplicate names, zero, tiny shares, and `showData`. Nonzero values occupy at least one eighth of a cell. Percentages round to integers. |
+| Mind map | 12 / 12 | Preserves indentation, multiline labels, and node classes. Icons are omitted with a warning. Quoted `%%` remains part of the label. |
+| Timeline | 13 / 13 | `TD` / `TB`, titles, sections, multiple events, and continuation lines. Quoted colons, semicolons, and comment markers do not split events. |
+| Git graph | 35 / 35 | `LR`/`TB`/`BT`, `mainBranchName`, branch ordering, commits, checkout, merges, and cherry-picks with a parent. Normal, highlighted, and reverse commits use `●`, `◉`, and `⊗` respectively. Browser themes and curves are not reproduced. |
+| Gantt | — | Not in the reference. Titles, sections, `done`/`active`/`crit`/`milestone`, dates, durations, multiple `after` dependencies, entity decoding, and narrow layouts. |
+| XY chart | — | Not in the reference. `xychart`/`xychart-beta`, categorical or numeric X axis, automatic or explicit Y axis, bars at 1/8-cell resolution, and line overlays. The plot can shrink from 10 rows to 3 while retaining high, middle, and low ticks. |
 
-公共扫描器识别引号、转义、注释、实体和分号，允许引号中的 Markdown 标签跨行。前置配置只解释已支持的字段，不是完整 YAML 解析器。流程图、状态图、类图、ER 图、甘特图与 XY 图表支持单行 `accTitle:`、`accDescr:` 以及多行 `accDescr { ... }`。文本按 Unicode 字素簇计宽；终端控制字符和双向格式控制字符会被拒绝。
+The shared scanner recognizes quotes, escapes, comments, entities, and semicolons. Quoted Markdown labels can span lines. Front matter supports selected fields, not full YAML. Flowcharts, state, class, ER, Gantt, and XY diagrams accept single-line `accTitle:` and `accDescr:` and multiline `accDescr { ... }`. Widths use Unicode grapheme clusters. Terminal controls and bidirectional formatting controls are rejected.
 
-## 样式、链接与诊断
+## Styles, links, and diagnostics
 
-每行保存一份 `text`，`spans` 按顺序覆盖它。片段的 `start`、`end` 是行内 UTF-8 字节偏移，`role` 表示用途，可选的 `style` 是 `styles` 中的零基索引。样式记录类名和可选的 `href`，`definitions` 保存类定义。外框的标题与框线可单独着色，不把父框链接交给子节点。各入口的编码见[字符图与 JSON](../README.md#字符图与-json)。
+Each line stores `text` once. Ordered `spans` cover it. Each span has line-relative UTF-8 byte offsets `start` and `end`, a semantic `role`, and an optional zero-based `style` index into `styles`. Styles hold class names and an optional `href`. Class definitions live in `definitions`. Frame titles and borders can have separate colors. Children do not inherit frame links. See [Frames and JSON](../README.md#frames-and-json) for encodings.
 
 ```mermaid
 flowchart LR
@@ -62,8 +62,8 @@ flowchart LR
   linkStyle 1 stroke:red
 ```
 
-这里的边按 A→C、A→D、B→C、B→D 展开，索引 1 只选中 A→D。在 `linkStyle` 的索引、`style`、`class` 和 `click` 的目标处调用 `elementsAt`，可查到相应的关系或节点。不可见对齐边也占索引，给它设置样式会收到警告。样式可以来自 `linkStyle default`、指定索引或具名边的类；自动生成的类名会避开输入中已有的名字。交叉点没有唯一归属，不继承任一条边的样式。不存在的边索引和重复边 ID 会被拒绝。
+Edges expand in order: A→C, A→D, B→C, B→D. Index 1 selects only A→D. Call `elementsAt` on a `linkStyle` index or a `style`, `class`, or `click` target to find the relationship or node. Invisible alignment edges occupy indices but styling them produces a warning. Styles can come from `linkStyle default`, specific indices, or named edge classes. Generated class names avoid existing names. Crossings have no unique owner and inherit neither style. Invalid indices and duplicate edge IDs are rejected.
 
-链接只接受受限的 HTTP(S)、站内绝对路径和片段链接。核心不联网、不运行回调。ANSI 格式化器只生成受控的 SGR 颜色序列，不输出可执行链接。时序图的 `links` 在 JSON 解码后重新校验文字与 URL。
+Links accept only restricted HTTP(S) URLs, root-relative paths, and fragments. The core never accesses the network or runs callbacks. The ANSI formatter emits only controlled SGR color sequences, not executable links. Sequence `links` text and URLs are validated again after JSON decoding.
 
-可读但有损的结果通过 `diagnostics` 报告原因和可选的原始字节范围。文本 CLI 把警告写到 stderr，能定位时换算为从 1 开始的输入行号。语法错误、悬空引用和无法保留连线的布局分别返回 `invalid_syntax`、`unresolved_reference` 和 `layout_unsupported`，不返回半张图。
+For readable but lossy output, `diagnostics` explains the loss and may include original byte ranges. The text CLI sends warnings to stderr with one-based input line numbers when available. Syntax errors, dangling references, and layouts that cannot preserve connections return `invalid_syntax`, `unresolved_reference`, and `layout_unsupported` respectively, never partial diagrams.

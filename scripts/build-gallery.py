@@ -7,79 +7,79 @@ import unicodedata
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "fixtures"
 NAMES = {
-    "branch": "分支流程图",
-    "sequence": "时序图",
-    "pie": "饼图（终端比例条）",
-    "state": "状态图",
-    "class": "类图",
-    "er": "实体关系图",
-    "mindmap": "思维导图",
-    "timeline": "时间线",
-    "gitgraph": "Git 提交图",
-    "flow-merge": "流程图 · 条件分支与汇合",
-    "flow-chain": "流程图 · 从右到左的多步链",
-    "sequence-implicit": "时序图 · 隐式参与者",
-    "flow-feedback": "流程图 · 回退边",
-    "frontmatter": "公共语法 · Frontmatter 标题",
-    "pie-fractions": "饼图 · 零值与微小比例",
-    "pie-label-cleanup": "饼图 · 标签和显示宽度",
-    "timeline-label-cleanup": "时间线 · 实体解码和标签宽度",
-    "git-inline": "Git 图 · 同行多个语句",
-    "timeline-inline": "时间线 · 同行标题与事件",
-    "class-cardinalities": "类图 · 关系两端的多重性",
-    "class-cardinalities-rl": "类图 · 反向布局与多重性",
-    "flow-subgraph-nested": "流程图 · 嵌套子图",
-    "flow-multi-endpoints": "流程图 · 多端点与连线链",
-    "flow-multi-4x4": "流程图 · 四对四的 16 条独立连线",
-    "flow-multi-dense": "流程图 · 多对多交叉连线与圆叉端点",
-    "flow-multi-scoped": "流程图 · 多端点跨子图连线",
-    "flow-multi-styled": "流程图 · 多端点和带连字符的样式目标",
-    "class-metadata-identifiers": "类图 · 中文、点分标识符和样式",
-    "flow-v2-shapes": "流程图 · Mermaid v2 节点形状",
-    "flow-v2-links": "流程图 · 粗线与圆叉端点",
-    "flow-subgraph-mixed-axis": "流程图 · 混合方向跨框连线",
-    "flow-subgraph-mixed-nested": "流程图 · 多层方向与反馈边",
-    "flow-subgraph-member-cross": "流程图 · 跨子图连接内部节点",
-    "flow-subgraph-sibling-cross": "流程图 · 跨兄弟子图连线",
-    "flow-subgraph-links": "流程图 · 子图框作为连线端点",
-    "er-network": "ER 图 · 多分支关系",
-    "er-cycles": "ER 图 · 循环关系",
-    "state-metadata": "状态图 · 节点样式与别名",
-    "state-metadata-nested": "状态图 · 并行区的节点样式",
-    "state-cross-scopes": "状态图 · 从外部直接进入内部状态并返回",
-    "state-cross-mixed": "状态图 · 混合方向跨框与带样式的节点",
-    "state-descriptions": "状态图 · 同一状态的多条描述",
-    "er-encoded-attributes": "ER 图 · 数组、组合键及关系文字",
-    "flow-han-link": "流程图 · 中文标识符与安全超链接",
-    "flow-label-markup": "流程图 · HTML 和实体标签",
-    "flow-unicode": "流程图 · 重音文字、假名、Emoji 和链接",
-    "state-unicode-nested": "状态图 · 字素簇和嵌套样式",
-    "state-composite": "状态图 · 复合状态",
-    "state-parallel": "状态图 · 并行区域",
-    "state-parallel-lr": "状态图 · 并行区域横排",
-    "class-metadata": "类图 · 样式和链接",
-    "class-metadata-duplicate": "类图 · 同名节点的链接归属",
-    "flow-metadata": "流程图 · 样式和链接",
-    "class-complex-topology": "类图 · 复杂关系",
-    "class-namespace": "类图 · 命名空间",
-    "class-syntax-inline-body": "类图 · 同行成员",
-    "class-syntax-annotation": "类图 · 泛型别名与注解",
-    "class-syntax-label": "类图 · 显示标签",
-    "class-syntax-generics": "类图 · 泛型类名与成员",
-    "class-bidirectional": "类图 · 双向关系",
-    "gitgraph-labels": "Git 图 · 标签清理",
-    "mindmap-labels": "思维导图 · 标签和 Tab 缩进",
-    "state-reverse": "状态图 · 反向布局",
-    "sequence-control": "时序图 · 控制片段和自消息",
-    "sequence-activation": "时序图 · 激活与编号",
-    "sequence-note-only": "时序图 · 注释",
-    "flow-edge-steps": "流程图 · 边样式与静态步骤",
-    "sequence-roles": "时序图 · 分组、消息方向与生命周期",
-    "er-groups": "ER 图 · 分组与内部方向",
+    "branch": "Branching flowchart",
+    "sequence": "Sequence diagram",
+    "pie": "Pie chart (proportional bars)",
+    "state": "State diagram",
+    "class": "Class diagram",
+    "er": "Entity relationship diagram",
+    "mindmap": "Mind map",
+    "timeline": "Timeline",
+    "gitgraph": "Git graph",
+    "flow-merge": "Flowchart · Conditional branches and joins",
+    "flow-chain": "Flowchart · Right-to-left chain",
+    "sequence-implicit": "Sequence · Implicit participants",
+    "flow-feedback": "Flowchart · Back edge",
+    "frontmatter": "Shared syntax · Front matter title",
+    "pie-fractions": "Pie · Zero and tiny shares",
+    "pie-label-cleanup": "Pie · Labels and display width",
+    "timeline-label-cleanup": "Timeline · Entity decoding and label width",
+    "git-inline": "Git graph · Multiple statements per line",
+    "timeline-inline": "Timeline · Inline title and events",
+    "class-cardinalities": "Class · Multiplicities at both ends",
+    "class-cardinalities-rl": "Class · Reverse layout and multiplicities",
+    "flow-subgraph-nested": "Flowchart · Nested subgraphs",
+    "flow-multi-endpoints": "Flowchart · Multiple endpoints and chains",
+    "flow-multi-4x4": "Flowchart · 16 independent edges between two sets of four",
+    "flow-multi-dense": "Flowchart · Many-to-many crossings with circle and cross endpoints",
+    "flow-multi-scoped": "Flowchart · Multiple endpoints across subgraphs",
+    "flow-multi-styled": "Flowchart · Multiple endpoints and hyphenated style targets",
+    "class-metadata-identifiers": "Class · Chinese and dotted identifiers with styles",
+    "flow-v2-shapes": "Flowchart · Mermaid v2 node shapes",
+    "flow-v2-links": "Flowchart · Thick lines with circle and cross endpoints",
+    "flow-subgraph-mixed-axis": "Flowchart · Mixed directions across frames",
+    "flow-subgraph-mixed-nested": "Flowchart · Nested directions and feedback edges",
+    "flow-subgraph-member-cross": "Flowchart · Internal nodes across subgraphs",
+    "flow-subgraph-sibling-cross": "Flowchart · Edges between sibling subgraphs",
+    "flow-subgraph-links": "Flowchart · Subgraph frames as endpoints",
+    "er-network": "ER · Branching relationships",
+    "er-cycles": "ER · Cyclic relationships",
+    "state-metadata": "State · Node styles and aliases",
+    "state-metadata-nested": "State · Node styles in parallel regions",
+    "state-cross-scopes": "State · Entering an internal state and returning",
+    "state-cross-mixed": "State · Mixed directions across frames and styled nodes",
+    "state-descriptions": "State · Multiple descriptions for one state",
+    "er-encoded-attributes": "ER · Arrays, composite keys, and relationship text",
+    "flow-han-link": "Flowchart · Chinese identifiers and safe links",
+    "flow-label-markup": "Flowchart · HTML and entities in labels",
+    "flow-unicode": "Flowchart · Accents, kana, emoji, and links",
+    "state-unicode-nested": "State · Grapheme clusters and nested styles",
+    "state-composite": "State · Composite states",
+    "state-parallel": "State · Parallel regions",
+    "state-parallel-lr": "State · Horizontal parallel regions",
+    "class-metadata": "Class · Styles and links",
+    "class-metadata-duplicate": "Class · Link ownership for identical names",
+    "flow-metadata": "Flowchart · Styles and links",
+    "class-complex-topology": "Class · Complex relationships",
+    "class-namespace": "Class · Namespaces",
+    "class-syntax-inline-body": "Class · Inline members",
+    "class-syntax-annotation": "Class · Generic aliases and annotations",
+    "class-syntax-label": "Class · Display labels",
+    "class-syntax-generics": "Class · Generic names and members",
+    "class-bidirectional": "Class · Bidirectional relationships",
+    "gitgraph-labels": "Git graph · Label cleanup",
+    "mindmap-labels": "Mind map · Labels and tab indentation",
+    "state-reverse": "State · Reverse layout",
+    "sequence-control": "Sequence · Control fragments and self-messages",
+    "sequence-activation": "Sequence · Activation and numbering",
+    "sequence-note-only": "Sequence · Notes",
+    "flow-edge-steps": "Flowchart · Edge styles and static steps",
+    "sequence-roles": "Sequence · Groups, message direction, and lifetimes",
+    "er-groups": "ER · Groups and internal directions",
 }
 CASES = [
-    ("request", "27", "单边流程图"),
-    ("request", "26", "单边流程图（窄窗口）"),
+    ("request", "27", "Single-edge flowchart"),
+    ("request", "26", "Single-edge flowchart (narrow viewport)"),
     *((name, name, NAMES[name]) for manifest in ("diagrams.txt", "syntax.txt") for name in (FIXTURES / manifest).read_text().splitlines()),
 ]
 
@@ -142,13 +142,13 @@ def format_span_text(text: str) -> str:
     return "".join(out)
 
 
-md = ["# Meruni 图表预览", "", "以下字符图和着色片段来自实际 CLI 输出；每个图种附一份可直接运行的 Mermaid 输入。", ""]
+md = ["# Meruni diagram gallery", "", "These diagrams and color spans come from CLI output. Each example links to runnable Mermaid source.", ""]
 body = [
     """<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meruni 图表预览</title>
+<title>Meruni diagram gallery</title>
 <style>
 html { color-scheme: dark; background: #151a22; color: #dce5f2 }
 body { max-width: 56rem; margin: 2em auto; padding: 0 1em; font: 16px/1.5 system-ui,sans-serif }
@@ -163,15 +163,15 @@ pre.art i.w { font-style: normal; display: inline-block; width: 2ch; text-align:
 .border { color: #90a9c9 } .edge { color: #73dbba } .edgeLabel { color: #ffcb82 }
 .title,.text { color: #f3f6fa } .title { font-weight: bold }
 </style>
-<h1>Meruni 图表预览</h1>
-<p>同一个 Zig 库。蓝灰是框线，绿色是连线，橙色是边标签。以下均为实际输出快照。</p>"""
+<h1>Meruni diagram gallery</h1>
+<p>These snapshots come from the same Zig library. Blue-gray marks borders, green marks edges, and orange marks edge labels.</p>"""
 ]
 
 for source_name, snapshot, title in CASES:
     raw_source = (FIXTURES / f"{source_name}.mmd").read_text().strip()
     art = json.loads((FIXTURES / f"cli-{snapshot}.json").read_text())
     width = art["width"]
-    md.extend([f"## {title} · {width} 列", "", f"[Mermaid 源码](../fixtures/{source_name}.mmd)", "", "```text", *art["lines"], "```", ""])
+    md.extend([f"## {title} · {width} columns", "", f"[Mermaid source](../fixtures/{source_name}.mmd)", "", "```text", *art["lines"], "```", ""])
     warnings = art.get("warnings", [])
     md.extend(f"> {warning}\n" for warning in warnings)
     notices = "".join(f"<p>{escape(warning)}</p>" for warning in warnings)
@@ -181,11 +181,11 @@ for source_name, snapshot, title in CASES:
         + "</span>"
         for row in art["spans"]
     )
-    body.append(f'<section><h2>{escape(title)} · {width} 列</h2><pre class="art"><code>{colored}</code></pre>{notices}'
-                f'<details><summary>Mermaid 源码</summary><pre><code>{escape(raw_source)}</code></pre></details></section>')
+    body.append(f'<section><h2>{escape(title)} · {width} columns</h2><pre class="art"><code>{colored}</code></pre>{notices}'
+                f'<details><summary>Mermaid source</summary><pre><code>{escape(raw_source)}</code></pre></details></section>')
 
-md.extend(["这是一组样例，不代表完整 Mermaid 语法支持。对照版本、限制和复验方法见 [README](../README.md)。", ""])
-body.append("<p>这是静态快照，不在浏览器中运行渲染器。</p></html>")
+md.extend(["These examples cover only a subset of Mermaid syntax. See the [README](../README.md) for reference versions, limits, and verification steps.", ""])
+body.append("<p>These are static snapshots. The renderer does not run in your browser.</p></html>")
 (ROOT / "docs").mkdir(exist_ok=True)
 (ROOT / "docs/gallery.md").write_text("\n".join(md))
 (ROOT / "preview.html").write_text("\n".join(body) + "\n")

@@ -2,8 +2,8 @@
   {
     "id": "flow-microservices-gateway",
     "kind": "flowchart",
-    "title": "微服务网关与三层跨子图调用",
-    "focus": "三层子图跨框通信、混合方向、双向同步与虚线遥测",
+    "title": "Microservice gateway across three tiers",
+    "focus": "Cross-frame calls across three tiers, mixed directions, two-way synchronization, and dashed telemetry",
     "narrowCols": 70,
     "mustContain": [
       "Edge Gateway",
@@ -23,8 +23,8 @@
   {
     "id": "flow-microservices-collapsed",
     "kind": "flowchart",
-    "title": "微服务网关显式折叠视图（view: collapsed）",
-    "focus": "显式折叠 Edge 与 Data 子图为 [3 nodes] 摘要框，保持 Core 展开并清晰标注诊断，80 列内轻松放下",
+    "title": "Microservice gateway with explicit collapse (view: collapsed)",
+    "focus": "Edge and Data collapse to [3 nodes] summaries while Core stays expanded, with diagnostics and an 80-column limit",
     "narrowCols": 80,
     "mustContain": [
       "Edge Gateway",
@@ -41,8 +41,8 @@
   {
     "id": "flow-ci-cd-pipeline",
     "kind": "flowchart",
-    "title": "CI/CD 多分支汇合与双回边流水线",
-    "focus": "条件分叉、多路汇合标签、LR 双回边总线合并与粗线主路径",
+    "title": "CI/CD pipeline with joins and two back edges",
+    "focus": "Conditional branches, labeled joins, a shared LR return trunk, and a thick main path",
     "narrowCols": 80,
     "mustContain": [
       "Git Push",
@@ -60,8 +60,8 @@
   {
     "id": "flow-event-sourcing-loop",
     "kind": "flowchart",
-    "title": "事件溯源双入口循环架构",
-    "focus": "零入度双入口、破环定层、外部回边车道、双语标签与 90 列按词折行",
+    "title": "Event sourcing loop with two entry points",
+    "focus": "Two zero-indegree roots, cycle breaking for layering, outer return lanes, bilingual labels, and 90-column word wrapping",
     "narrowCols": 90,
     "mustContain": [
       "External",
@@ -82,8 +82,8 @@
   {
     "id": "flow-mixed-nested-subgraphs",
     "kind": "flowchart",
-    "title": "三层混合方向嵌套与中文顶边连线",
-    "focus": "三层嵌套子图、混合 TD/LR 方向、跨层穿透门与中文顶边连线",
+    "title": "Three nested levels with mixed directions and Chinese edge labels",
+    "focus": "Nested TD/LR subgraphs, gates across levels, and Chinese labels along the top edge",
     "narrowCols": 80,
     "mustContain": [
       "调度器",
@@ -103,8 +103,8 @@
   {
     "id": "flow-dense-bipartite-scoped",
     "kind": "flowchart",
-    "title": "跨子图 6×6 完全二部路由网",
-    "focus": "36 条跨子图独立可追踪连线、60 列轨道复用与零端点丢失",
+    "title": "Complete 6×6 bipartite graph across subgraphs",
+    "focus": "36 individually traceable edges, track reuse at 60 columns, and no missing endpoints",
     "narrowCols": 60,
     "mustContain": [
       "Producer",
@@ -126,8 +126,8 @@
   {
     "id": "flow-rich-v2-metadata",
     "kind": "flowchart",
-    "title": "Mermaid v2 形状、多行 Markdown 与样式元数据",
-    "focus": "v2 节点属性、多行 Markdown 标签、多键边注解、linkStyle、class 与安全链接",
+    "title": "Mermaid v2 shapes, multiline Markdown, and style metadata",
+    "focus": "Node properties, multiline Markdown labels, multi-key edge annotations, linkStyle, classes, and safe links",
     "narrowCols": 80,
     "mustContain": [
       "API",
@@ -147,8 +147,8 @@
   {
     "id": "seq-oauth-pkce-flow",
     "kind": "sequence",
-    "title": "OAuth2 + PKCE 授权与生命周期时序",
-    "focus": "5 参与者、角色类型、box 分组、autonumber、嵌套 alt/loop、create/destroy 与宽 Note over",
+    "title": "OAuth2 and PKCE authorization sequence",
+    "focus": "Five participants, role types, box groups, autonumber, nested alt/loop, create/destroy, and a wide Note over",
     "narrowCols": 120,
     "mustContain": [
       "User",
@@ -166,8 +166,8 @@
   {
     "id": "seq-distributed-saga",
     "kind": "sequence",
-    "title": "分布式 Saga 并行编排与熔断补偿",
-    "focus": "par/and 并行段、critical/option、break、左右注释、自调用重试与双向/异步消息",
+    "title": "Parallel distributed saga with circuit breaker compensation",
+    "focus": "Parallel par/and fragments, critical/option, break, notes on both sides, self-call retries, and bidirectional and asynchronous messages",
     "narrowCols": 120,
     "mustContain": [
       "Order",
@@ -185,8 +185,8 @@
   {
     "id": "state-order-lifecycle",
     "kind": "state",
-    "title": "订单全生命周期跨层复合状态机",
-    "focus": "多层嵌套复合状态、跨作用域成员转移、选择伪状态、多行备注与回退边",
+    "title": "Order lifecycle across nested composite states",
+    "focus": "Nested states, cross-scope member transitions, choice pseudostates, multiline notes, and back edges",
     "narrowCols": 80,
     "mustContain": [
       "Draft",
@@ -204,8 +204,8 @@
   {
     "id": "state-parallel-media-player",
     "kind": "state",
-    "title": "三路并发媒体播放器状态机",
-    "focus": "三路并行区域（--）、跨区域同名状态隔离、复合外框样式与 45 列窄屏堆叠",
+    "title": "Media player with three parallel regions",
+    "focus": "Three regions separated by --, isolated duplicate names, composite frame styles, and stacking at 45 columns",
     "narrowCols": 45,
     "mustContain": [
       "Idle",
@@ -222,8 +222,8 @@
   {
     "id": "class-compiler-ir",
     "kind": "class",
-    "title": "编译器前端与嵌套命名空间泛型类图",
-    "focus": "多层命名空间、嵌套泛型、构造型、字段/方法、多重性、节点备注与多目标 class 样式",
+    "title": "Compiler front end with generic classes in nested namespaces",
+    "focus": "Nested namespaces and generics, stereotypes, fields, methods, multiplicities, node notes, and multi-target class styles",
     "narrowCols": 80,
     "mustContain": [
       "Front-end IR ownership model",
@@ -241,8 +241,8 @@
   {
     "id": "class-plugin-architecture-lr",
     "kind": "class",
-    "title": "水平方向插件系统循环与双向关系网",
-    "focus": "direction LR、双向关系、聚合/组合、自关联、循环依赖与多重性跟随方向",
+    "title": "Horizontal plugin graph with cycles and bidirectional relationships",
+    "focus": "LR layout, two-way links, aggregation, composition, self-links, cyclic dependencies, and direction-aware multiplicities",
     "narrowCols": 100,
     "mustContain": [
       "Host",
@@ -261,8 +261,8 @@
   {
     "id": "er-ecommerce-schema",
     "kind": "er",
-    "title": "电商多分组库表与属性注释 ER 图",
-    "focus": "嵌套 ER 分组、各自内部方向、PK/FK/UK 组合键、数组类型、Tab 属性规范化与 80 列折行",
+    "title": "E-commerce schema with grouped tables and attribute comments",
+    "focus": "Nested ER groups with independent directions, composite PK/FK/UK keys, arrays, tab normalization, and wrapping at 80 columns",
     "narrowCols": 80,
     "mustContain": [
       "Identity Domain",
@@ -280,8 +280,8 @@
   {
     "id": "er-social-graph-cycles",
     "kind": "er",
-    "title": "社交网络引号实体、循环与平行关系 ER 图",
-    "focus": "带空格引号实体、实体解码、别名、文字基数、自关联、循环与平行多重关系",
+    "title": "Social graph with quoted entities, cycles, and parallel relationships",
+    "focus": "Quoted names with spaces, entity decoding, aliases, textual cardinalities, self-links, cycles, and parallel relationships",
     "narrowCols": 60,
     "mustContain": [
       "Core Member",
@@ -297,8 +297,8 @@
   {
     "id": "git-release-train",
     "kind": "gitgraph",
-    "title": "多分支发布列车与带父提交拣选 Git 图",
-    "focus": "自定义 mainBranchName、branch order、交叉合并、HIGHLIGHT/REVERSE 与 cherry-pick parent",
+    "title": "Multi-branch release train with parent-specific cherry-picks",
+    "focus": "Custom mainBranchName, branch order, cross-merges, HIGHLIGHT/REVERSE, and cherry-pick parent",
     "narrowCols": 80,
     "mustContain": [
       "trunk",
@@ -316,8 +316,8 @@
   {
     "id": "timeline-product-roadmap",
     "kind": "timeline",
-    "title": "多阶段路线图与引号分隔符时间线",
-    "focus": "标题实体解码、多 section、多事件续行、引号内含冒号/分号/注释符与 32 列窄屏按词折行",
+    "title": "Product roadmap with quoted delimiters",
+    "focus": "Title entity decoding, multiple sections, event continuations, quoted colons, semicolons and comment markers, and word wrapping at 32 columns",
     "narrowCols": 32,
     "mustContain": [
       "R&D 2025-2026 Roadmap",
@@ -332,8 +332,8 @@
   {
     "id": "mindmap-system-architecture",
     "kind": "mindmap",
-    "title": "五层协议栈思维导图（全形状与括号正文）",
-    "focus": "5 层缩进、全 7 种形状含 (((...)))、含括号/方括号正文不截断、图标警告与节点类",
+    "title": "Five-level protocol stack with all mind map shapes",
+    "focus": "Five indentation levels, all seven shapes including (((...))), intact parentheses and brackets, icon warnings, and node classes",
     "narrowCols": 32,
     "mustContain": [
       "Edge Stack",
@@ -352,8 +352,8 @@
   {
     "id": "pie-latency-breakdown",
     "kind": "pie",
-    "title": "长尾延迟分布饼图（实体标题与极小分片）",
-    "focus": "showData、含实体长标题、极小非零长尾 0.05、零值项、长标签与 44 列窄屏重排",
+    "title": "Long-tail latency shares with a tiny slice",
+    "focus": "showData, a long title with entities, a nonzero tail of 0.05, zero values, long labels, and reflow at 44 columns",
     "narrowCols": 44,
     "mustContain": [
       "P99 Latency & Tail Breakdown",
@@ -368,8 +368,8 @@
   {
     "id": "gantt-release-schedule",
     "kind": "gantt",
-    "title": "季度平台发布甘特图（多依赖与里程碑）",
-    "focus": "多 section、done/active/crit/milestone 状态、after 多任务依赖、实体解码与 56 列窄屏压缩",
+    "title": "Quarterly platform release with dependencies and milestones",
+    "focus": "Multiple sections, done/active/crit/milestone states, multiple after dependencies, entity decoding, and compression at 56 columns",
     "narrowCols": 56,
     "mustContain": [
       "Q2 Platform Release & Migration",
@@ -385,8 +385,8 @@
   {
     "id": "xychart-throughput-latency",
     "kind": "xychart",
-    "title": "月度吞吐与延迟趋势柱线组合图",
-    "focus": "xychart-beta 柱线叠加、1/8 亚格精度方块、Y 轴刻度、类目 X 轴与实体标题",
+    "title": "Monthly throughput and latency with bars and lines",
+    "focus": "xychart-beta overlays, eighth-cell blocks, Y ticks, a categorical X axis, and title entities",
     "narrowCols": 42,
     "mustContain": [
       "Monthly Throughput & P99 Trend",
