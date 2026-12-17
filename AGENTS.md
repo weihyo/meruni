@@ -22,6 +22,7 @@ Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes
 - Run checks and fixes separately. Review diffs after formatting or hook fixes. Do not stage files automatically.
 - Acceptance tests must never overwrite baseline snapshots in `fixtures/`. Update snapshots and the gallery only after approval of contract or layout changes. Use old snapshots for offline comparisons only. Do not maintain legacy protocols in the core or bindings.
 - Match verification to the change. Report actual results, unverified items (such as missing Lua 5.4 hosts or platforms not run natively), and environment limits.
+- Follow [contribution-flow](.agents/skills/contribution-flow/SKILL.md) for branches, changelog updates, commits, PRs, pre-merge squash-rebase, and merge authorization.
 
 ## Project constraints
 
