@@ -4,7 +4,7 @@ Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes
 
 ## Project guide
 
-- Requirements: `minimum_zig_version` in [build.zig.zon](build.zig.zon) sets the minimum Zig version. [mise.toml](mise.toml) pins the same version locally. Full cross-interface acceptance also requires Node.js 24+, Python 3.10+, and Neovim with LuaJIT. Standalone Lua 5.4 is optional. Set `LUA54` to specify its path. File checks require `hk` (>= 2.17.0), `uv`, and `python3`.
+- Requirements: `minimum_zig_version` in [build.zig.zon](build.zig.zon) sets the minimum Zig version. [mise.toml](mise.toml) pins the same version locally. Full cross-interface acceptance also requires Node.js 24+, Python 3.10+, and Neovim with LuaJIT. Standalone Lua 5.4 is optional. Set `LUA54` to specify its path. File checks require `hk` (see [hk.pkl](hk.pkl)), `uv`, and `python3`.
 - Code and tests: the library entry point is `src/meruni.zig`. See `src/core.zig` and [Core design](docs/core-design.md) for object lifetimes. The CLI starts in `src/main.zig`. C, Lua, and Node bindings live in `bindings/` and `include/meruni.h`. Zig tests live in `test.zig` and `tests/*.zig`. CLI and host acceptance tests live in `tests/cli.mjs` and `tests/native.lua`. See `examples/` for callers, `scripts/` for reference comparisons, audits, and gallery generation, and `fixtures/` for snapshots and test inputs.
 - Local checks:
   - Check formatting without writing: `zig build fmt-check`. Format in place: `zig build fmt`.

@@ -1,7 +1,7 @@
 // Measure final output, not the layout engine's internal score. Optional input:
 // a local copy of Mermaid's docs/syntax directory (no network or npm packages).
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,15 +9,29 @@ import { fileURLToPath } from 'node:url';
 import { observe } from './observations.mjs';
 const { render } = createRequire(import.meta.url)('../zig-out/lib/meruni_native.node');
 const fixtures = fileURLToPath(new URL('../fixtures/', import.meta.url));
-const kinds = ['classDiagram', 'entityRelationshipDiagram', 'flowchart', 'gitgraph',
-  'mindmap', 'pie', 'sequenceDiagram', 'stateDiagram', 'timeline'];
+const kinds = ['classDiagram', 'entityRelationshipDiagram', 'flowchart', 'gantt', 'gitgraph',
+  'mindmap', 'pie', 'sequenceDiagram', 'stateDiagram', 'timeline', 'xyChart'];
+
+function collectFixtures(dir, prefix = '') {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...collectFixtures(full, prefix + entry.name + '/'));
+    } else if (entry.name.endsWith('.mmd')) {
+      out.push({ name: prefix + entry.name, source: readFileSync(full, 'utf8') });
+    }
+  }
+  return out;
+}
 
 function examples(folder) {
-  if (!folder) return readdirSync(fixtures).filter(name => name.endsWith('.mmd')).sort()
-    .map(name => ({ name, source: readFileSync(join(fixtures, name), 'utf8') }));
+  if (!folder) return collectFixtures(fixtures);
   return kinds.flatMap(kind => {
     const file = kind + '.md';
-    const md = readFileSync(join(folder, file), 'utf8');
+    const full = join(folder, file);
+    if (!existsSync(full)) return [];
+    const md = readFileSync(full, 'utf8');
     const blocks = md.matchAll(/^[ \t]*```mermaid-example[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*\r?$/gm);
     return Array.from(blocks, m => ({
       name: file + ':' + md.slice(0, m.index).split('\n').length,

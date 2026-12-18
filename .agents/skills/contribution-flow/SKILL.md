@@ -19,7 +19,7 @@ Maintain these repository-specific settings to match the project configuration; 
 - **Required CI checks**: `Verify (ubuntu-latest)`, `Verify (macos-latest)`, `Verify CLI, C ABI and Neovim (Windows)`, `Cross-compile (x86_64-linux-gnu)`, `Cross-compile (aarch64-linux-gnu)`, and `Cross-compile (x86_64-windows-gnu)` in `.github/workflows/ci.yml`
 - **Merge strategy**: Rebase merge after rebasing onto `origin/main` and squashing branch commits locally (`gh pr merge "<pr>" --rebase --match-head-commit "<head-sha>"`)
 - **Commit convention**: Use the rules below; no Conventional Commits `type:` prefixes
-- **Changelog**: `CHANGELOG.md` (user-facing surfaces: Zig module API, C ABI in `include/meruni.h`, Node-API and LuaJIT / Lua 5.4 bindings, CLI flags/output/exit codes/JSON protocol, supported Mermaid syntax and layout or diagnostic behavior, resource limits, and release packaging or archives; release commits promote `## Unreleased` into `## [X.Y.Z]` as expected by `scripts/package-release.py`)
+- **Changelog**: `CHANGELOG.md` (see the Changelog section below for scope and formatting; release commits promote `## Unreleased` into `## [X.Y.Z]` as expected by `scripts/package-release.py`)
 
 ## Commit and PR conventions
 

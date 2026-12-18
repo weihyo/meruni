@@ -40,11 +40,7 @@ check: ## Run repository file and format hooks via hk
 	hk check --all
 
 typecheck: ## Run TypeScript strict type-check on examples/ via temporary tsc install
-	@set -euo pipefail; \
-	tmp=$$(mktemp -d); \
-	trap 'rm -rf "$$tmp"' EXIT; \
-	npm install --prefix "$$tmp" --ignore-scripts --no-audit typescript @types/node >/dev/null; \
-	"$$tmp/node_modules/.bin/tsc" --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --skipLibCheck --types node --typeRoots "$$tmp/node_modules/@types" examples/meruni-native.d.cts examples/demo.cts
+	./scripts/typecheck.sh
 
 bench: ## Run Zig in-memory render benchmark (ReleaseSafe)
 	zig build bench

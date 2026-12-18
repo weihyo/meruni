@@ -80,7 +80,7 @@ NAMES = {
 CASES = [
     ("request", "27", "Single-edge flowchart"),
     ("request", "26", "Single-edge flowchart (narrow viewport)"),
-    *((name, name, NAMES[name]) for manifest in ("diagrams.txt", "syntax.txt") for name in (FIXTURES / manifest).read_text().splitlines()),
+    *((name, name, NAMES[name]) for manifest in ("diagrams.txt", "syntax.txt") for name in (FIXTURES / manifest).read_text(encoding="utf-8").splitlines()),
 ]
 
 def is_regional(ch: str) -> bool:
@@ -168,8 +168,8 @@ pre.art i.w { font-style: normal; display: inline-block; width: 2ch; text-align:
 ]
 
 for source_name, snapshot, title in CASES:
-    raw_source = (FIXTURES / f"{source_name}.mmd").read_text().strip()
-    art = json.loads((FIXTURES / f"cli-{snapshot}.json").read_text())
+    raw_source = (FIXTURES / f"{source_name}.mmd").read_text(encoding="utf-8").strip()
+    art = json.loads((FIXTURES / f"cli-{snapshot}.json").read_text(encoding="utf-8"))
     width = art["width"]
     md.extend([f"## {title} · {width} columns", "", f"[Mermaid source](../fixtures/{source_name}.mmd)", "", "```text", *art["lines"], "```", ""])
     warnings = art.get("warnings", [])
@@ -187,5 +187,5 @@ for source_name, snapshot, title in CASES:
 md.extend(["These examples cover only a subset of Mermaid syntax. See the [README](../README.md) for reference versions, limits, and verification steps.", ""])
 body.append("<p>These are static snapshots. The renderer does not run in your browser.</p></html>")
 (ROOT / "docs").mkdir(exist_ok=True)
-(ROOT / "docs/gallery.md").write_text("\n".join(md))
-(ROOT / "preview.html").write_text("\n".join(body) + "\n")
+(ROOT / "docs/gallery.md").write_text("\n".join(md), encoding="utf-8")
+(ROOT / "preview.html").write_text("\n".join(body) + "\n", encoding="utf-8")

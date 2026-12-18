@@ -75,7 +75,7 @@ if [[ $ext == zip ]]; then
 else
   zig cc -std=c11 -Iinclude examples/demo.c -Llib -lmeruni -Wl,-rpath,"$PWD/lib" -o bin/demo-c
   bin/demo-c
-  node --experimental-strip-types examples/demo.cts
+  node examples/demo.cts
   if [[ -n ${LUA54:-} ]]; then
     MERUNI_REQUIRE_LUA54=1 LUA_CPATH="$PWD/lib/lua54/?.so" "$LUA54" examples/demo.lua >"$tmp/lua54.tsv"
     (cd "$repo" && python3 scripts/check-parity.py "$tmp/lua54.tsv")

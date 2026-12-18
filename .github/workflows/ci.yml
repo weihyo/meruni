@@ -112,12 +112,7 @@ jobs:
       - name: Type-check TypeScript declarations and example (Linux)
         if: runner.os == 'Linux'
         shell: bash
-        run: |
-          set -euo pipefail
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          npm install --prefix "$tmp" --ignore-scripts --no-audit typescript @types/node
-          "$tmp/node_modules/.bin/tsc" --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --skipLibCheck --types node --typeRoots "$tmp/node_modules/@types" examples/meruni-native.d.cts examples/demo.cts
+        run: ./scripts/typecheck.sh
 
   verify-windows:
     name: Verify CLI, C ABI and Neovim (Windows)
