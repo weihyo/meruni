@@ -357,8 +357,12 @@ if (writeDocs) {
     const refSummary = r.ref.status === 'art'
       ? `${r.refStats.width}×${r.refStats.rows} / ${r.ref.warnings.length} / ${r.refStats.missing.length}`
       : `Unsupported (\`${r.ref.status}\`)`;
-    const curSummary = `${r.curStats.width}×${r.curStats.rows} / ${r.cur.warnings.length} / ${r.curStats.missing.length}`;
-    const narrowSummary = `${r.item.narrowCols} columns → ${r.narrow.width}×${r.narrow.lines.length}`;
+    const curSummary = r.cur.error
+      ? `Error (\`${r.cur.error.code}\`)`
+      : `${r.curStats.width}×${r.curStats.rows} / ${r.cur.warnings.length} / ${r.curStats.missing.length}`;
+    const narrowSummary = r.narrow.error
+      ? `${r.item.narrowCols} columns → Error (\`${r.narrow.error.code}\`)`
+      : `${r.item.narrowCols} columns → ${r.narrow.width}×${r.narrow.lines.length}`;
     const speedSummary = r.ref.medianMs != null && r.curMedianMs != null
       ? `${r.ref.medianMs.toFixed(3)} vs ${r.curMedianMs.toFixed(3)} (${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×)`
       : `— vs ${r.curMedianMs?.toFixed(3) ?? '-'}`;
@@ -380,7 +384,14 @@ if (writeDocs) {
     } else {
       md.push(`- \`lovely-mermaid@0.3.3\`: Unsupported diagram type (returned \`${r.ref.status}\`)`);
     }
-    md.push(`- \`Meruni\`: ${r.curStats.width}×${r.curStats.rows} (cells: ${r.curStats.cells}, crossings: ${r.curStats.crossings}, bends: ${r.curStats.bends}, legends: ${r.curStats.legends}, warnings: ${r.cur.warnings.length}); at ${r.item.narrowCols} columns, reflows to ${r.narrow.width}×${r.narrow.lines.length}`);
+    if (r.cur.error) {
+      md.push(`- \`Meruni\`: Error (\`${r.cur.error.code}\`: ${r.cur.error.message})`);
+    } else {
+      const narrowNote = r.narrow.error
+        ? `at ${r.item.narrowCols} columns, returned \`${r.narrow.error.code}\``
+        : `at ${r.item.narrowCols} columns, reflows to ${r.narrow.width}×${r.narrow.lines.length}`;
+      md.push(`- \`Meruni\`: ${r.curStats.width}×${r.curStats.rows} (cells: ${r.curStats.cells}, crossings: ${r.curStats.crossings}, bends: ${r.curStats.bends}, legends: ${r.curStats.legends}, warnings: ${r.cur.warnings.length}); ${narrowNote}`);
+    }
     md.push('');
     if (r.ref.status === 'art') {
       md.push('`lovely-mermaid@0.3.3` output:');
@@ -393,7 +404,7 @@ if (writeDocs) {
     md.push('`Meruni` output:');
     md.push('');
     md.push('```text');
-    md.push(...r.cur.lines);
+    md.push(...(r.cur.error ? [`${r.cur.error.code}: ${r.cur.error.message}`] : r.cur.lines));
     md.push('```');
     md.push('');
   }
@@ -415,16 +426,32 @@ if (writeDocs) {
     const refWarnHtml = refArt && r.ref.warnings.length
       ? `<div class="note-bar note-bar--warn">Reference warnings (${r.ref.warnings.length}): ${r.ref.warnings.map(escHtml).join(' | ')}</div>`
       : '';
-    const curWarnHtml = r.cur.warnings.length
-      ? `<div class="note-bar note-bar--warn">Meruni diagnostics (${r.cur.warnings.length}): ${r.cur.warnings.map(escHtml).join(' | ')}</div>`
+    const curOk = !r.cur.error;
+    const narrowOk = !r.narrow.error && r.narrowStats != null;
+    const curWarnings = curOk ? r.cur.warnings : [];
+    const curWarnHtml = curWarnings.length
+      ? `<div class="note-bar note-bar--warn">Meruni diagnostics (${curWarnings.length}): ${curWarnings.map(escHtml).join(' | ')}</div>`
       : '';
     const speedBadge = r.ref.medianMs != null && r.curMedianMs != null
       ? `${r.ref.medianMs.toFixed(2)}ms → ${r.curMedianMs.toFixed(2)}ms (${(r.ref.medianMs / r.curMedianMs).toFixed(1)}×)`
       : (r.curMedianMs != null ? `Meruni ${r.curMedianMs.toFixed(2)}ms` : '');
-    const hasNarrowDiff = r.narrow.width !== r.cur.width || r.narrow.lines.length !== r.cur.lines.length;
-    const narrowToggle = hasNarrowDiff
-      ? `<div class="mode-switch"><button type="button" class="mode-btn active" data-mode="natural">Natural width (${r.cur.width}×${r.cur.lines.length})</button><button type="button" class="mode-btn" data-mode="narrow">Narrow: ${r.item.narrowCols} columns (${r.narrow.width}×${r.narrow.lines.length})</button></div>`
-      : `<span class="narrow-ok">Natural width ≤ ${r.item.narrowCols} columns</span>`;
+    const hasNarrowDiff = curOk && narrowOk && (r.narrow.width !== r.cur.width || r.narrow.lines.length !== r.cur.lines.length);
+    const narrowToggle = !curOk
+      ? `<span class="narrow-ok">Render error (${escHtml(r.cur.error.code)})</span>`
+      : !narrowOk
+        ? `<span class="narrow-ok">Narrow ${r.item.narrowCols} columns: ${escHtml(r.narrow.error.code)}</span>`
+        : hasNarrowDiff
+          ? `<div class="mode-switch"><button type="button" class="mode-btn active" data-mode="natural">Natural width (${r.cur.width}×${r.cur.lines.length})</button><button type="button" class="mode-btn" data-mode="narrow">Narrow: ${r.item.narrowCols} columns (${r.narrow.width}×${r.narrow.lines.length})</button></div>`
+          : `<span class="narrow-ok">Natural width ≤ ${r.item.narrowCols} columns</span>`;
+    const curMetaNatural = curOk
+      ? `${r.curStats.width}×${r.curStats.rows} · crossings: ${r.curStats.crossings} · bends: ${r.curStats.bends} · warnings: ${curWarnings.length} · missing: ${r.curStats.missing.length}`
+      : `Error (${r.cur.error.code})`;
+    const curMetaNarrow = narrowOk
+      ? `${r.narrowStats.width}×${r.narrowStats.rows} (limit: ${r.item.narrowCols} columns) · crossings: ${r.narrowStats.crossings} · bends: ${r.narrowStats.bends} · missing: ${r.narrowStats.missing.length}`
+      : `Error (${r.narrow.error?.code ?? 'error'})`;
+    const curBodyHtml = curOk
+      ? `<pre class="art" data-view="natural"><code>${renderSpansHtml(r.cur.spans)}</code></pre>`
+      : `<div class="note-bar note-bar--miss">Meruni returned <code>${escHtml(r.cur.error.code)}</code>: ${escHtml(r.cur.error.message)}</div>`;
     const refMetaText = refArt
       ? `${r.refStats.width}×${r.refStats.rows} · crossings: ${r.refStats.crossings} · bends: ${r.refStats.bends} · warnings: ${r.ref.warnings.length} · missing: ${r.refStats.missing.length}`
       : `Unsupported diagram type (${r.ref.status})`;
@@ -458,9 +485,9 @@ if (writeDocs) {
     <div class="pane pane--cur">
       <div class="pane-head">
         <span class="pane-title pane-title--cur">Meruni (current)</span>
-        <span class="pane-meta" data-meta-natural="${r.curStats.width}×${r.curStats.rows} · crossings: ${r.curStats.crossings} · bends: ${r.curStats.bends} · warnings: ${r.cur.warnings.length} · missing: 0" data-meta-narrow="${r.narrowStats.width}×${r.narrowStats.rows} (limit: ${r.item.narrowCols} columns) · crossings: ${r.narrowStats.crossings} · bends: ${r.narrowStats.bends} · missing: 0">${r.curStats.width}×${r.curStats.rows} · crossings: ${r.curStats.crossings} · bends: ${r.curStats.bends} · warnings: ${r.cur.warnings.length} · missing: 0</span>
+        <span class="pane-meta" data-meta-natural="${escHtml(curMetaNatural)}" data-meta-narrow="${escHtml(curMetaNarrow)}">${escHtml(curMetaNatural)}</span>
       </div>
-      <pre class="art" data-view="natural"><code>${renderSpansHtml(r.cur.spans)}</code></pre>
+      ${curBodyHtml}
       ${hasNarrowDiff ? `<pre class="art" data-view="narrow" hidden><code>${renderSpansHtml(r.narrow.spans)}</code></pre>` : ''}
       ${curWarnHtml}
     </div>

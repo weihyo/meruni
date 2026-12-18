@@ -10,7 +10,7 @@ node scripts/eval-complex.mjs --check
 zig cc -std=c11 -Wall -Wextra -Werror -Izig-out/include examples/demo.c \
   -Lzig-out/lib -lmeruni -Wl,-rpath,"$PWD/zig-out/lib" -o zig-out/demo-c
 zig-out/demo-c
-node --experimental-strip-types examples/demo.cts
+node examples/demo.cts
 nvim --clean --headless -u NONE -i NONE -n -l tests/native.lua
 
 # Lua 5.4 and LuaJIT have distinct module ABIs. Never resolve one through

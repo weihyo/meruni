@@ -162,8 +162,11 @@ def main():
     args = parser.parse_args()
     tag, notes = release_info(args.tag)
     output = args.output.absolute()
-    if output.exists() and any(output.iterdir()):
-        parser.error(f"{output} is not empty; choose a new --output")
+    if output.exists():
+        if not output.is_dir():
+            parser.error(f"{output} is not a directory; choose a new --output")
+        if any(output.iterdir()):
+            parser.error(f"{output} is not empty; choose a new --output")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         work = Path(tmp)
@@ -181,6 +184,8 @@ def main():
         )
         (dist / "SHA256SUMS.txt").write_text(checksums, encoding="ascii")
         (dist / "RELEASE.md").write_text(notes + "\n", encoding="utf-8")
+        if output.exists():
+            output.rmdir()
         dist.rename(output)
     print(f"Release files: {output}")
 

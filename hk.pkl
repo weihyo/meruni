@@ -1,4 +1,4 @@
-// 通用文件检查与 Zig 格式检查；需要 uv、python3 与 zig。
+// General file checks and Zig formatting checks; requires uv, python3, and zig.
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
@@ -13,7 +13,7 @@ local function preCommitCheck(name: String): CommandSpec = new CommandSpec {
   effect = "read"
 }
 
-// 修复后暂停提交，审阅 diff 并手动暂存；隔离部分暂存文件中的未暂存改动。
+// Pause commits after fixes so diffs can be reviewed and staged manually; isolate unstaged edits in partially staged files.
 hooks {
   ["pre-commit"] {
     fix = true
@@ -36,13 +36,13 @@ steps {
     }
   }
   ["fix-byte-order-marker"] = Builtins.byte_order_marker
-  // hk 的 types = ["text"] 会把 -----BEGIN 开头的文件误判为二进制，须用 glob + types = null 覆盖私钥文件（如 id_ed25519、*.pem）；二进制文件仍由默认 allow_binary = false 过滤。
+  // hk's types = ["text"] misclassifies files starting with -----BEGIN as binary; override with glob + types = null to cover private keys (e.g. id_ed25519, *.pem) while keeping allow_binary = false.
   ["detect-private-key"] = (Builtins.detect_private_key) {
     glob = "**/*"
     types = null
     cache = true
   }
-  // 解析器沿用上游实现，由 uv 隔离提供，无需额外的 hook runner。
+  // Reuse upstream parsers isolated via uv without adding a separate hook runner.
   ["check-toml"] {
     glob = "**/*.toml"
     cache = true
@@ -57,12 +57,12 @@ steps {
   ["check-merge-conflict"] = Builtins.check_merge_conflict
   ["check-case-conflict"] = Builtins.check_case_conflict
   ["check-portable-filenames"] = Builtins.check_portable_filenames
-  // 行尾空白可能属于字符串或代码示例，只由理解语法的格式化器处理。
+  // Trailing whitespace can be significant in strings or code samples; leave it to syntax-aware formatters.
   ["end-of-file-fixer"] = Builtins.newlines
   ["mixed-line-ending"] {
     types = List("text")
     cache = true
-    // 强制 LF，包括全 CRLF 和孤立 CR；模板复制到其他项目时不依赖仓库脚本。
+    // Enforce LF line endings, including pure CRLF and lone CR, without depending on repository scripts.
     local lfCommand = (mode: String) -> new Command {
       argv = List("python3", "-c", #"""
         import sys
@@ -77,7 +77,7 @@ steps {
             if b"\r" not in raw:
                 continue
             if mode == "check":
-                print(f"包含 CR 换行符: {name}", file=sys.stderr)
+                print(f"Contains CR line endings: {name}", file=sys.stderr)
                 failed = True
                 continue
             with TemporaryDirectory(dir=target.parent) as directory:
