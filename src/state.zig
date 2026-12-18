@@ -46,7 +46,7 @@ fn description(s: Str) ?[2]Str {
 }
 fn appendNote(a: c.Alloc, node: *rt.Node, text: Str) !void {
     const clean = try c.decode(a, text);
-    if (clean.len == 0) return bad;
+    if (width(clean) == 0) return bad;
     node.note = if (node.note.len == 0) clean else try c.fmt(a, "{s}\\n{s}", .{ node.note, clean });
 }
 pub fn parse(ctx: *c.Parser, lines: []const Str) c.Err![]const Scope {
@@ -128,7 +128,7 @@ pub fn parse(ctx: *c.Parser, lines: []const Str) c.Err![]const Scope {
             node.explicit = true;
             if (alias.len > 0) {
                 node.name = try c.label(ctx.a, alias);
-                if (node.name.len == 0) return bad;
+                if (width(node.name) == 0) return bad;
             }
             if (eq(annotation, "<<choice>>")) node.shape = .diamond else if (annotation.len != 0 and !c.oneOf(annotation, "<<fork>> <<join>>")) return bad;
             if (block) {
@@ -151,7 +151,9 @@ pub fn parse(ctx: *c.Parser, lines: []const Str) c.Err![]const Scope {
             const v = try resolve(ctx, g, right, false);
             if (ctx.edge_count >= ctx.limits.max_edges) return error.LimitEdges;
             const element = try ctx.index.edge(.relationship, s, .{ .ends = .{ g.nodes.items[u].element, g.nodes.items[v].element }, .marks = .{ "none", "arrow" } });
-            try g.link(ctx.a, .{ .element = element, .id = ctx.edge_count, .from = u, .to = v, .label = try c.decode(ctx.a, label) }, ctx.limits.max_edges);
+            const edge_label = try c.decode(ctx.a, label);
+            if (edge_label.len != 0 and width(edge_label) == 0) return bad;
+            try g.link(ctx.a, .{ .element = element, .id = ctx.edge_count, .from = u, .to = v, .label = edge_label }, ctx.limits.max_edges);
             ctx.edge_count += 1;
         } else if (description(s)) |parts| {
             if (parts[1].len == 0) return bad;
@@ -159,6 +161,7 @@ pub fn parse(ctx: *c.Parser, lines: []const Str) c.Err![]const Scope {
             const n = &g.nodes.items[v];
             try ctx.index.reference(n.element, s);
             const desc = try c.decode(ctx.a, parts[1]);
+            if (width(desc) == 0) return bad;
             n.name = if (eq(n.name, n.id)) desc else try c.fmt(ctx.a, "{s} {s}", .{ n.name, desc });
             n.declared = true;
             n.explicit = true;

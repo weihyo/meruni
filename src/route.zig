@@ -812,165 +812,718 @@ fn absDiff(a: usize, b: usize) usize {
 
 // Shared-bus Sugiyama renderer for clean tree/DAG/feedback flowcharts without
 // same-direction parallel edges, self-loops, or ambiguous bipartite crossings
-// (leaves 2x2/4x4/8x8 dense channels to the multi-port router so every wire stays traceable).
-fn tryBusLayout(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?Grid {
-    const a = ctx.a;
-    const nodes = graph.nodes.items;
-    const all_edges = graph.edges.items;
-    const f: usize = @backingInt(dir);
-    const hor = f % 2 == 0;
+const PendingBusLabel = struct {
+    ei: usize,
+    bus_pos: usize,
+    tip_m: usize,
+    dc: usize,
+};
 
-    const edges = try visibleEdges(a, all_edges);
-    if (edges.len < 2) return null;
+const BusCaption = struct {
+    ei: usize,
+    x: usize,
+    y: usize,
+    end: usize,
+    embed: bool,
+};
 
-    for (nodes) |n| if (n.inner != null) return null;
-    for (edges) |e| if (e.from == e.to) return null;
+const BusLayout = struct {
+    ctx: *c.Ctx,
+    nodes: []const Node,
+    edges: []const Edge,
+    f: usize,
+    hor: bool,
+    rs: []Rect,
+    wrapped: [][]const Str,
+    last: usize,
+    by_rank: []c.List(usize),
+    out_adj: []usize,
+    in_adj: []usize,
+    can_merge_in: []bool,
+    merge_has_label: []bool,
+    adj_back_edges: []const usize,
+    back_edges: []const usize,
+    rank_gap: []const usize,
+    rank_start: []const usize,
+    rank_end: []const usize,
+    max_x: usize,
+    max_y: usize,
+
+    fn plan(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?BusLayout {
+        const a = ctx.a;
+        const nodes = graph.nodes.items;
+        const all_edges = graph.edges.items;
+        const f: usize = @backingInt(dir);
+        const hor = f % 2 == 0;
+
+        const edges = try visibleEdges(a, all_edges);
+        if (edges.len < 2) return null;
+        if (!busGraphEligible(nodes, edges, hor)) return null;
+
+        const rs = try a.alloc(Rect, nodes.len);
+        @memset(rs, .{});
+        const last = try rank(a, all_edges, rs);
+        if (last == 0) return null;
+
+        const out_adj = try a.alloc(usize, nodes.len);
+        @memset(out_adj, 0);
+        const in_adj = try a.alloc(usize, nodes.len);
+        @memset(in_adj, 0);
+        var adj_back_edges: c.List(usize) = .empty;
+        var back_edges: c.List(usize) = .empty;
+        const adj_back_target = try a.alloc(bool, nodes.len);
+        @memset(adj_back_target, false);
+        const adj_back_source = try a.alloc(bool, nodes.len);
+        @memset(adj_back_source, false);
+
+        for (edges, 0..) |e, ei| {
+            if (rs[e.from].rank + 1 == rs[e.to].rank) {
+                out_adj[e.from] += 1;
+                in_adj[e.to] += 1;
+            } else if (rs[e.from].rank > rs[e.to].rank) {
+                if (e.tail != .none) return null;
+                if (!hor and rs[e.from].rank == rs[e.to].rank + 1 and !adj_back_target[e.to] and !adj_back_source[e.from]) {
+                    adj_back_target[e.to] = true;
+                    adj_back_source[e.from] = true;
+                    try adj_back_edges.append(a, ei);
+                } else {
+                    try back_edges.append(a, ei);
+                }
+            } else {
+                return null;
+            }
+        }
+        if (!validateBackEdges(edges, rs, back_edges.items, hor)) return null;
+        if (!validateSourceUniformity(nodes.len, edges, hor)) return null;
+
+        const can_merge_in = try a.alloc(bool, nodes.len);
+        @memset(can_merge_in, false);
+        const merge_has_label = try a.alloc(bool, nodes.len);
+        @memset(merge_has_label, false);
+        computeMergeTargets(nodes.len, edges, rs, out_adj, in_adj, can_merge_in, merge_has_label);
+
+        if (!validateRankGaps(nodes.len, rs, last, hor, out_adj, in_adj, can_merge_in)) return null;
+
+        const wrapped = try a.alloc([]const Str, nodes.len);
+        for (nodes, rs, wrapped, 0..) |n, *r, *wl, i| {
+            wl.* = try c.wrapLines(a, n.name, 28);
+            const dim = c.measureLines(wl.*);
+            r.w = dim[0] + 4;
+            r.h = dim[1] + 2;
+            if (!hor and in_adj[i] > 1 and !can_merge_in[i]) r.w = @max(r.w, in_adj[i] * 2 + 1);
+            if (!hor and (adj_back_target[i] or adj_back_source[i])) r.w = @max(r.w, 9);
+        }
+
+        const by_rank = try orderRanks(a, edges, rs, last);
+        const pos_in_rank = try a.alloc(usize, nodes.len);
+        for (0..last + 1) |rk| for (by_rank[rk].items, 0..) |nid, idx| {
+            pos_in_rank[nid] = idx;
+        };
+        if (countCrossings(edges, rs, pos_in_rank) > 0) return null;
+
+        // Match grok-cli / lovely-mermaid: 1 blank row between stacked LR boxes, 2 cols in TD.
+        const spacing: usize = if (hor) 1 else 2;
+        const cross_pos = try a.alloc(usize, nodes.len);
+        try relaxCrossPositions(a, edges, rs, by_rank, last, hor, spacing, cross_pos);
+
+        const rank_gap = try computeBusRankGaps(a, edges, rs, last, hor, out_adj, in_adj, merge_has_label, adj_back_edges.items);
+        const rank_start = try a.alloc(usize, last + 1);
+        const rank_end = try a.alloc(usize, last + 1);
+        const bounds = try placeBusNodes(a, rs, by_rank, last, f, hor, cross_pos, rank_gap, rank_start, rank_end);
+
+        if (!backRaysClear(edges, rs, back_edges.items, hor)) return null;
+
+        return .{
+            .ctx = ctx,
+            .nodes = nodes,
+            .edges = edges,
+            .f = f,
+            .hor = hor,
+            .rs = rs,
+            .wrapped = wrapped,
+            .last = last,
+            .by_rank = by_rank,
+            .out_adj = out_adj,
+            .in_adj = in_adj,
+            .can_merge_in = can_merge_in,
+            .merge_has_label = merge_has_label,
+            .adj_back_edges = adj_back_edges.items,
+            .back_edges = back_edges.items,
+            .rank_gap = rank_gap,
+            .rank_start = rank_start,
+            .rank_end = rank_end,
+            .max_x = bounds[0],
+            .max_y = bounds[1],
+        };
+    }
+
+    fn drawNodes(self: BusLayout, g: *Grid) void {
+        for (self.nodes, self.rs, self.wrapped) |n, r, wl| {
+            g.owner = n.element;
+            if (n.inner == null) g.claim(r.x, r.y, r.w, r.h);
+            g.frame(r.x, r.y, r.w, r.h, n.shape);
+            const top_y = r.y + (r.h + 1 - wl.len) / 2;
+            for (wl, 0..) |line, li| {
+                g.write(r.x + (r.w - c.width(line)) / 2, top_y + li, line, .text);
+            }
+            g.mark(self.ctx, n.id, r.x, r.y, r.w, r.h);
+        }
+    }
+
+    fn busPosForRank(self: BusLayout, rk: usize) usize {
+        if (self.hor) return if (self.f >= 2) self.rank_start[rk] - 1 else self.rank_end[rk];
+        var has_adj_back = false;
+        for (self.adj_back_edges) |ei| {
+            if (self.rs[self.edges[ei].to].rank == rk) {
+                has_adj_back = true;
+                break;
+            }
+        }
+        if (has_adj_back and self.rank_gap[rk] >= 4) {
+            return if (self.f >= 2) self.rank_end[rk + 1] + 2 else self.rank_end[rk] + 1;
+        }
+        return if (self.f >= 2) self.rank_end[rk + 1] + 1 else self.rank_end[rk];
+    }
+
+    fn drawFanInMerges(self: BusLayout, g: *Grid, rk: usize, bus_pos: usize, drawn: []bool, pending_labels: *c.List(PendingBusLabel)) !void {
+        const a = self.ctx.a;
+        const f = self.f;
+        const hor = self.hor;
+        for (self.by_rank[rk + 1].items) |dst_id| {
+            if (!self.can_merge_in[dst_id]) continue;
+            var group: c.List(usize) = .empty;
+            for (self.edges, 0..) |e, ei| {
+                if (e.to == dst_id and self.rs[e.from].rank == rk) try group.append(a, ei);
+            }
+            if (group.items.len <= 1) continue;
+
+            const first = self.edges[group.items[0]];
+            const dr = self.rs[dst_id];
+            const dst_c = dr.centerCross(hor);
+            const dst_edge = rectEntryEdge(dr, f);
+            const tip_m = if (f == 0 or f == 1) dst_edge - 1 else dst_edge + 1;
+            const merge_bus = if (!self.merge_has_label[dst_id])
+                bus_pos
+            else if (hor)
+                (if (f >= 2) dst_edge + 2 else dst_edge - 2)
+            else
+                (if (f >= 2) self.rank_end[rk + 1] + 1 else self.rank_end[rk] + 1);
+
+            var min_c = dst_c;
+            var max_c = dst_c;
+            const src_cs = try a.alloc(usize, group.items.len);
+            const stem_s = (Wire{ .mask = if (hor) 5 else 10, .line = first.line }).glyph();
+            for (group.items, 0..) |ei, gi| {
+                const e = self.edges[ei];
+                g.owner = e.element;
+                const sr = self.rs[e.from];
+                const sc = sr.centerCross(hor);
+                src_cs[gi] = sc;
+                min_c = @min(min_c, sc);
+                max_c = @max(max_c, sc);
+                const src_edge = rectExitEdge(sr, f);
+                putOriented(g, hor, src_edge, sc, joint(self.nodes[e.from].shape, f), .border);
+                for (@min(src_edge, merge_bus) + 1..@max(src_edge, merge_bus)) |m| {
+                    putOriented(g, hor, m, sc, stem_s, .edge);
+                }
+                if (e.label.len > 0) {
+                    if (hor) {
+                        try pending_labels.append(a, .{ .ei = ei, .bus_pos = src_edge, .tip_m = merge_bus, .dc = sc });
+                    } else {
+                        const label_y = if (f == 1) merge_bus - 1 else merge_bus + 1;
+                        try pending_labels.append(a, .{ .ei = ei, .bus_pos = label_y, .tip_m = label_y, .dc = sc });
+                    }
+                }
+                drawn[ei] = true;
+            }
+
+            for (min_c..max_c + 1) |cc| {
+                var mask: u8 = 0;
+                if (cc > min_c) mask |= if (hor) 8 else 4;
+                if (cc < max_c) mask |= if (hor) 2 else 1;
+                if (cc == dst_c) mask |= (@as(u8, 1) << @intCast(f));
+                for (src_cs) |sc| if (sc == cc) {
+                    mask |= (@as(u8, 1) << @intCast(f ^ 2));
+                };
+                var participants = c.Owners{};
+                for (group.items, src_cs) |ei, sc| {
+                    if (cc >= @min(sc, dst_c) and cc <= @max(sc, dst_c)) {
+                        try participants.add(self.ctx.work.a, self.edges[ei].element);
+                    }
+                }
+                const glyph = if (mask == 15) "┼" else (Wire{ .mask = mask, .line = first.line }).glyph();
+                g.shared(if (hor) merge_bus else cc, if (hor) cc else merge_bus, glyph, .edge, participants);
+            }
+
+            var trunk = c.Owners{};
+            for (group.items) |ei| try trunk.add(self.ctx.work.a, self.edges[ei].element);
+            for (@min(merge_bus, dst_edge) + 1..@max(merge_bus, dst_edge)) |m| {
+                g.shared(if (hor) m else dst_c, if (hor) dst_c else m, stem_s, .edge, trunk);
+            }
+            if (first.head.tip(f)) |tip| {
+                g.shared(if (hor) tip_m else dst_c, if (hor) dst_c else tip_m, tip, .edge, trunk);
+            } else {
+                g.shared(if (hor) dst_edge else dst_c, if (hor) dst_c else dst_edge, joint(self.nodes[dst_id].shape, f ^ 2), .border, trunk);
+            }
+        }
+    }
+
+    fn drawFanOutLinks(self: BusLayout, g: *Grid, rk: usize, bus_pos: usize, drawn: []const bool, pending_labels: *c.List(PendingBusLabel)) !void {
+        const a = self.ctx.a;
+        const f = self.f;
+        const hor = self.hor;
+        const in_used = try a.alloc(usize, self.nodes.len);
+        @memset(in_used, 0);
+
+        for (self.by_rank[rk].items) |src_id| {
+            var group: c.List(usize) = .empty;
+            for (self.edges, 0..) |e, ei| {
+                if (!drawn[ei] and e.from == src_id and self.rs[e.to].rank == rk + 1) try group.append(a, ei);
+            }
+            if (group.items.len == 0) continue;
+
+            const sr = self.rs[src_id];
+            var src_c = sr.centerCross(hor);
+            const src_edge = rectExitEdge(sr, f);
+            const group_line = self.edges[group.items[0]].line;
+            var has_tail_tip: ?Str = null;
+            for (group.items) |ei| {
+                if (self.edges[ei].tail.tip(f ^ 2)) |t_str| has_tail_tip = t_str;
+            }
+
+            const dst_cs = try a.alloc(usize, group.items.len);
+            var min_c = src_c;
+            var max_c = src_c;
+            for (group.items, 0..) |ei, gi| {
+                const dst_id = self.edges[ei].to;
+                const dr = self.rs[dst_id];
+                const slot_n = self.in_adj[dst_id];
+                const used_i = in_used[dst_id];
+                in_used[dst_id] += 1;
+                const dc = if (slot_n == 1)
+                    dr.centerCross(hor)
+                else blk: {
+                    const span = (slot_n - 1) * 2 + 1;
+                    const base_c = if (hor) dr.y else dr.x;
+                    const len_c = if (hor) dr.h else dr.w;
+                    break :blk base_c + (len_c -| span) / 2 + used_i * 2;
+                };
+                dst_cs[gi] = dc;
+                min_c = @min(min_c, dc);
+                max_c = @max(max_c, dc);
+            }
+            // Grok-cli 1-column snapping: eliminate tiny 1-cell stair-steps on straight 1-to-1 vertical links.
+            if (!hor and group.items.len == 1 and self.in_adj[self.edges[group.items[0]].to] == 1) {
+                const dc = dst_cs[0];
+                if (absDiff(src_c, dc) <= 1 and dc > sr.x and dc + 1 < sr.x + sr.w) {
+                    src_c = dc;
+                    min_c = dc;
+                    max_c = dc;
+                }
+            }
+            var stem = c.Owners{};
+            for (group.items) |ei| try stem.add(self.ctx.work.a, self.edges[ei].element);
+            g.shared(if (hor) src_edge else src_c, if (hor) src_c else src_edge, has_tail_tip orelse joint(self.nodes[src_id].shape, f), if (has_tail_tip == null) .border else .edge, stem);
+
+            const stroke_m = (Wire{ .mask = if (hor) 5 else 10, .line = group_line }).glyph();
+            for (@min(src_edge, bus_pos) + 1..@max(src_edge, bus_pos)) |m| {
+                g.shared(if (hor) m else src_c, if (hor) src_c else m, stroke_m, .edge, stem);
+            }
+
+            if (min_c == max_c) {
+                g.shared(if (hor) bus_pos else src_c, if (hor) src_c else bus_pos, stroke_m, .edge, stem);
+            } else {
+                for (min_c..max_c + 1) |cc| {
+                    var mask: u8 = 0;
+                    if (cc > min_c) mask |= if (hor) 8 else 4;
+                    if (cc < max_c) mask |= if (hor) 2 else 1;
+                    if (cc == src_c) mask |= (@as(u8, 1) << @intCast(f ^ 2));
+                    for (dst_cs) |dc| if (dc == cc) {
+                        mask |= (@as(u8, 1) << @intCast(f));
+                    };
+                    var participants = c.Owners{};
+                    for (group.items, dst_cs) |ei, dc| {
+                        if (cc >= @min(src_c, dc) and cc <= @max(src_c, dc)) {
+                            try participants.add(self.ctx.work.a, self.edges[ei].element);
+                        }
+                    }
+                    const glyph = if (mask == 15) "┼" else (Wire{ .mask = mask, .line = group_line }).glyph();
+                    g.shared(if (hor) bus_pos else cc, if (hor) cc else bus_pos, glyph, .edge, participants);
+                }
+            }
+
+            for (group.items, dst_cs) |ei, dc| {
+                const e = self.edges[ei];
+                g.owner = e.element;
+                const dst_edge = rectEntryEdge(self.rs[e.to], f);
+                for (@min(bus_pos, dst_edge) + 1..@max(bus_pos, dst_edge)) |m| {
+                    putOriented(g, hor, m, dc, stroke_m, .edge);
+                }
+                const tip_m = if (f == 0 or f == 1) dst_edge - 1 else dst_edge + 1;
+                if (e.head.tip(f)) |tip| {
+                    putOriented(g, hor, tip_m, dc, tip, .edge);
+                } else {
+                    putOriented(g, hor, dst_edge, dc, joint(self.nodes[e.to].shape, f ^ 2), .border);
+                }
+                if (e.label.len > 0) {
+                    try pending_labels.append(a, .{ .ei = ei, .bus_pos = bus_pos, .tip_m = tip_m, .dc = dc });
+                }
+            }
+        }
+    }
+
+    fn drawAdjReturns(self: BusLayout, g: *Grid, returns: *paths.Returns, pending_labels: *c.List(PendingBusLabel)) !void {
+        if (self.hor) return;
+        const f = self.f;
+        const rev_d: usize = f ^ 2;
+        for (self.adj_back_edges) |ei| {
+            const e = self.edges[ei];
+            g.owner = e.element;
+            const sr = self.rs[e.from];
+            const dr = self.rs[e.to];
+            const stroke_h = (Wire{ .mask = 5, .line = e.line }).glyph();
+            const stroke_v = (Wire{ .mask = 10, .line = e.line }).glyph();
+            const tx = @min(dr.x + dr.w - 2, dr.centerCross(false) + 2);
+            const bx0 = @min(sr.x + sr.w - 2, sr.centerCross(false) + 2);
+            const bx = if (absDiff(bx0, tx) <= 1 and tx > sr.x and tx + 1 < sr.x + sr.w) tx else bx0;
+            const fy = if (f == 1) sr.y else sr.y + sr.h - 1;
+            const head_row = if (f == 1) dr.y + dr.h else dr.y - 1;
+
+            const rk_idx = self.rs[e.to].rank;
+            returns.put(bx, fy, joint(self.nodes[e.from].shape, rev_d), .border);
+            if (bx == tx) {
+                for (@min(head_row, fy) + 1..@max(head_row, fy)) |py| returns.put(bx, py, stroke_v, .edge);
+            } else {
+                const jog_off: usize = if (self.rank_gap[rk_idx] >= 4) 2 else 1;
+                const jog_y = if (f == 1) head_row + jog_off else head_row - jog_off;
+                for (@min(jog_y, fy) + 1..@max(jog_y, fy)) |py| returns.put(bx, py, stroke_v, .edge);
+                for (@min(bx, tx) + 1..@max(bx, tx)) |px| returns.put(px, jog_y, stroke_h, .edge);
+                const corner_src = if (f == 1) (if (bx < tx) @as(u8, 3) else 6) else (if (bx < tx) @as(u8, 9) else 12);
+                const corner_dst = if (f == 1) (if (tx < bx) @as(u8, 9) else 12) else (if (tx < bx) @as(u8, 3) else 6);
+                returns.put(bx, jog_y, (Wire{ .mask = corner_src, .line = e.line }).glyph(), .edge);
+                returns.put(tx, jog_y, (Wire{ .mask = corner_dst, .line = e.line }).glyph(), .edge);
+                for (@min(head_row, jog_y) + 1..@max(head_row, jog_y)) |py| returns.put(tx, py, stroke_v, .edge);
+            }
+            if (e.head.tip(rev_d)) |tip| {
+                returns.put(tx, head_row, tip, .edge);
+            } else {
+                returns.put(tx, head_row, stroke_v, .edge);
+                returns.put(tx, if (f == 1) dr.y + dr.h - 1 else dr.y, joint(self.nodes[e.to].shape, f), .border);
+            }
+            try pending_labels.append(self.ctx.a, .{ .ei = ei, .bus_pos = head_row, .tip_m = head_row, .dc = tx });
+        }
+    }
+
+    fn drawBackEdges(self: BusLayout, g: *Grid, returns: *paths.Returns, captions: *c.List(BusCaption), lane_step: usize) !void {
+        const back_target_used = try self.ctx.a.alloc(bool, self.nodes.len);
+        @memset(back_target_used, false);
+        for (self.back_edges, 0..) |ei, bi| {
+            const e = self.edges[ei];
+            g.owner = e.element;
+            const sr = self.rs[e.from];
+            const dr = self.rs[e.to];
+            const stroke_h = (Wire{ .mask = 5, .line = e.line }).glyph();
+            const stroke_v = (Wire{ .mask = 10, .line = e.line }).glyph();
+            if (self.hor) {
+                try self.drawHorizontalBackEdge(g, returns, captions, back_target_used, ei, bi, lane_step, sr, dr, stroke_h, stroke_v);
+            } else {
+                try self.drawVerticalBackEdge(g, returns, captions, back_target_used, ei, bi, lane_step, sr, dr, stroke_h, stroke_v);
+            }
+        }
+    }
+
+    fn drawHorizontalBackEdge(
+        self: BusLayout,
+        g: *Grid,
+        returns: *paths.Returns,
+        captions: *c.List(BusCaption),
+        back_target_used: []bool,
+        ei: usize,
+        bi: usize,
+        lane_step: usize,
+        sr: Rect,
+        dr: Rect,
+        stroke_h: Str,
+        stroke_v: Str,
+    ) !void {
+        const e = self.edges[ei];
+        const lane_y = self.max_y + 1 + bi * lane_step;
+        const sx = sr.x + (sr.w - 1) / 2;
+        const dx = dr.x + (dr.w - 1) / 2;
+        const s_bot = sr.y + sr.h - 1;
+        const d_bot = dr.y + dr.h - 1;
+
+        returns.put(sx, s_bot, joint(self.nodes[e.from].shape, 1), .border);
+        for (s_bot + 1..lane_y) |py| returns.put(sx, py, stroke_v, .edge);
+        const lo = @min(sx, dx);
+        const hi = @max(sx, dx);
+        for (lo + 1..hi) |px| returns.put(px, lane_y, stroke_h, .edge);
+        returns.put(lo, lane_y, (Wire{ .mask = 9, .line = e.line }).glyph(), .edge);
+        returns.put(hi, lane_y, (Wire{ .mask = 12, .line = e.line }).glyph(), .edge);
+        if (back_target_used[e.to]) {
+            var py = lane_y - 1;
+            while (py > d_bot) : (py -= 1) {
+                const cell = g.at(dx, py);
+                if (cell.role == .edge and (cell.stroke == .east_north or cell.stroke == .heavy_en or cell.stroke == .north_west or cell.stroke == .heavy_nw)) {
+                    const tee: Str = if (cell.stroke == .east_north or cell.stroke == .heavy_en) "├" else "┤";
+                    for (d_bot + @as(usize, @intFromBool(e.head != .none))..py + 1) |row| try g.at(dx, row).owners.add(self.ctx.work.a, e.element);
+                    returns.put(dx, py, tee, .edge);
+                    break;
+                }
+                returns.put(dx, py, stroke_v, .edge);
+            }
+        } else {
+            back_target_used[e.to] = true;
+            for (d_bot + 1 + @as(usize, @intFromBool(e.head != .none))..lane_y) |py| returns.put(dx, py, stroke_v, .edge);
+            if (e.head.tip(3)) |tip| {
+                returns.put(dx, d_bot + 1, tip, .edge);
+            } else {
+                returns.put(dx, d_bot, joint(self.nodes[e.to].shape, 1), .border);
+            }
+        }
+        if (e.label.len > 0) try captions.append(self.ctx.a, .{ .ei = ei, .x = lo + 1, .y = lane_y, .end = hi, .embed = true });
+    }
+
+    fn drawVerticalBackEdge(
+        self: BusLayout,
+        g: *Grid,
+        returns: *paths.Returns,
+        captions: *c.List(BusCaption),
+        back_target_used: []bool,
+        ei: usize,
+        bi: usize,
+        lane_step: usize,
+        sr: Rect,
+        dr: Rect,
+        stroke_h: Str,
+        stroke_v: Str,
+    ) !void {
+        const e = self.edges[ei];
+        const lane_x = self.max_x + 1 + bi * lane_step;
+        const sy = sr.y + (sr.h - 1) / 2;
+        const dy = dr.y + (dr.h - 1) / 2;
+        const s_right = sr.x + sr.w - 1;
+        const d_right = dr.x + dr.w - 1;
+
+        returns.put(s_right, sy, joint(self.nodes[e.from].shape, 0), .border);
+        for (s_right + 1..lane_x) |px| returns.put(px, sy, stroke_h, .edge);
+        const lo = @min(sy, dy);
+        const hi = @max(sy, dy);
+        for (lo + 1..hi) |py| returns.put(lane_x, py, stroke_v, .edge);
+        returns.put(lane_x, lo, (Wire{ .mask = 6, .line = e.line }).glyph(), .edge);
+        returns.put(lane_x, hi, (Wire{ .mask = 12, .line = e.line }).glyph(), .edge);
+        if (back_target_used[e.to]) {
+            var px = lane_x - 1;
+            while (px > d_right) : (px -= 1) {
+                const cell = g.at(px, dy);
+                if (cell.role == .edge and (cell.stroke == .south_west or cell.stroke == .heavy_sw or cell.stroke == .north_west or cell.stroke == .heavy_nw)) {
+                    const tee: Str = if (cell.stroke == .south_west or cell.stroke == .heavy_sw) "┬" else "┴";
+                    for (d_right + @as(usize, @intFromBool(e.head != .none))..px + 1) |col| try g.at(col, dy).owners.add(self.ctx.work.a, e.element);
+                    returns.put(px, dy, tee, .edge);
+                    break;
+                }
+                returns.put(px, dy, stroke_h, .edge);
+            }
+        } else {
+            back_target_used[e.to] = true;
+            for (d_right + 1 + @as(usize, @intFromBool(e.head != .none))..lane_x) |px| returns.put(px, dy, stroke_h, .edge);
+            if (e.head.tip(2)) |tip| {
+                returns.put(d_right + 1, dy, tip, .edge);
+            } else {
+                returns.put(d_right, dy, joint(self.nodes[e.to].shape, 0), .border);
+            }
+        }
+        if (e.label.len > 0 and dy > 0) try captions.append(self.ctx.a, .{ .ei = ei, .x = d_right + 2, .y = dy - 1, .end = lane_x, .embed = false });
+    }
+
+    fn placeCaptions(self: BusLayout, g: *Grid, captions: []const BusCaption, inlined: []bool) void {
+        for (captions) |cap| {
+            g.owner = self.edges[cap.ei].element;
+            const text = self.edges[cap.ei].label;
+            const lw = paths.inlineWidth(text);
+            if (lw == 0) continue;
+            const len = cap.end -| cap.x;
+            if (cap.embed) {
+                if (len >= lw + 3) inlined[cap.ei] = paths.embed(g, cap.x + (len - lw - 2) / 2, cap.y, text, lw, null);
+                continue;
+            }
+            const x = cap.x + (len -| lw) / 2;
+            if (x + lw > g.w) continue;
+            for (x -| 1..@min(g.w, x + lw + 1)) |px| {
+                if (g.at(px, cap.y).role != .none) break;
+            } else {
+                g.write(x, cap.y, text, .edgeLabel);
+                inlined[cap.ei] = true;
+            }
+        }
+    }
+
+    fn placePendingLabels(self: BusLayout, g: *Grid, pending_labels: []const PendingBusLabel, inlined: []bool) void {
+        for (pending_labels) |pl| {
+            const e = self.edges[pl.ei];
+            g.owner = e.element;
+            if (!self.hor) {
+                inlined[pl.ei] = paths.besidePort(g, pl.dc, pl.tip_m, e);
+                continue;
+            }
+            const lw = paths.inlineWidth(e.label);
+            if (lw == 0 or pl.dc == 0) continue;
+            const seg_lo = @min(pl.bus_pos, pl.tip_m) + 1;
+            const seg_hi = @max(pl.bus_pos, pl.tip_m);
+            const bias: usize = @intFromBool(pl.bus_pos < pl.tip_m);
+            const cand_x = if (seg_hi > seg_lo + lw)
+                seg_lo + (seg_hi - seg_lo - lw + bias) / 2
+            else
+                (if (self.f == 0) pl.bus_pos + 1 else pl.tip_m + 1);
+            if (cand_x + lw > g.w) continue;
+            if (!horizontalLabelSlotClear(g, cand_x, pl.dc - 1, lw)) continue;
+            g.write(cand_x, pl.dc - 1, e.label, .edgeLabel);
+            inlined[pl.ei] = true;
+        }
+    }
+};
+
+fn rectExitEdge(r: Rect, f: usize) usize {
+    return switch (f) {
+        0 => r.x + r.w - 1,
+        2 => r.x,
+        1 => r.y + r.h - 1,
+        else => r.y,
+    };
+}
+
+fn rectEntryEdge(r: Rect, f: usize) usize {
+    return switch (f) {
+        0 => r.x,
+        2 => r.x + r.w - 1,
+        1 => r.y,
+        else => r.y + r.h - 1,
+    };
+}
+
+fn putOriented(g: *Grid, hor: bool, major: usize, cross: usize, glyph: Str, role: c.Role) void {
+    if (hor) g.put(major, cross, glyph, role) else g.put(cross, major, glyph, role);
+}
+
+fn busGraphEligible(nodes: []const Node, edges: []const Edge, hor: bool) bool {
+    for (nodes) |n| if (n.inner != null) return false;
+    for (edges) |e| if (e.from == e.to) return false;
     // Reject same-direction parallel edges; opposite-direction pairs (u->v and v->u)
     // are allowed in vertical mode where v->u routes as a clean local adjacent return.
     for (edges, 0..) |e1, i| {
         for (edges[i + 1 ..]) |e2| {
-            if (e1.from == e2.from and e1.to == e2.to) return null;
-            if (hor and e1.from == e2.to and e1.to == e2.from) return null;
+            if (e1.from == e2.from and e1.to == e2.to) return false;
+            if (hor and e1.from == e2.to and e1.to == e2.from) return false;
         }
     }
+    return true;
+}
 
-    const rs = try a.alloc(Rect, nodes.len);
-    @memset(rs, .{});
-    const last = try rank(a, all_edges, rs);
-    if (last == 0) return null;
-
-    // Classify edges: adjacent forward (r -> r+1), local adjacent return (TD/BT r+1 -> r),
-    // or external side-lane feedback (r_from > r_to).
-    const out_adj = try a.alloc(usize, nodes.len);
-    @memset(out_adj, 0);
-    const in_adj = try a.alloc(usize, nodes.len);
-    @memset(in_adj, 0);
-    var adj_back_edges: c.List(usize) = .empty;
-    var back_edges: c.List(usize) = .empty;
-    const adj_back_target = try a.alloc(bool, nodes.len);
-    @memset(adj_back_target, false);
-    const adj_back_source = try a.alloc(bool, nodes.len);
-    @memset(adj_back_source, false);
-
-    for (edges, 0..) |e, ei| {
-        if (rs[e.from].rank + 1 == rs[e.to].rank) {
-            out_adj[e.from] += 1;
-            in_adj[e.to] += 1;
-        } else if (rs[e.from].rank > rs[e.to].rank) {
-            if (e.tail != .none) return null;
-            if (!hor and rs[e.from].rank == rs[e.to].rank + 1 and !adj_back_target[e.to] and !adj_back_source[e.from]) {
-                adj_back_target[e.to] = true;
-                adj_back_source[e.from] = true;
-                try adj_back_edges.append(a, ei);
-            } else {
-                try back_edges.append(a, ei);
-            }
-        } else {
-            return null;
-        }
-    }
-    if (back_edges.items.len > 4) return null;
-    for (back_edges.items, 0..) |*ei1, bi| {
-        for (back_edges.items[bi + 1 ..]) |*ei2| {
+fn validateBackEdges(edges: []const Edge, rs: []const Rect, back_edges: []usize, hor: bool) bool {
+    if (back_edges.len > 4) return false;
+    for (back_edges, 0..) |*ei1, bi| {
+        for (back_edges[bi + 1 ..]) |*ei2| {
             const u = edges[ei1.*];
             const v = edges[ei2.*];
-            if (u.from == v.from) return null;
+            if (u.from == v.from) return false;
             if (u.to != v.to) continue;
-            if (u.head != v.head or u.line != v.line) return null;
+            if (u.head != v.head or u.line != v.line) return false;
             // Route nearer sources first so their drops never cross a longer return.
             if (hor and rs[u.from].rank > rs[v.from].rank) std.mem.swap(usize, ei1, ei2);
         }
     }
+    return true;
+}
+
+fn validateSourceUniformity(node_count: usize, edges: []const Edge, hor: bool) bool {
     // Absence of a marker matters too: a mixed branch must keep separate ports.
-    for (0..nodes.len) |src_id| {
+    for (0..node_count) |src_id| {
         var seen_tail: ?Head = null;
         var seen_line: ?Line = null;
         for (edges) |e| {
             if (e.from != src_id) continue;
-            if (!hor and e.tail != .none) return null;
-            if (seen_tail != null and seen_tail.? != e.tail) return null;
-            if (seen_line != null and seen_line.? != e.line) return null;
+            if (!hor and e.tail != .none) return false;
+            if (seen_tail != null and seen_tail.? != e.tail) return false;
+            if (seen_line != null and seen_line.? != e.line) return false;
             seen_line = e.line;
             seen_tail = e.tail;
         }
     }
+    return true;
+}
 
+fn computeMergeTargets(
+    node_count: usize,
+    edges: []const Edge,
+    rs: []const Rect,
+    out_adj: []const usize,
+    in_adj: []const usize,
+    can_merge_in: []bool,
+    merge_has_label: []bool,
+) void {
     // Determine which fan-in targets can merge cleanly onto a single centered arrow
     // (uniform-head edges from single-output sources in the previous rank; any
     // branch labels are placed on each branch's own stem BEFORE the merge point).
-    const can_merge_in = try a.alloc(bool, nodes.len);
-    @memset(can_merge_in, false);
-    const merge_has_label = try a.alloc(bool, nodes.len);
-    @memset(merge_has_label, false);
-    for (0..nodes.len) |dst_id| {
+    for (0..node_count) |dst_id| {
         if (in_adj[dst_id] <= 1) continue;
         var ok_merge = true;
         var has_lbl = false;
         var first_head: ?Head = null;
         var first_line: ?Line = null;
         for (edges) |e| {
-            if (e.to == dst_id and rs[e.from].rank + 1 == rs[dst_id].rank) {
-                if (first_head == null) first_head = e.head;
-                if (first_line == null) first_line = e.line;
-                if (e.line != first_line.? or e.head != first_head.? or e.tail != .none or out_adj[e.from] > 1) {
-                    ok_merge = false;
-                    break;
-                }
-                if (e.label.len != 0) has_lbl = true;
+            if (e.to != dst_id or rs[e.from].rank + 1 != rs[dst_id].rank) continue;
+            if (first_head == null) first_head = e.head;
+            if (first_line == null) first_line = e.line;
+            if (e.line != first_line.? or e.head != first_head.? or e.tail != .none or out_adj[e.from] > 1) {
+                ok_merge = false;
+                break;
             }
+            if (e.label.len != 0) has_lbl = true;
         }
         can_merge_in[dst_id] = ok_merge;
         merge_has_label[dst_id] = ok_merge and has_lbl;
     }
+}
 
+fn validateRankGaps(
+    node_count: usize,
+    rs: []const Rect,
+    last: usize,
+    hor: bool,
+    out_adj: []const usize,
+    in_adj: []const usize,
+    can_merge_in: []const bool,
+) bool {
     // Disallow any rank gap with multiple fanout sources (keeps A&B -> C&D, 4x4, 8x8 on multi-port router);
     // in horizontal mode, allow fan-in only when every fan-in target merges cleanly onto a single center port.
     for (0..last) |rk| {
         var multi_out_sources: usize = 0;
         var total_in_multi: usize = 0;
-        for (0..nodes.len) |i| {
+        for (0..node_count) |i| {
             if (rs[i].rank == rk and out_adj[i] > 1) multi_out_sources += 1;
             if (rs[i].rank == rk + 1 and in_adj[i] > 1) {
                 total_in_multi += 1;
-                if (hor and !can_merge_in[i]) return null;
+                if (hor and !can_merge_in[i]) return false;
             }
         }
-        if (multi_out_sources > 1) return null;
-        if (hor and total_in_multi > 1) return null;
-        if (hor and multi_out_sources > 0 and total_in_multi > 0) return null;
+        if (multi_out_sources > 1) return false;
+        if (hor and total_in_multi > 1) return false;
+        if (hor and multi_out_sources > 0 and total_in_multi > 0) return false;
     }
+    return true;
+}
 
-    const wrapped = try a.alloc([]const Str, nodes.len);
-    for (nodes, rs, wrapped, 0..) |n, *r, *wl, i| {
-        wl.* = try c.wrapLines(a, n.name, 28);
-        const dim = c.measureLines(wl.*);
-        r.w = dim[0] + 4;
-        r.h = dim[1] + 2;
-        if (!hor and in_adj[i] > 1 and !can_merge_in[i]) {
-            r.w = @max(r.w, in_adj[i] * 2 + 1);
-        }
-        if (!hor and (adj_back_target[i] or adj_back_source[i])) {
-            r.w = @max(r.w, 9);
-        }
-    }
-
-    const by_rank = try orderRanks(a, edges, rs, last);
-
-    // Ensure no two adjacent edges cross after barycenter ordering (bus lanes stay crystal clear).
-    const pos_in_rank = try a.alloc(usize, nodes.len);
-    for (0..last + 1) |rk| for (by_rank[rk].items, 0..) |nid, idx| {
-        pos_in_rank[nid] = idx;
-    };
-    if (countCrossings(edges, rs, pos_in_rank) > 0) return null;
-
-    // Assign compact cross-axis coordinates with block-centered parent-child relaxation.
-    // Match grok-cli / lovely-mermaid: 1 blank row between stacked LR boxes, 2 cols in TD.
-    const spacing: usize = if (hor) 1 else 2;
-    const cross_pos = try a.alloc(usize, nodes.len);
-    try relaxCrossPositions(a, edges, rs, by_rank, last, hor, spacing, cross_pos);
-
-    // Compute per-rank gaps: 2 rows for vertical bus/straight links (3 when local return shares gap),
-    // and per-band label width for horizontal links (with bus placed snug against source).
+fn computeBusRankGaps(
+    a: Alloc,
+    edges: []const Edge,
+    rs: []const Rect,
+    last: usize,
+    hor: bool,
+    out_adj: []const usize,
+    in_adj: []const usize,
+    merge_has_label: []const bool,
+    adj_back_edges: []const usize,
+) ![]usize {
     const rank_gap = try a.alloc(usize, last);
     for (0..last) |rk| {
         var max_lbl: usize = 0;
@@ -982,7 +1535,7 @@ fn tryBusLayout(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?Grid {
             if (out_adj[e.from] > 1 or in_adj[e.to] > 1) has_branch = true;
             if (merge_has_label[e.to]) has_labeled_merge = true;
         };
-        for (adj_back_edges.items) |ei| {
+        for (adj_back_edges) |ei| {
             if (rs[edges[ei].to].rank == rk) has_adj_back = true;
         }
         rank_gap[rk] = if (hor)
@@ -994,16 +1547,27 @@ fn tryBusLayout(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?Grid {
         else
             @as(usize, 2);
     }
+    return rank_gap;
+}
 
+fn placeBusNodes(
+    a: Alloc,
+    rs: []Rect,
+    by_rank: []const c.List(usize),
+    last: usize,
+    f: usize,
+    hor: bool,
+    cross_pos: []const usize,
+    rank_gap: []const usize,
+    rank_start: []usize,
+    rank_end: []usize,
+) ![2]usize {
     const extent = try a.alloc(usize, last + 1);
     @memset(extent, 0);
     for (rs) |r| extent[r.rank] = @max(extent[r.rank], r.along(hor));
 
-    // Place nodes.
     const rim: usize = 1;
     var pos: usize = rim;
-    const rank_start = try a.alloc(usize, last + 1);
-    const rank_end = try a.alloc(usize, last + 1);
     for (0..last + 1) |l| {
         const k = if (f >= 2) last - l else l;
         rank_start[k] = pos;
@@ -1028,10 +1592,13 @@ fn tryBusLayout(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?Grid {
         max_x = @max(max_x, r.x + r.w);
         max_y = @max(max_y, r.y + r.h);
     }
+    return .{ max_x, max_y };
+}
 
+fn backRaysClear(edges: []const Edge, rs: []const Rect, back_edges: []const usize, hor: bool) bool {
     // Verify every back-edge has an unobstructed straight ray to the external lane
     // (downward to bottom lane for LR/RL, rightward to right lane for TD/BT).
-    for (back_edges.items) |ei| {
+    for (back_edges) |ei| {
         const e = edges[ei];
         for ([_]usize{ e.from, e.to }) |nid| {
             const nr = rs[nid];
@@ -1040,487 +1607,73 @@ fn tryBusLayout(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?Grid {
             for (rs, 0..) |other, oi| {
                 if (oi == nid) continue;
                 if (hor) {
-                    if (other.y >= ray_start and ray_c >= other.x and ray_c < other.x + other.w) return null;
+                    if (other.y >= ray_start and ray_c >= other.x and ray_c < other.x + other.w) return false;
                 } else {
-                    if (other.x >= ray_start and ray_c >= other.y and ray_c < other.y + other.h) return null;
+                    if (other.x >= ray_start and ray_c >= other.y and ray_c < other.y + other.h) return false;
                 }
             }
         }
     }
+    return true;
+}
 
+fn horizontalLabelSlotClear(g: *const Grid, x: usize, y: usize, lw: usize) bool {
+    for (x..x + lw) |col| {
+        if (g.at(col, y).role != .none) return false;
+    }
+    if (x > 0) {
+        const left_role = g.at(x - 1, y).role;
+        if (left_role == .edge or left_role == .edgeLabel or left_role == .text) return false;
+    }
+    if (x + lw < g.w) {
+        const right_role = g.at(x + lw, y).role;
+        if (right_role == .edge or right_role == .edgeLabel or right_role == .text) return false;
+    }
+    return true;
+}
+
+// (leaves 2x2/4x4/8x8 dense channels to the multi-port router so every wire stays traceable).
+fn tryBusLayout(ctx: *c.Ctx, graph: Graph, dir: Dir) c.Err!?Grid {
+    const bus = try BusLayout.plan(ctx, graph, dir) orelse return null;
+    const a = ctx.a;
+    const rim: usize = 1;
     // Bottom lanes embed labels in the line, so they can occupy consecutive rows.
-    const lane_step: usize = if (hor) 1 else 2;
-    const back_extra = if (back_edges.items.len > 0) back_edges.items.len * lane_step + 2 else 0;
-    const w = max_x + rim + (if (!hor) back_extra + paths.max_inline_width else 0);
-    const h = max_y + rim + (if (hor) back_extra else 0);
+    const lane_step: usize = if (bus.hor) 1 else 2;
+    const back_extra = if (bus.back_edges.len > 0) bus.back_edges.len * lane_step + 2 else 0;
+    var vertical_label_extra: usize = 0;
+    if (!bus.hor) {
+        for (bus.edges) |e| vertical_label_extra = @max(vertical_label_extra, paths.inlineWidth(e.label));
+    }
+    const w = bus.max_x + rim + (if (!bus.hor) back_extra + vertical_label_extra else 0);
+    const h = bus.max_y + rim + (if (bus.hor) back_extra else 0);
 
     var unbounded = ctx.*;
     unbounded.cols = std.math.maxInt(usize);
     var g = Grid.init(&unbounded, w, h) catch |err| if (err == c.limit) return null else return err;
 
-    // Draw all nodes at uniform standard height.
-    for (nodes, rs, wrapped) |n, r, wl| {
-        g.owner = n.element;
-        if (n.inner == null) g.claim(r.x, r.y, r.w, r.h);
-        g.frame(r.x, r.y, r.w, r.h, n.shape);
-        const top_y = r.y + (r.h + 1 - wl.len) / 2;
-        for (wl, 0..) |line, li| {
-            g.write(r.x + (r.w - c.width(line)) / 2, top_y + li, line, .text);
-        }
-        g.mark(ctx, n.id, r.x, r.y, r.w, r.h);
-    }
+    bus.drawNodes(&g);
 
-    const inlined = try a.alloc(bool, edges.len);
+    const inlined = try a.alloc(bool, bus.edges.len);
     @memset(inlined, false);
-    const drawn = try a.alloc(bool, edges.len);
+    const drawn = try a.alloc(bool, bus.edges.len);
     @memset(drawn, false);
+    var pending_labels: c.List(PendingBusLabel) = .empty;
 
-    const PendingLabel = struct {
-        ei: usize,
-        bus_pos: usize,
-        tip_m: usize,
-        dc: usize,
-    };
-    var pending_labels: c.List(PendingLabel) = .empty;
-
-    // Draw edges rank-by-rank: first unambiguous N-to-1 fan-in merges (TD/BT),
-    // then 1-to-N fan-out and 1-to-1 links with per-branch line styles.
-    // Inline labels are deferred until all wires/arrowheads are painted so labels
-    // never collide with a sibling edge drawn later in the same rank.
-    for (0..last) |rk| {
-        // Place horizontal fanout bus snug against the source column (grok-cli / lovely-mermaid)
-        // so the full band width to the right of the vertical bus is available for inline labels.
-        // In vertical mode, when a local adjacent return shares the gap with a branch, push the
-        // branch bus 1 row down so the return's ▲ and label get a clean unobstructed top row.
-        var has_adj_back = false;
-        if (!hor) {
-            for (adj_back_edges.items) |ei| {
-                if (rs[edges[ei].to].rank == rk) has_adj_back = true;
-            }
-        }
-        const bus_pos = if (hor)
-            (if (f >= 2) rank_start[rk] - 1 else rank_end[rk])
-        else if (has_adj_back and rank_gap[rk] >= 4)
-            (if (f >= 2) rank_end[rk + 1] + 2 else rank_end[rk] + 1)
-        else
-            (if (f >= 2) rank_end[rk + 1] + 1 else rank_end[rk]);
-
-        // 1. Clean symmetric N-to-1 fan-in merge bus (both TD/BT and LR/RL).
-        // When any incoming branch carries a label, place each label on its own
-        // pre-merge stem so ownership stays unambiguous while merging to one centered arrow.
-        for (by_rank[rk + 1].items) |dst_id| {
-            if (!can_merge_in[dst_id]) continue;
-            var group: c.List(usize) = .empty;
-            const first_head: Head = blk: {
-                for (edges) |e| if (e.to == dst_id and rs[e.from].rank == rk) break :blk e.head;
-                break :blk .arrow;
-            };
-            for (edges, 0..) |e, ei| {
-                if (e.to == dst_id and rs[e.from].rank == rk) try group.append(a, ei);
-            }
-            if (group.items.len <= 1) continue;
-
-            const dr = rs[dst_id];
-            const dst_c = dr.centerCross(hor);
-            const dst_edge = if (f == 0) dr.x else if (f == 2) dr.x + dr.w - 1 else if (f == 1) dr.y else dr.y + dr.h - 1;
-            const tip_m = if (f == 0 or f == 1) dst_edge - 1 else dst_edge + 1;
-            const has_lbl = merge_has_label[dst_id];
-            const merge_bus = if (!has_lbl)
-                bus_pos
-            else if (hor)
-                (if (f >= 2) dst_edge + 2 else dst_edge - 2)
-            else
-                (if (f >= 2) rank_end[rk + 1] + 1 else rank_end[rk] + 1);
-
-            var min_c = dst_c;
-            var max_c = dst_c;
-            const src_cs = try a.alloc(usize, group.items.len);
-            for (group.items, 0..) |ei, gi| {
-                const e = edges[ei];
-                g.owner = e.element;
-                const sr = rs[e.from];
-                const sc = sr.centerCross(hor);
-                src_cs[gi] = sc;
-                min_c = @min(min_c, sc);
-                max_c = @max(max_c, sc);
-                const src_edge = if (f == 0) sr.x + sr.w - 1 else if (f == 2) sr.x else if (f == 1) sr.y + sr.h - 1 else sr.y;
-                if (hor) g.put(src_edge, sc, joint(nodes[e.from].shape, f), .border) else g.put(sc, src_edge, joint(nodes[e.from].shape, f), .border);
-                const stem_s = (Wire{ .mask = if (hor) 5 else 10, .line = e.line }).glyph();
-                for (@min(src_edge, merge_bus) + 1..@max(src_edge, merge_bus)) |m| {
-                    if (hor) g.put(m, sc, stem_s, .edge) else g.put(sc, m, stem_s, .edge);
-                }
-                if (e.label.len > 0) {
-                    if (hor) {
-                        try pending_labels.append(a, .{ .ei = ei, .bus_pos = src_edge, .tip_m = merge_bus, .dc = sc });
-                    } else {
-                        const label_y = if (f == 1) merge_bus - 1 else merge_bus + 1;
-                        try pending_labels.append(a, .{ .ei = ei, .bus_pos = label_y, .tip_m = label_y, .dc = sc });
-                    }
-                }
-                drawn[ei] = true;
-            }
-
-            // Draw merge spine using each branch's own line style.
-            for (min_c..max_c + 1) |cc| {
-                var mask: u8 = 0;
-                if (cc > min_c) mask |= if (hor) 8 else 4;
-                if (cc < max_c) mask |= if (hor) 2 else 1;
-                if (cc == dst_c) mask |= (@as(u8, 1) << @intCast(f));
-                for (src_cs) |sc| if (sc == cc) {
-                    mask |= (@as(u8, 1) << @intCast(f ^ 2));
-                };
-                var seg_line: Line = .dotted;
-                var participants = c.Owners{};
-                for (group.items, src_cs) |ei, sc| {
-                    const lo = @min(sc, dst_c);
-                    const hi = @max(sc, dst_c);
-                    if (cc >= lo and cc <= hi) {
-                        seg_line = mergeLineStyle(seg_line, edges[ei].line);
-                        try participants.add(ctx.work.a, edges[ei].element);
-                    }
-                }
-                const glyph = if (mask == 15) "┼" else (Wire{ .mask = mask, .line = seg_line }).glyph();
-                g.shared(if (hor) merge_bus else cc, if (hor) cc else merge_bus, glyph, .edge, participants);
-            }
-
-            var trunk = c.Owners{};
-            for (group.items) |ei| try trunk.add(ctx.work.a, edges[ei].element);
-            var trunk_line: Line = .dotted;
-            for (group.items) |ei| trunk_line = mergeLineStyle(trunk_line, edges[ei].line);
-            const trunk_s = (Wire{ .mask = if (hor) 5 else 10, .line = trunk_line }).glyph();
-            for (@min(merge_bus, dst_edge) + 1..@max(merge_bus, dst_edge)) |m| {
-                g.shared(if (hor) m else dst_c, if (hor) dst_c else m, trunk_s, .edge, trunk);
-            }
-            if (first_head.tip(f)) |tip| {
-                g.shared(if (hor) tip_m else dst_c, if (hor) dst_c else tip_m, tip, .edge, trunk);
-            }
-            if (first_head == .none) {
-                g.shared(if (hor) dst_edge else dst_c, if (hor) dst_c else dst_edge, joint(nodes[dst_id].shape, f ^ 2), .border, trunk);
-            }
-        }
-
-        // 2. Draw remaining 1-to-N fan-out and 1-to-1 edges from each source in rank `rk`.
-        const in_used = try a.alloc(usize, nodes.len);
-        @memset(in_used, 0);
-        for (by_rank[rk].items) |src_id| {
-            var group: c.List(usize) = .empty;
-            for (edges, 0..) |e, ei| {
-                if (!drawn[ei] and e.from == src_id and rs[e.to].rank == rk + 1) try group.append(a, ei);
-            }
-            if (group.items.len == 0) continue;
-
-            const sr = rs[src_id];
-            var src_c = sr.centerCross(hor);
-            const src_edge = if (f == 0) sr.x + sr.w - 1 else if (f == 2) sr.x else if (f == 1) sr.y + sr.h - 1 else sr.y;
-            var has_tail_tip: ?Str = null;
-            for (group.items) |ei| {
-                if (edges[ei].tail.tip(f ^ 2)) |t_str| has_tail_tip = t_str;
-            }
-
-            const dst_cs = try a.alloc(usize, group.items.len);
-            var min_c = src_c;
-            var max_c = src_c;
-            for (group.items, 0..) |ei, gi| {
-                const dst_id = edges[ei].to;
-                const dr = rs[dst_id];
-                const slot_n = in_adj[dst_id];
-                const used_i = in_used[dst_id];
-                in_used[dst_id] += 1;
-                const dc = if (slot_n == 1)
-                    dr.centerCross(hor)
-                else blk: {
-                    const span = (slot_n - 1) * 2 + 1;
-                    const base_c = if (hor) dr.y else dr.x;
-                    const len_c = if (hor) dr.h else dr.w;
-                    break :blk base_c + (len_c -| span) / 2 + used_i * 2;
-                };
-                dst_cs[gi] = dc;
-                min_c = @min(min_c, dc);
-                max_c = @max(max_c, dc);
-            }
-            // Grok-cli 1-column snapping: eliminate tiny 1-cell stair-steps on straight 1-to-1 vertical links.
-            if (!hor and group.items.len == 1 and in_adj[edges[group.items[0]].to] == 1) {
-                const dc = dst_cs[0];
-                if (absDiff(src_c, dc) <= 1 and dc > sr.x and dc + 1 < sr.x + sr.w) {
-                    src_c = dc;
-                    min_c = dc;
-                    max_c = dc;
-                }
-            }
-            var stem = c.Owners{};
-            for (group.items) |ei| try stem.add(ctx.work.a, edges[ei].element);
-            g.shared(if (hor) src_edge else src_c, if (hor) src_c else src_edge, has_tail_tip orelse joint(nodes[src_id].shape, f), if (has_tail_tip == null) .border else .edge, stem);
-
-            // Stem from source to bus_pos.
-            var stem_line: Line = .dotted;
-            for (group.items) |ei| stem_line = mergeLineStyle(stem_line, edges[ei].line);
-
-            const stroke_m = (Wire{ .mask = if (hor) 5 else 10, .line = stem_line }).glyph();
-            for (@min(src_edge, bus_pos) + 1..@max(src_edge, bus_pos)) |m| {
-                g.shared(if (hor) m else src_c, if (hor) src_c else m, stroke_m, .edge, stem);
-            }
-
-            // Bus spine between min_c and max_c, respecting each branch's individual line style.
-            if (min_c == max_c) {
-                const single_s = (Wire{ .mask = if (hor) 5 else 10, .line = edges[group.items[0]].line }).glyph();
-                g.shared(if (hor) bus_pos else src_c, if (hor) src_c else bus_pos, single_s, .edge, stem);
-            } else {
-                for (min_c..max_c + 1) |cc| {
-                    var mask: u8 = 0;
-                    if (cc > min_c) mask |= if (hor) 8 else 4;
-                    if (cc < max_c) mask |= if (hor) 2 else 1;
-                    if (cc == src_c) mask |= (@as(u8, 1) << @intCast(f ^ 2));
-                    for (dst_cs) |dc| if (dc == cc) {
-                        mask |= (@as(u8, 1) << @intCast(f));
-                    };
-                    var seg_line: Line = .dotted;
-                    var participants = c.Owners{};
-                    for (group.items, dst_cs) |ei, dc| {
-                        const lo = @min(src_c, dc);
-                        const hi = @max(src_c, dc);
-                        if (cc >= lo and cc <= hi) {
-                            seg_line = mergeLineStyle(seg_line, edges[ei].line);
-                            try participants.add(ctx.work.a, edges[ei].element);
-                        }
-                    }
-                    const glyph = if (mask == 15) "┼" else (Wire{ .mask = mask, .line = seg_line }).glyph();
-                    g.shared(if (hor) bus_pos else cc, if (hor) cc else bus_pos, glyph, .edge, participants);
-                }
-            }
-
-            // Legs from bus_pos into each target + inline short edge labels.
-            for (group.items, dst_cs) |ei, dc| {
-                const e = edges[ei];
-                g.owner = e.element;
-                const dr = rs[e.to];
-                const dst_edge = if (f == 0) dr.x else if (f == 2) dr.x + dr.w - 1 else if (f == 1) dr.y else dr.y + dr.h - 1;
-                const leg_s = (Wire{ .mask = if (hor) 5 else 10, .line = e.line }).glyph();
-                for (@min(bus_pos, dst_edge) + 1..@max(bus_pos, dst_edge)) |m| {
-                    if (hor) g.put(m, dc, leg_s, .edge) else g.put(dc, m, leg_s, .edge);
-                }
-                const tip_m = if (f == 0 or f == 1) dst_edge - 1 else dst_edge + 1;
-                if (e.head.tip(f)) |tip| {
-                    if (hor) g.put(tip_m, dc, tip, .edge) else g.put(dc, tip_m, tip, .edge);
-                }
-                if (e.head == .none) {
-                    const in_joint = joint(nodes[e.to].shape, f ^ 2);
-                    if (hor) g.put(dst_edge, dc, in_joint, .border) else g.put(dc, dst_edge, in_joint, .border);
-                }
-
-                if (e.label.len > 0) {
-                    try pending_labels.append(a, .{ .ei = ei, .bus_pos = bus_pos, .tip_m = tip_m, .dc = dc });
-                }
-            }
-        }
+    for (0..bus.last) |rk| {
+        const bus_pos = bus.busPosForRank(rk);
+        try bus.drawFanInMerges(&g, rk, bus_pos, drawn, &pending_labels);
+        try bus.drawFanOutLinks(&g, rk, bus_pos, drawn, &pending_labels);
     }
 
     var returns = paths.Returns{ .grid = &g };
-    const Caption = struct { ei: usize, x: usize, y: usize, end: usize, embed: bool };
-    var captions: c.List(Caption) = .empty;
-    // 2b. Draw local adjacent vertical returns (lovely-mermaid routeBackAdjacent style)
-    // offset +2 right of center so they sit cleanly beside forward links without taking outer lanes.
-    if (!hor) {
-        for (adj_back_edges.items) |ei| {
-            const e = edges[ei];
-            g.owner = e.element;
-            const sr = rs[e.from];
-            const dr = rs[e.to];
-            const stroke_h = (Wire{ .mask = 5, .line = e.line }).glyph();
-            const stroke_v = (Wire{ .mask = 10, .line = e.line }).glyph();
-            const tx = @min(dr.x + dr.w - 2, dr.centerCross(false) + 2);
-            const bx0 = @min(sr.x + sr.w - 2, sr.centerCross(false) + 2);
-            const bx = if (absDiff(bx0, tx) <= 1 and tx > sr.x and tx + 1 < sr.x + sr.w) tx else bx0;
-            const fy = if (f == 1) sr.y else sr.y + sr.h - 1;
-            const head_row = if (f == 1) dr.y + dr.h else dr.y - 1;
-            const rev_d: usize = f ^ 2;
-
-            const rk_idx = rs[e.to].rank;
-            returns.put(bx, fy, joint(nodes[e.from].shape, rev_d), .border);
-            if (bx == tx) {
-                for (@min(head_row, fy) + 1..@max(head_row, fy)) |py| returns.put(bx, py, stroke_v, .edge);
-            } else {
-                const jog_off: usize = if (rank_gap[rk_idx] >= 4) 2 else 1;
-                const jog_y = if (f == 1) head_row + jog_off else head_row - jog_off;
-                for (@min(jog_y, fy) + 1..@max(jog_y, fy)) |py| returns.put(bx, py, stroke_v, .edge);
-                const lo = @min(bx, tx);
-                const hi = @max(bx, tx);
-                for (lo + 1..hi) |px| returns.put(px, jog_y, stroke_h, .edge);
-                const corner_src = if (f == 1) (if (bx < tx) @as(u8, 3) else 6) else (if (bx < tx) @as(u8, 9) else 12);
-                const corner_dst = if (f == 1) (if (tx < bx) @as(u8, 9) else 12) else (if (tx < bx) @as(u8, 3) else 6);
-                returns.put(bx, jog_y, (Wire{ .mask = corner_src, .line = e.line }).glyph(), .edge);
-                returns.put(tx, jog_y, (Wire{ .mask = corner_dst, .line = e.line }).glyph(), .edge);
-                for (@min(head_row, jog_y) + 1..@max(head_row, jog_y)) |py| returns.put(tx, py, stroke_v, .edge);
-            }
-            if (e.head.tip(rev_d)) |tip| {
-                returns.put(tx, head_row, tip, .edge);
-            } else {
-                returns.put(tx, head_row, stroke_v, .edge);
-                returns.put(tx, if (f == 1) dr.y + dr.h - 1 else dr.y, joint(nodes[e.to].shape, f), .border);
-            }
-            try pending_labels.append(a, .{ .ei = ei, .bus_pos = head_row, .tip_m = head_row, .dc = tx });
-        }
-    }
-
-    // 3. Draw external back-edge lanes cleanly along the bottom (LR/RL) or right (TD/BT).
-    const back_target_used = try a.alloc(bool, nodes.len);
-    @memset(back_target_used, false);
-    for (back_edges.items, 0..) |ei, bi| {
-        const e = edges[ei];
-        g.owner = e.element;
-        const sr = rs[e.from];
-        const dr = rs[e.to];
-        const stroke_h = (Wire{ .mask = 5, .line = e.line }).glyph();
-        const stroke_v = (Wire{ .mask = 10, .line = e.line }).glyph();
-
-        if (hor) {
-            const lane_y = max_y + 1 + bi * lane_step;
-            const sx = sr.x + (sr.w - 1) / 2;
-            const dx = dr.x + (dr.w - 1) / 2;
-            const s_bot = sr.y + sr.h - 1;
-            const d_bot = dr.y + dr.h - 1;
-
-            returns.put(sx, s_bot, joint(nodes[e.from].shape, 1), .border);
-            for (s_bot + 1..lane_y) |py| returns.put(sx, py, stroke_v, .edge);
-            const lo = @min(sx, dx);
-            const hi = @max(sx, dx);
-            for (lo + 1..hi) |px| returns.put(px, lane_y, stroke_h, .edge);
-            returns.put(lo, lane_y, (Wire{ .mask = 9, .line = e.line }).glyph(), .edge);
-            returns.put(hi, lane_y, (Wire{ .mask = 12, .line = e.line }).glyph(), .edge);
-            if (back_target_used[e.to]) {
-                // Merge cleanly into the shared vertical entry rail heading up into target.
-                var py = lane_y - 1;
-                while (py > d_bot) : (py -= 1) {
-                    const cell = g.at(dx, py);
-                    if (cell.role == .edge and (cell.stroke == .east_north or cell.stroke == .heavy_en)) {
-                        for (d_bot + @as(usize, @intFromBool(e.head != .none))..py + 1) |row| try g.at(dx, row).owners.add(ctx.work.a, e.element);
-                        returns.put(dx, py, "├", .edge);
-                        break;
-                    }
-                    if (cell.role == .edge and (cell.stroke == .north_west or cell.stroke == .heavy_nw)) {
-                        for (d_bot + @as(usize, @intFromBool(e.head != .none))..py + 1) |row| try g.at(dx, row).owners.add(ctx.work.a, e.element);
-                        returns.put(dx, py, "┤", .edge);
-                        break;
-                    }
-                    returns.put(dx, py, stroke_v, .edge);
-                }
-            } else {
-                back_target_used[e.to] = true;
-                for (d_bot + 1 + @as(usize, @intFromBool(e.head != .none))..lane_y) |py| returns.put(dx, py, stroke_v, .edge);
-                if (e.head.tip(3)) |tip| {
-                    returns.put(dx, d_bot + 1, tip, .edge);
-                } else {
-                    returns.put(dx, d_bot, joint(nodes[e.to].shape, 1), .border);
-                }
-            }
-            if (e.label.len > 0) try captions.append(a, .{ .ei = ei, .x = lo + 1, .y = lane_y, .end = hi, .embed = true });
-        } else {
-            const lane_x = max_x + 1 + bi * lane_step;
-            const sy = sr.y + (sr.h - 1) / 2;
-            const dy = dr.y + (dr.h - 1) / 2;
-            const s_right = sr.x + sr.w - 1;
-            const d_right = dr.x + dr.w - 1;
-
-            returns.put(s_right, sy, joint(nodes[e.from].shape, 0), .border);
-            for (s_right + 1..lane_x) |px| returns.put(px, sy, stroke_h, .edge);
-            const lo = @min(sy, dy);
-            const hi = @max(sy, dy);
-            for (lo + 1..hi) |py| returns.put(lane_x, py, stroke_v, .edge);
-            returns.put(lane_x, lo, (Wire{ .mask = 6, .line = e.line }).glyph(), .edge);
-            returns.put(lane_x, hi, (Wire{ .mask = 12, .line = e.line }).glyph(), .edge);
-
-            if (back_target_used[e.to]) {
-                // Merge cleanly into the shared horizontal entry rail heading left into target.
-                var px = lane_x - 1;
-                while (px > d_right) : (px -= 1) {
-                    const cell = g.at(px, dy);
-                    if (cell.role == .edge and (cell.stroke == .south_west or cell.stroke == .heavy_sw)) {
-                        for (d_right + @as(usize, @intFromBool(e.head != .none))..px + 1) |col| try g.at(col, dy).owners.add(ctx.work.a, e.element);
-                        returns.put(px, dy, "┬", .edge);
-                        break;
-                    }
-                    if (cell.role == .edge and (cell.stroke == .north_west or cell.stroke == .heavy_nw)) {
-                        for (d_right + @as(usize, @intFromBool(e.head != .none))..px + 1) |col| try g.at(col, dy).owners.add(ctx.work.a, e.element);
-                        returns.put(px, dy, "┴", .edge);
-                        break;
-                    }
-                    returns.put(px, dy, stroke_h, .edge);
-                }
-            } else {
-                back_target_used[e.to] = true;
-                for (d_right + 1 + @as(usize, @intFromBool(e.head != .none))..lane_x) |px| returns.put(px, dy, stroke_h, .edge);
-                if (e.head.tip(2)) |tip| {
-                    returns.put(d_right + 1, dy, tip, .edge);
-                } else {
-                    returns.put(d_right, dy, joint(nodes[e.to].shape, 0), .border);
-                }
-            }
-
-            if (e.label.len > 0 and dy > 0) try captions.append(a, .{ .ei = ei, .x = d_right + 2, .y = dy - 1, .end = lane_x, .embed = false });
-        }
-    }
+    var captions: c.List(BusCaption) = .empty;
+    try bus.drawAdjReturns(&g, &returns, &pending_labels);
+    try bus.drawBackEdges(&g, &returns, &captions, lane_step);
     if (returns.conflict) return null;
-    for (captions.items) |cap| {
-        g.owner = edges[cap.ei].element;
-        const text = edges[cap.ei].label;
-        const lw = paths.inlineWidth(text);
-        if (lw == 0) continue;
-        const len = cap.end -| cap.x;
-        if (cap.embed) {
-            if (len >= lw + 3) inlined[cap.ei] = paths.embed(&g, cap.x + (len - lw - 2) / 2, cap.y, text, lw, null);
-        } else {
-            const x = cap.x + (len -| lw) / 2;
-            if (x + lw > g.w) continue;
-            for (x -| 1..@min(g.w, x + lw + 1)) |px| {
-                if (g.at(px, cap.y).role != .none) break;
-            } else {
-                g.write(x, cap.y, text, .edgeLabel);
-                inlined[cap.ei] = true;
-            }
-        }
-    }
 
-    // 4. Place deferred inline labels for forward edges after all wires and arrows are drawn.
-    for (pending_labels.items) |pl| {
-        const e = edges[pl.ei];
-        g.owner = e.element;
-        const lbl = e.label;
-        if (hor) {
-            const lw = paths.inlineWidth(lbl);
-            if (lw == 0) continue;
-            const seg_lo = @min(pl.bus_pos, pl.tip_m) + 1;
-            const seg_hi = @max(pl.bus_pos, pl.tip_m);
-            const bias: usize = @intFromBool(pl.bus_pos < pl.tip_m);
-            const cand_x = if (seg_hi > seg_lo + lw)
-                seg_lo + (seg_hi - seg_lo - lw + bias) / 2
-            else
-                (if (f == 0) pl.bus_pos + 1 else pl.tip_m + 1);
-            if (pl.dc > 0 and cand_x + lw <= g.w) {
-                var clear = true;
-                for (cand_x..cand_x + lw) |x| {
-                    if (g.at(x, pl.dc - 1).role != .none) {
-                        clear = false;
-                        break;
-                    }
-                }
-                if (clear and cand_x > 0) {
-                    const left_role = g.at(cand_x - 1, pl.dc - 1).role;
-                    if (left_role == .edge or left_role == .edgeLabel or left_role == .text) clear = false;
-                }
-                if (clear and cand_x + lw < g.w) {
-                    const right_role = g.at(cand_x + lw, pl.dc - 1).role;
-                    if (right_role == .edge or right_role == .edgeLabel or right_role == .text) clear = false;
-                }
-                if (clear) {
-                    g.write(cand_x, pl.dc - 1, lbl, .edgeLabel);
-                    inlined[pl.ei] = true;
-                }
-            }
-        } else {
-            inlined[pl.ei] = paths.besidePort(&g, pl.dc, pl.tip_m, e);
-        }
-    }
-
-    return try finishPaths(ctx, g, nodes, edges, inlined, false);
+    bus.placeCaptions(&g, captions.items, inlined);
+    bus.placePendingLabels(&g, pending_labels.items, inlined);
+    return try finishPaths(ctx, g, bus.nodes, bus.edges, inlined, false);
 }
 
 fn finishPaths(ctx: *c.Ctx, g: Grid, nodes: []const Node, edges: []const Edge, inlined: []const bool, flush: bool) !Grid {
@@ -1529,12 +1682,6 @@ fn finishPaths(ctx: *c.Ctx, g: Grid, nodes: []const Node, edges: []const Edge, i
         try legends.add(ctx.a, e, nodes, .{ e.from, e.to }, false);
     };
     return legends.finish(ctx, try g.crop(ctx.cols, flush));
-}
-
-fn mergeLineStyle(a: Line, b: Line) Line {
-    if (a == .thick or b == .thick) return .thick;
-    if (a == .solid or b == .solid) return .solid;
-    return .dotted;
 }
 
 pub fn relaxCrossPositions(

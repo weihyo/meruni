@@ -14,7 +14,7 @@ const usage =
     \\  --rows <N>              Maximum output height in terminal rows
     \\  --max-input-bytes <N>   Override input byte budget
     \\  --max-cells <N>         Override canvas cell budget
-    \\  --ansi                  Emit ANSI 16-color SGR output (same as --color=always)
+    \\  --ansi[=truecolor]      Emit ANSI SGR output (16-color, or 24-bit with =truecolor)
     \\  --color <MODE>          Color mode: never (default), auto, always, truecolor
     \\  --json                  Emit protocol v2 JSON instead of plain text
     \\  -V, --version           Show version and exit
@@ -43,11 +43,14 @@ fn writeLine(io: std.Io, file: std.Io.File, bytes: Str) !void {
 }
 
 fn readBounded(a: std.mem.Allocator, io: std.Io, file: std.Io.File, max_bytes: usize) !Str {
-    const buf = try a.alloc(u8, max_bytes);
+    var buf: std.ArrayList(u8) = .empty;
     var io_buf: [4096]u8 = undefined;
     var reader = file.readerStreaming(io, &io_buf);
-    const n = try reader.interface.readSliceShort(buf);
-    return buf[0..n];
+    reader.interface.appendRemaining(a, &buf, .limited(max_bytes)) catch |err| switch (err) {
+        error.StreamTooLong => return buf.items,
+        else => return err,
+    };
+    return buf.items;
 }
 
 fn readInput(a: std.mem.Allocator, io: std.Io, path: ?Str, max_input_bytes: usize) !Str {

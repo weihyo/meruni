@@ -53,7 +53,7 @@ pub fn oneOf(s: Str, opts: Str) bool {
 pub fn id(s: Str) bool {
     if (s.len == 0) return false;
     for (s) |b| if (b < 128 and !std.ascii.isAlphanumeric(b) and b != '_' and b != '-' and b != '.') return false;
-    return true;
+    return width(s) > 0;
 }
 pub fn escaped(s: Str, i: usize) bool {
     var start = i;
@@ -251,7 +251,7 @@ pub const Heading = struct {
 
     pub fn set(self: *Heading, parser: *Parser, raw: Str) !void {
         self.text = try label(parser.a, raw);
-        if (self.text.len == 0) return bad;
+        if (width(self.text) == 0) return bad;
         if (self.element == .none) {
             self.element = try parser.index.add(.heading, "title", raw);
         } else try parser.index.reference(self.element, raw);

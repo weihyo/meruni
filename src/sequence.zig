@@ -256,6 +256,7 @@ const Chart = struct {
                     it.kind = if (c.ieq(side, "left")) .left else .right;
                 }
                 it.text = try c.decode(self.a, msg);
+                if (width(it.text) == 0) return bad;
             } else if (c.oneOf(cmd, "loop alt opt par critical break rect box end else and option")) {
                 if (c.ieq(cmd, "end")) {
                     if (rest.len != 0) return bad;
@@ -300,6 +301,7 @@ const Chart = struct {
                     }
                 } else return bad;
                 it.text = try c.decode(self.a, msg);
+                if (it.text.len != 0 and width(it.text) == 0) return bad;
                 if (auto) {
                     it.text = trim(try c.fmt(self.a, "{d}. {s}", .{ next_num, it.text }));
                     next_num = std.math.add(usize, next_num, step) catch return bad;
