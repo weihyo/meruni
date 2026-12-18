@@ -86,6 +86,7 @@ fn parseNode(ctx: *c.Parser, g: *Graph, s: *Str) !usize {
     const len = endId(s.*);
     if (len == 0) return bad;
     const id = s.*[0..len];
+    if (width(id) == 0) return bad;
     s.* = trim(s.*[len..]);
     var n = Node{ .id = id, .name = id };
     if (starts(s.*, "@{")) {
@@ -184,7 +185,7 @@ fn statement(ctx: *c.Parser, g: *Graph, input: Str) !void {
         if (e.line != .invisible and starts(s, "|")) {
             s = s[1..];
             e.label = try c.label(ctx.a, try until(&s, "|"));
-            if (e.label.len == 0) return bad;
+            if (width(e.label) == 0) return bad;
         } else if (e.line != .invisible and e.head == .none and inlineTextPrefix(old)) {
             var quote = false;
             for (s, 0..) |b, i| {
@@ -195,6 +196,7 @@ fn statement(ctx: *c.Parser, g: *Graph, input: Str) !void {
                 if (op.line != e.line) continue;
                 e.head = op.head;
                 e.label = try c.label(ctx.a, s[0..i]);
+                if (e.label.len != 0 and width(e.label) == 0) return bad;
                 s = tail;
                 break;
             }
@@ -300,6 +302,12 @@ fn simple(ctx: *Ctx, g: Graph) !?Grid {
     return art;
 }
 const Scope = rt.Scope;
+
+fn hasLabelSegment(list: Str, item: Str) bool {
+    var it = std.mem.splitSequence(u8, list, " / ");
+    while (it.next()) |seg| if (eq(seg, item)) return true;
+    return false;
+}
 
 fn namedEdge(scopes: []Scope, key: Str) !?*rt.Edge {
     var found: ?*rt.Edge = null;
@@ -510,7 +518,7 @@ fn collapseScopes(ctx: *c.Parser, scopes: []Scope, collapsed_flags: []const bool
                     if (edge.label.len != 0) {
                         if (prev.label.len == 0) {
                             prev.label = edge.label;
-                        } else if (!eq(prev.label, edge.label) and c.find(prev.label, edge.label) == null) {
+                        } else if (!hasLabelSegment(prev.label, edge.label)) {
                             prev.label = try c.fmt(a, "{s} / {s}", .{ prev.label, edge.label });
                         }
                     }

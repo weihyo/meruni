@@ -109,12 +109,23 @@ layout.close();
 assert.equal(layout.render().error.code, 'invalid_argument');
 assert.equal(frame.styles[0].href, '/left');
 for (const options of [{ rows: NaN }, { rows: -1 }, { columns: 2 ** 32 }, { columns: 1.25 },
-  { rows: Infinity }, { cols: 20 }, { limits: { typo: 1 } }, { palette: 'bogus' }, { useClassColors: 1 }]) {
+  { rows: Infinity }, { cols: 20 }, { typo: undefined }, { columns: null }, { limits: null },
+  { limits: { typo: 1 } }, { limits: { typo: undefined } }, { palette: 'bogus' }, { useClassColors: 1 }]) {
   assert.equal(render(sample, options).error.code, 'invalid_argument');
+}
+for (const options of [
+  { columns: undefined },
+  { rows: undefined },
+  { limits: undefined },
+  { limits: { max_cells: undefined } },
+  { palette: undefined, useClassColors: undefined },
+]) {
+  assert.deepEqual(render(sample, options), frame);
 }
 assert.equal(render(sample, { columns: 0 }).error.columns, 0);
 assert.equal(render(sample, { rows: 0 }).error.rows, 0);
 assert.equal(parse(sample, { columns: 10 }).error.code, 'invalid_argument');
+assert.equal(parse(sample, { columns: undefined }).error.code, 'invalid_argument');
 const receiver = parse(sample);
 assert.equal(receiver.layout.call({}, {}).error.code, 'invalid_argument');
 const closed = receiver.layout({ get columns() { receiver.close(); return 80; } });
@@ -155,11 +166,14 @@ assert.equal(explicitStdin.status, 0);
 assert.equal(explicitStdin.stdout, plain.stdout);
 
 const stripAnsi = s => s.replace(/\x1b\[[0-9;]*m/g, '');
-for (const flags of [['--ansi'], ['--color', 'always'], ['--color=truecolor']]) {
+for (const flags of [['--ansi'], ['--ansi=truecolor'], ['--color', 'always'], ['--color=truecolor']]) {
   const colored = run(request, '--columns=26', ...flags);
   assert.equal(colored.status, 0, flags.join(' '));
   assert.equal(colored.stderr, '', flags.join(' '));
   assert.ok(colored.stdout.includes('\x1b['), flags.join(' '));
+  if (flags.includes('--ansi=truecolor') || flags.includes('--color=truecolor')) {
+    assert.ok(colored.stdout.includes('\x1b[38;2;'), flags.join(' '));
+  }
   assert.equal(stripAnsi(colored.stdout), plain.stdout, flags.join(' '));
 }
 for (const flags of [['--color=never'], ['--color=auto']]) {
@@ -187,7 +201,7 @@ for (const flag of ['--help', '-h']) {
 for (const args of [
   ['--columns'], ['--columns', '-1'], ['--columns=-1'], ['--max-input-bytes'],
   ['--max-input-bytes=-1'], ['--max-cells', 'bad'], ['--color'], ['--color=bad'],
-  ['--json', '--ansi'], ['--json', '--color=always'], ['--unknown'], ['a.mmd', 'b.mmd'],
+  ['--json', '--ansi'], ['--json', '--ansi=truecolor'], ['--json', '--color=always'], ['--unknown'], ['a.mmd', 'b.mmd'],
 ]) {
   const bad = run(undefined, ...args);
   assert.equal(bad.status, 2);
@@ -203,6 +217,9 @@ assert.match(tooNarrow.stderr, /^no_fit: /);
 const largeCli = run('flowchart LR\nA --> B\n%% ' + 'x'.repeat(4200), '--max-input-bytes', '5000', '--json');
 assert.equal(largeCli.status, 0);
 assert.equal(JSON.parse(largeCli.stdout).frame.width, 17);
+const hugeBudgetCli = run('flowchart LR\nA --> B\n', '--max-input-bytes', '18446744073709551615', '--json');
+assert.equal(hugeBudgetCli.status, 0);
+assert.equal(JSON.parse(hugeBudgetCli.stdout).frame.width, 17);
 const tinyCells = run(request, '--max-cells=4', '--json');
 assert.equal(tinyCells.status, 2);
 assert.equal(JSON.parse(tinyCells.stdout).error.code, 'limit_exceeded');

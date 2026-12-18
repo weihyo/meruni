@@ -92,6 +92,10 @@ pub const Args = struct {
     palette: ?m.ansi.Palette = null,
     colors: bool = true,
 
+    pub fn hasAxis(self: Args, key: Str) bool {
+        return self.op.viewport() and (std.mem.eql(u8, key, "columns") or std.mem.eql(u8, key, "rows"));
+    }
+
     pub fn axis(self: *Args, key: Str, n: f64) bool {
         if (!self.op.viewport()) return false;
         const i = columns(n) orelse return false;
@@ -106,6 +110,13 @@ pub fn columns(n: f64) ?usize {
 }
 
 pub const LimitStatus = enum { ok, unknown, invalid };
+
+pub fn hasLimit(name: Str) bool {
+    inline for (@typeInfo(m.Limits).@"struct".field_names) |field_name| {
+        if (std.mem.eql(u8, name, field_name)) return true;
+    }
+    return false;
+}
 
 pub fn setLimit(limits: *m.Limits, name: Str, n: f64) LimitStatus {
     const value = columns(n) orelse return .invalid;

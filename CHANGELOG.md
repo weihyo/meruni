@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Bug fixes
+
+- CLI input loading now streams incrementally up to `max_input_bytes + 1` instead of pre-allocating the full configured byte budget, preventing memory amplification and integer overflow panics on large `--max-input-bytes` overrides.
+- Collapsed flowchart subgraphs now deduplicate aggregated edge labels by `" / "`-delimited segments instead of raw substring matching, preserving labels that occur as substrings of another label.
+- Cross-subgraph flowchart routing no longer attempts shared fan-out ports on edges with tail markers, avoiding wasted candidate retries and unintended layout fallback on unrelated subgraphs.
+- Vertical bus flowchart layouts now reserve extra width only for actual inline edge labels instead of unconditionally padding by 24 columns, avoiding premature `max_cells` fallback on unlabeled diagrams.
+- Parsers now reject whitespace-only class notes and zero-width-only identifiers, titles, notes, and labels instead of emitting empty lines, empty boxes, or dangling legends.
+- Node-API option objects now treat explicit `undefined` values for recognized optional keys as omitted, matching the TypeScript declarations.
+
 ## [0.1.1]
 
 Neovim plugins can now download just the LuaJIT module. Windows x86-64 joins macOS and Linux (glibc) as a supported target for this module. No LuaRocks, compiler or separate Lua installation is required.

@@ -213,17 +213,28 @@ fn options(h: *Host, v: Value, args: *bridge.Args, comptime limits: bool) !bool 
         const name = try smallString(h, k, &buf) orelse return false;
         var val: Value = null;
         try check(napi_get_property(h.env, v, k, &val));
+        const val_kind = try h.kind(val);
         if (limits) {
+            if (val_kind == napi_undefined) {
+                if (!bridge.hasLimit(name)) return false;
+                continue;
+            }
             if (bridge.setLimit(&args.run.limits, name, try numeric(h, val) orelse return false) != .ok) return false;
         } else if (std.mem.eql(u8, name, "limits")) {
+            if (val_kind == napi_undefined) continue;
             if (!try options(h, val, args, true)) return false;
         } else if (args.op.paints() and std.mem.eql(u8, name, "palette")) {
+            if (val_kind == napi_undefined) continue;
             var pal: [16]u8 = undefined;
             args.palette = bridge.parsePalette(try smallString(h, val, &pal) orelse return false) orelse return false;
         } else if (args.op.paints() and std.mem.eql(u8, name, "useClassColors")) {
-            if (try h.kind(val) != napi_boolean) return false;
+            if (val_kind == napi_undefined) continue;
+            if (val_kind != napi_boolean) return false;
             try check(napi_get_value_bool(h.env, val, &args.colors));
-        } else if (!args.axis(name, try numeric(h, val) orelse return false)) return false;
+        } else if (args.hasAxis(name)) {
+            if (val_kind == napi_undefined) continue;
+            if (!args.axis(name, try numeric(h, val) orelse return false)) return false;
+        } else return false;
     }
     return true;
 }

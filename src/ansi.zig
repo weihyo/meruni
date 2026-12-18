@@ -14,7 +14,7 @@ pub const Palette = enum {
 
 pub const Options = struct {
     palette: Palette = .standard,
-    /// Apply validated `#rgb` / `#rrggbb` `stroke` and `color` rules from the frame.
+    /// Apply validated hex (`#rgb`, `#rrggbb`) and named `stroke` and `color` rules from the frame.
     use_class_colors: bool = true,
 };
 

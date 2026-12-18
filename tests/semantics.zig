@@ -658,3 +658,53 @@ test "gantt, xychart-beta, multi-line accDescr, sequence autonumber step/off, an
     const bt_text = try std.mem.join(a, "\n", bt.lines);
     try t.expect(std.mem.find(u8, bt_text, "init").? < std.mem.find(u8, bt_text, "done").?);
 }
+
+test "collapsed labels keep substrings, bidirectional fanout stays budgeted, and unlabeled vertical bus avoids phantom cell padding" {
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+
+    const collapsed = try check.picture(a,
+        \\flowchart LR
+        \\  C
+        \\  subgraph S [Svc]
+        \\    A
+        \\    B
+        \\    D
+        \\  end
+        \\  A -->|read_write| C
+        \\  B -->|read| C
+        \\  D -->|read| C
+        \\  S@{ view: collapsed }
+    , .{});
+    defer collapsed.release();
+    const collapsed_text = try std.mem.join(a, "\n", collapsed.lines);
+    try t.expect(std.mem.find(u8, collapsed_text, "read_write / read") != null);
+    try t.expect(std.mem.find(u8, collapsed_text, "read / read") == null);
+
+    const bidir_src =
+        \\flowchart LR
+        \\  subgraph S1
+        \\    A <--> B
+        \\    A <--> C
+        \\  end
+        \\  subgraph S2
+        \\    D --> E
+        \\    D --> F
+        \\  end
+        \\  B --> D
+    ;
+    const bidir = try check.picture(a, bidir_src, .{ .limits = .{ .max_candidates = 3 } });
+    defer bidir.release();
+    const bidir_text = try std.mem.join(a, "\n", bidir.lines);
+    try t.expect(std.mem.find(u8, bidir_text, "│ D ├─┤") != null);
+
+    const bus_src = "flowchart TD\nA --> B\nA --> C";
+    const natural = try check.picture(a, bus_src, .{});
+    defer natural.release();
+    const tight = try check.picture(a, bus_src, .{ .limits = .{ .max_cells = 250 } });
+    defer tight.release();
+    try t.expectEqual(natural.width, tight.width);
+    try t.expectEqual(natural.lines.len, tight.lines.len);
+    try check.reject(.no_fit, bus_src, .{ .columns = 3, .limits = .{ .max_cells = 250 } });
+}

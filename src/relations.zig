@@ -28,7 +28,8 @@ const Entity = struct {
     fn member(self: *Entity, a: c.Alloc, s: Str, er: bool, max_members: usize) !void {
         if (s.len == 0 or c.any(s, "{}") != null) return bad;
         if (er) {
-            const raw = trim(s[0 .. c.find(s, "\"") orelse s.len]);
+            const quote_idx = c.find(s, "\"") orelse s.len;
+            const raw = trim(s[0..quote_idx]);
             const typ, const rest = c.word(raw);
             const key, const tags = c.word(rest);
             if (typ.len == 0 or !c.id(key)) return bad;
@@ -51,7 +52,7 @@ const Entity = struct {
                 }
                 break :blk try c.decode(a, out.items);
             } else try c.decode(a, raw);
-            const suffix = trim(s[raw.len..]);
+            const suffix = trim(s[quote_idx..]);
             if (suffix.len > 0 and (suffix.len < 2 or !c.ends(suffix, "\"") or c.find(c.unquote(suffix), "\"") != null)) return bad;
             try self.fields.append(a, if (suffix.len == 0) clean_raw else try c.fmt(a, "{s} \"{s}\"", .{ clean_raw, try c.label(a, suffix) }));
         } else if (starts(s, "<<") and c.ends(s, ">>")) {
@@ -570,6 +571,7 @@ const Builder = struct {
                     if (!starts(body, "\"") or !c.ends(body, "\"") or body.len < 3) return bad;
 
                     const text = try c.label(self.a, body);
+                    if (width(text) == 0) return bad;
                     if (target) |i| {
                         try ctx.index.reference(self.nodes.items[i].element, s);
                         try self.nodes.items[i].notes.append(self.a, text);

@@ -27,6 +27,8 @@ test "reject invalid input: classDiagram" {
     try reject(.invalid_syntax, "classDiagram\nclass A\n}", null);
     try reject(.invalid_syntax, "classDiagram\nnamespace Models {\nclass A", null);
     try reject(.invalid_syntax, "classDiagram\nnamespace {\nclass A\n}", null);
+    try reject(.invalid_syntax, "classDiagram\nclass A\nnote \" \"", null);
+    try reject(.invalid_syntax, "classDiagram\nclass A\nnote for A \" \"", null);
 }
 
 test "reject invalid input: erDiagram" {
@@ -159,6 +161,12 @@ test "reject invalid input: identities, edge attributes and decoded participant 
         "xychart-beta\nbar [1, NaN]",
         "classDiagram; class Box~T~; Box~U~ --> Store",
         "erDiagram; subgraph Group; A",
+        "flowchart LR\nA -->|\u{200b}| B",
+        "flowchart LR\n\u{200b} --> B",
+        "stateDiagram-v2\n\u{200b} --> B",
+        "sequenceDiagram\nA->>B: \u{200b}",
+        "sequenceDiagram\nNote over A:  ",
+        "pie title \u{200b}\n\"A\" : 1",
     }) |s| try reject(.invalid_syntax, s, null);
     try reject(.unresolved_reference, "flowchart LR; A --> B; unknown@{step:1}", null);
     try reject(.unresolved_reference, "flowchart LR; A --> B; linkStyle 0,1 stroke:red", null);

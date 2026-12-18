@@ -1436,7 +1436,6 @@ fn assignEdgeDirs(p: Plan, use_geometric: bool, allow_shared: bool) void {
             var out_ok = true;
             var in_ok = true;
             var out_line: ?rt.Line = null;
-            var out_tail: ?rt.Head = null;
             var out_same_scope: ?bool = null;
             var in_line: ?rt.Line = null;
             var in_head: ?rt.Head = null;
@@ -1444,13 +1443,12 @@ fn assignEdgeDirs(p: Plan, use_geometric: bool, allow_shared: bool) void {
             for (p.edges) |e| {
                 if (e.ends[0] == bi and e.dirs[0] == d) {
                     n_out += 1;
-                    if (e.src.style != null) out_ok = false;
+                    if (e.src.style != null or e.src.tail != .none) out_ok = false;
                     const goes_up = !p.ancestor(b.parent, p.boxes[e.ends[1]].parent);
                     if (out_line == null) {
                         out_line = e.src.line;
-                        out_tail = e.src.tail;
                         out_same_scope = !goes_up;
-                    } else if (out_line.? != e.src.line or out_tail.? != e.src.tail or out_same_scope.? != !goes_up) {
+                    } else if (out_line.? != e.src.line or out_same_scope.? != !goes_up) {
                         out_ok = false;
                     }
                     // Allow fanout sharing when edges stay in b.parent or branch down into child scopes
