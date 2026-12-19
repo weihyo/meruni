@@ -22,7 +22,16 @@ Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes
 - Run checks and fixes separately. Review diffs after formatting or hook fixes. Do not stage files automatically.
 - Acceptance tests must never overwrite baseline snapshots in `fixtures/`. Update snapshots and the gallery only after approval of contract or layout changes. Use old snapshots for offline comparisons only. Do not maintain legacy protocols in the core or bindings.
 - Match verification to the change. Report actual results, unverified items (such as missing Lua 5.4 hosts or platforms not run natively), and environment limits.
-- Follow [contribution-flow](.agents/skills/contribution-flow/SKILL.md) for branches, changelog updates, commits, PRs, pre-merge squash-rebase, and merge authorization.
+
+## Contributions
+
+For any change intended for commit, read [contribution-flow](.agents/skills/contribution-flow/SKILL.md) before starting. Keep the [pinned copy](.agents/contribution-flow.lock.json) unchanged between upgrades. Put project rules here.
+
+- Target `main` by default. Write commits and PRs in English. Issues are optional. When one applies, reuse it and include `Closes #<issue>` in the commit and [PR template](.github/PULL_REQUEST_TEMPLATE.md).
+- For documentation alone, run `hk check --all`. Otherwise run the [local checks](#project-guide) for formatting, core tests, full cross-interface acceptance (`make verify` is equivalent) and repository files (`make check`).
+- For layout or gallery inputs, run `make measure` and, with approval to regenerate the gallery, `python3 scripts/build-gallery.py` followed by `git diff --exit-code docs/gallery.md preview.html`. Report any pending approval. Run `make typecheck` for changes to `examples/meruni-native.d.cts` or `examples/demo.cts` and `./scripts/check-zig-package.sh` for Zig package exports.
+- Compare the Zig API, C ABI, Node-API and Lua bindings, CLI flags, output, exit codes and JSON protocol, Mermaid syntax, layouts, diagnostics, resource limits and release archives against the latest release for [the changelog](CHANGELOG.md). Include ABI and protocol migrations. At release, move entries from `## Unreleased` to `## [X.Y.Z]` for `scripts/package-release.py`.
+- Before merge, require all six [CI](.github/workflows/ci.yml) jobs: Verify on Ubuntu and macOS, Windows CLI/C ABI/Neovim verification and cross-compilation for x86_64 Linux, aarch64 Linux and x86_64 Windows.
 
 ## Project constraints
 
