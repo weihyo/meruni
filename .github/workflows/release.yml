@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   package:
     name: Build archives, LuaJIT modules, checksums and release notes
@@ -19,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
         with:
-          cache-key: release
+          use-cache: false
 
       - name: Build release directory
         shell: bash
@@ -49,6 +53,7 @@ jobs:
     needs: verify
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
