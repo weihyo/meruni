@@ -31,7 +31,7 @@ For any change intended for commit, read [contribution-flow](.agents/skills/cont
 - For documentation alone, run `hk check --all`. Otherwise run the [local checks](#project-guide) for formatting, core tests, full cross-interface acceptance (`make verify` is equivalent) and repository files (`make check`).
 - For layout or gallery inputs, run `make measure` and, with approval to regenerate the gallery, `python3 scripts/build-gallery.py` followed by `git diff --exit-code docs/gallery.md preview.html`. Report any pending approval. Run `make typecheck` for changes to `examples/meruni-native.d.cts` or `examples/demo.cts` and `./scripts/check-zig-package.sh` for Zig package exports.
 - Compare the Zig API, C ABI, Node-API and Lua bindings, CLI flags, output, exit codes and JSON protocol, Mermaid syntax, layouts, diagnostics, resource limits and release archives against the latest release for [the changelog](CHANGELOG.md). Include ABI and protocol migrations. At release, move entries from `## Unreleased` to `## [X.Y.Z]` for `scripts/package-release.py`.
-- Before merge, require all six [CI](.github/workflows/ci.yml) jobs: Verify on Ubuntu and macOS, Windows CLI/C ABI/Neovim verification and cross-compilation for x86_64 Linux, aarch64 Linux and x86_64 Windows.
+- Before merge, require every [CI](.github/workflows/ci.yml) job to pass on the latest PR head, including `Lint GitHub Actions`, verification on Ubuntu and macOS, Windows CLI/C ABI/Neovim verification and the full cross-compilation matrix.
 
 ## Project constraints
 
