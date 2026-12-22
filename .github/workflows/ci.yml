@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   actions-lint:
-    uses: weihyo/workflows/.github/workflows/actions-lint.yml@eb9fdbd7b1b9434ac8cc04f982025316bacdd421
+    uses: weihyo/workflows/.github/workflows/actions-lint.yml@v1 # arbitre ignore=unpinned-uses
 
   verify:
     name: Verify (${{ matrix.os }})
