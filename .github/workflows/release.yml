@@ -46,7 +46,7 @@ jobs:
     needs: package
     uses: ./.github/workflows/ci.yml
     with:
-      release_artifact: release-dist
+      release-artifact: release-dist
 
   publish:
     name: Publish GitHub Release
