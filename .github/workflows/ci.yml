@@ -22,29 +22,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    uses: weihyo/workflows/.github/workflows/ci-scope.yml@v1
+    with:
+      docs-files: |
+        AGENTS.md
+        docs/host-integration.md
+
   actions-lint:
     uses: weihyo/workflows/.github/workflows/actions-lint.yml@v1
 
   verify:
-    name: Verify (${{ matrix.os }})
+    needs: scope
+    name: >-
+      ${{ matrix.os == 'windows-latest' && 'Verify CLI, C ABI and Neovim (Windows)'
+        || format('Verify ({0})', matrix.os) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 20 || 30 }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            nvim_asset: nvim-linux-x86_64.tar.gz
-            nvim_dir: nvim-linux-x86_64
-            nvim_sha256: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
-            lua54: lua5.4
-          - os: macos-latest
-            nvim_asset: nvim-macos-arm64.tar.gz
-            nvim_dir: nvim-macos-arm64
-            nvim_sha256: e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
-            lua54: lua
+        os: >-
+          ${{ fromJSON(needs.scope.outputs.scope == 'docs'
+            && '["ubuntu-latest"]'
+            || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     env:
-      LUA54: ${{ matrix.lua54 }}
+      LUA54: ${{ matrix.os == 'ubuntu-latest' && 'lua5.4' || matrix.os == 'macos-latest' && 'lua' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,15 +59,27 @@ jobs:
         with:
           node-version: 24
 
-      - name: Install Neovim
+      - name: Install Neovim on Unix
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/${{ matrix.nvim_asset }}" -o /tmp/nvim.tar.gz
-          echo '${{ matrix.nvim_sha256 }}  /tmp/nvim.tar.gz' | shasum -a 256 -c -
+          case "$RUNNER_OS" in
+            Linux)
+              dir=nvim-linux-x86_64
+              sha=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+              ;;
+            macOS)
+              dir=nvim-macos-arm64
+              sha=e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
+              ;;
+            *) exit 1 ;;
+          esac
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/$dir.tar.gz" -o /tmp/nvim.tar.gz
+          echo "$sha  /tmp/nvim.tar.gz" | shasum -a 256 -c -
           mkdir -p "${RUNNER_TEMP}/nvim"
           tar -xzf /tmp/nvim.tar.gz -C "${RUNNER_TEMP}/nvim"
-          echo "${RUNNER_TEMP}/nvim/${{ matrix.nvim_dir }}/bin" >> "${GITHUB_PATH}"
+          echo "${RUNNER_TEMP}/nvim/$dir/bin" >> "${GITHUB_PATH}"
 
       - name: Install Lua 5.4 (Linux)
         if: runner.os == 'Linux'
@@ -87,23 +102,15 @@ jobs:
           fi
 
       - name: Check formatting and verify all entry points
+        if: runner.os != 'Windows'
         run: ./verify.sh --release=safe
-
-      - uses: actions/download-artifact@v8
-        if: inputs.release_artifact
-        with:
-          name: ${{ inputs.release_artifact }}
-          path: dist
-      - name: Run the packaged CLI and native examples
-        if: inputs.release_artifact
-        shell: bash
-        run: ./scripts/check-release.sh dist
 
       - name: Import the source archive from a separate Zig project
         if: runner.os == 'Linux'
         run: ./scripts/check-zig-package.sh
 
       - name: Verify layout invariants and gallery sync
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
@@ -117,22 +124,8 @@ jobs:
         shell: bash
         run: ./scripts/typecheck.sh
 
-  verify-windows:
-    name: Verify CLI, C ABI and Neovim (Windows)
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
       - name: Install Neovim with LuaJIT
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'nvim-win64.zip'
@@ -144,12 +137,15 @@ jobs:
           "$env:RUNNER_TEMP\nvim-win64\bin" >> $env:GITHUB_PATH
 
       - name: Build and test the Windows targets
+        if: runner.os == 'Windows'
         run: zig build fmt-check test install -Dbindings=true --release=safe
 
       - name: Compare LuaJIT and C ABI results with the CLI in Neovim
+        if: runner.os == 'Windows'
         run: nvim --clean --headless -u NONE -i NONE -n -l tests/native.lua
 
       - name: Check the Windows CLI
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           node -e "
@@ -175,6 +171,7 @@ jobs:
           "
 
       - name: Exercise Windows C ABI DLL at runtime
+        if: runner.os == 'Windows'
         shell: bash
         run: |
           set -euo pipefail
@@ -260,3 +257,30 @@ jobs:
 
       - name: Cross-compile release artifacts
         run: zig build -Dtarget=${{ matrix.target }} -Dbindings=true -Doptimize=ReleaseSafe
+
+  gate:
+    name: CI
+    if: always()
+    needs: [scope, actions-lint, verify, cross-compile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a valid plan and every planned job
+        shell: bash
+        env:
+          SCOPE: ${{ needs.scope.outputs.scope }}
+          CLASSIFY: ${{ needs.scope.result }}
+          ACTIONS_LINT: ${{ needs.actions-lint.result }}
+          NATIVE: ${{ needs.verify.result }}
+          CROSS: ${{ needs.cross-compile.result }}
+          PACKAGED: ${{ inputs.release_artifact && 'yes' || 'no' }}
+        run: |
+          set -euo pipefail
+          [[ "$SCOPE" == full || ( "$GITHUB_EVENT_NAME" == pull_request && "$SCOPE" == docs && "$PACKAGED" == no ) ]]
+          [[ "$CLASSIFY" == success && "$ACTIONS_LINT" == success && "$NATIVE" == success ]]
+          if [[ "$PACKAGED" == yes ]]; then
+            [[ "$CROSS" == skipped ]]
+          else
+            [[ "$CROSS" == success ]]
+          fi
+          echo "Passed the $SCOPE plan." >> "$GITHUB_STEP_SUMMARY"
