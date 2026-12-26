@@ -132,3 +132,5 @@ zig build bench
 ```
 
 Only Zig is needed for `zig build test` and `zig build fmt-check`; see `make help` for shortcuts. Full acceptance also requires Node.js 24+, Python 3.10+, and Neovim with LuaJIT (optional Lua 5.4 via `LUA54=/path/to/lua5.4`). See [Acceptance tests](acceptance.md) for platform coverage, release rehearsal, and offline reference comparisons.
+
+[CI](../.github/workflows/ci.yml) runs the Ubuntu host checks and all cross-compilation targets even for a documentation-only change to this guide. Changes to bindings or examples also run native macOS and Windows verification. A successful cross-build does not show that a host can load the module.
