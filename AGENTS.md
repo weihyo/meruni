@@ -25,9 +25,9 @@ Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes
 
 ## Contributions
 
-For any change intended for commit, read [contribution-flow](.agents/skills/contribution-flow/SKILL.md) before starting. Keep the [pinned copy](.agents/contribution-flow.lock.json) unchanged between upgrades. Put project rules here.
+For any change intended for commit, read [contribute](.agents/skills/contribute/SKILL.md) before starting. Keep the [pinned copy](.agents/contribute.lock.json) unchanged between upgrades. Put project rules here.
 
-- Target `main` by default. Write commits and PRs in English. Issues are optional. When one applies, reuse it and include `Closes #<issue>` in the commit and [PR template](.github/PULL_REQUEST_TEMPLATE.md).
+- Write PRs in English.
 - For documentation alone, run `hk check --all`. Otherwise run the [local checks](#project-guide) for formatting, core tests, full cross-interface acceptance (`make verify` is equivalent) and repository files (`make check`).
 - For layout or gallery inputs, run `make measure` and, with approval to regenerate the gallery, `python3 scripts/build-gallery.py` followed by `git diff --exit-code docs/gallery.md preview.html`. Report any pending approval. Run `make typecheck` for changes to `examples/meruni-native.d.cts` or `examples/demo.cts` and `./scripts/check-zig-package.sh` for Zig package exports.
 - Compare the Zig API, C ABI, Node-API and Lua bindings, CLI flags, output, exit codes and JSON protocol, Mermaid syntax, layouts, diagnostics, resource limits and release archives against the latest release for [the changelog](CHANGELOG.md). Include ABI and protocol migrations. At release, move entries from `## Unreleased` to `## [X.Y.Z]` for `scripts/package-release.py`.
