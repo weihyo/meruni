@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   actions-lint:
-    uses: weihyo/workflows/.github/workflows/actions-lint.yml@v1 # arbitre ignore=unpinned-uses
+    uses: weihyo/workflows/.github/workflows/actions-lint.yml@v1
 
   verify:
     name: Verify (${{ matrix.os }})
@@ -46,13 +46,13 @@ jobs:
     env:
       LUA54: ${{ matrix.lua54 }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -89,7 +89,7 @@ jobs:
       - name: Check formatting and verify all entry points
         run: ./verify.sh --release=safe
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@v8
         if: inputs.release_artifact
         with:
           name: ${{ inputs.release_artifact }}
@@ -122,13 +122,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -226,7 +226,7 @@ jobs:
           zig cc -Izig-out/include -Wall -Wextra -Werror "$tmp/check_abi.c" -o "$tmp/check_abi.exe"
           "$tmp/check_abi.exe" "$dll"
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@v8
         if: inputs.release_artifact
         with:
           name: ${{ inputs.release_artifact }}
@@ -250,7 +250,7 @@ jobs:
           - aarch64-linux-gnu
           - x86_64-windows-gnu
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
