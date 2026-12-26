@@ -3,7 +3,7 @@ name: CI
 on:
   workflow_call:
     inputs:
-      release_artifact:
+      release-artifact:
         description: Also test these packaged binaries on the native runners
         type: string
         required: false
@@ -224,18 +224,18 @@ jobs:
           "$tmp/check_abi.exe" "$dll"
 
       - uses: actions/download-artifact@v8
-        if: inputs.release_artifact
+        if: inputs.release-artifact
         with:
-          name: ${{ inputs.release_artifact }}
+          name: ${{ inputs.release-artifact }}
           path: dist
       - name: Run the packaged CLI and native examples
-        if: inputs.release_artifact
+        if: inputs.release-artifact
         shell: bash
         run: ./scripts/check-release.sh dist
 
   cross-compile:
     # The release job has already built and unpacked these targets.
-    if: ${{ !inputs.release_artifact }}
+    if: ${{ !inputs.release-artifact }}
     name: Cross-compile (${{ matrix.target }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -273,7 +273,7 @@ jobs:
           ACTIONS_LINT: ${{ needs.actions-lint.result }}
           NATIVE: ${{ needs.verify.result }}
           CROSS: ${{ needs.cross-compile.result }}
-          PACKAGED: ${{ inputs.release_artifact && 'yes' || 'no' }}
+          PACKAGED: ${{ inputs.release-artifact && 'yes' || 'no' }}
         run: |
           set -euo pipefail
           [[ "$SCOPE" == full || ( "$GITHUB_EVENT_NAME" == pull_request && "$SCOPE" == docs && "$PACKAGED" == no ) ]]
