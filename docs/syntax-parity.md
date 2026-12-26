@@ -54,7 +54,7 @@ The shared scanner recognizes quotes, escapes, comments, entities, and semicolon
 
 ## Styles, links, and diagnostics
 
-Each line stores `text` once. Ordered `spans` cover it. Each span has line-relative UTF-8 byte offsets `start` and `end`, a semantic `role`, and an optional zero-based `style` index into `styles`. Styles hold class names and an optional `href`. Class definitions live in `definitions`. Frame titles and borders can have separate colors. Children do not inherit frame links. See [Frames and JSON](../README.md#frames-and-json) for encodings.
+Each line stores `text` once. Ordered `spans` cover it. Each span has line-relative UTF-8 byte offsets `start` and `end`, a semantic `role`, and an optional zero-based `style` index into `styles`. Styles hold class names and an optional `href`. Class definitions live in `definitions`. Frame titles and borders can have separate colors. Children do not inherit frame links. See [Frames and JSON](host-integration.md#frames-and-json) for encodings.
 
 ```mermaid
 flowchart LR

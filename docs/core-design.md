@@ -1,6 +1,6 @@
 # Meruni character grid layout core
 
-[Examples](../README.md#host-integration) · [Public Zig API](../src/meruni.zig) · [C header](../include/meruni.h) · [Native object types](../examples/meruni-native.d.cts) · [Syntax coverage](syntax-parity.md)
+[Host integration](host-integration.md) · [Public Zig API](../src/meruni.zig) · [C header](../include/meruni.h) · [Native object types](../examples/meruni-native.d.cts) · [Syntax coverage](syntax-parity.md)
 
 Meruni takes Mermaid source and available space and returns a queryable character grid layout. An editor can parse once when opening a document, recompute only layout on resize, recolor on theme changes, and locate source when a user clicks an edge. The parsed diagram remains usable after the editor closes the source buffer.
 
