@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.1.2]
+
 ### Improvements
 
 - Align shorter flowchart branches at their join and route long edges along the sides when space permits. Wrap labels beside vertical paths and reserve space only once for labels that span several columns of nodes.
