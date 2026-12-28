@@ -67,7 +67,7 @@ classDiagram/cardinality	art	art	exact	8	8		classDiagram\nA "1" --> "0..*" B : u
 classDiagram/relation-html	art	art	width,lines,spans,warnings	7	9	dropped, unreadable statement: "tag&gt"	classDiagram\nA --> B : &lt;tag&gt;	
 classDiagram/direction-BT	art	art	exact	8	8		classDiagram\ndirection BT\nA *-- B : owns	
 classDiagram/direction-RL	art	art	exact	14	14		classDiagram\ndirection RL\nA --> B	
-classDiagram/implicit-nodes	art	art	width,lines,spans	14	10		classDiagram\nA -- B\nB -- C\nA -- D	
+classDiagram/implicit-nodes	art	art	width,lines,spans	14	9		classDiagram\nA -- B\nB -- C\nA -- D	
 classDiagram/cycle	art	art	width,lines,spans	8	10		classDiagram\nA --> B\nB --> C\nC --> A	
 classDiagram/self-loop	art	art	width,lines,spans	20	12		classDiagram\nA --> A : self	
 classDiagram/parallel-edges	art	art	width,lines,spans	18	15		classDiagram\nA --> B : first\nA ..> B : second	

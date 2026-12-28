@@ -263,6 +263,21 @@ test "inheritance ranks by parent, not declaration order or operator spelling" {
     }
 }
 
+test "class rails nest parallel and return paths without crossing a self-loop" {
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_]Str{ "TD", "BT", "LR", "RL" }, [_]Str{ "◄", "◄", "▲", "▲" }) |dir, arrow| {
+        const source = try std.fmt.allocPrint(a, "classDiagram; direction {s}; class A; class B; class C; class D; A --> C; B --> D; B \"one\" ..> \"many\" D : copies; D --> B; A --> A; C --> D", .{dir});
+        const art = try check.picture(a, source, .{});
+        defer art.release();
+        try t.expectEqual(0, count(art, "╪"));
+        try t.expectEqual(6, count(art, arrow));
+        for ([_]Str{ "one", "many", "copies" }) |label| try t.expectEqual(1, count(art, label));
+        if (dir[1] == 'R' or dir[1] == 'L') try t.expectEqual(1, count(art, "╌ copies ╌"));
+    }
+}
+
 test "a disconnected class cycle cannot drop nodes from the rail fallback" {
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();

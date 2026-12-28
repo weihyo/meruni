@@ -94,7 +94,6 @@ pub const Box = struct {
     methods: []const Str = &.{},
     w: usize = 0,
     h: usize = 0,
-    ports: usize = 0,
     slots: usize = 0,
     component: usize = 0,
 
@@ -812,8 +811,6 @@ fn arrange(ctx: *Ctx, model: Panel) c.Err!Grid {
     var sumw: usize = 0;
     var sumh: usize = 0;
     for (nodes, 0..) |*b, i| {
-        b.ports = 0;
-        b.slots = 0;
         b.component = i;
         maxw = @max(maxw, b.w);
         maxh = @max(maxh, b.h);
@@ -875,19 +872,111 @@ fn arrange(ctx: *Ctx, model: Panel) c.Err!Grid {
 fn component(nodes: []Box, i: usize, j: usize) bool {
     return nodes[i].component < nodes[j].component;
 }
+
+// On a single bank of rails, two relationships with distinct endpoints
+// must cross exactly when their endpoints alternate along the bank.
+const RailPort = struct {
+    edge: usize,
+    end: usize,
+    other: usize,
+
+    const Order = struct {
+        positions: []const usize,
+        here: usize,
+
+        fn less(o: Order, a: RailPort, b: RailPort) bool {
+            const x = o.positions[a.other];
+            const y = o.positions[b.other];
+            // Close earlier arcs, draw loops, then open later arcs. Close
+            // the innermost first and open the outermost first.
+            if (x != y) {
+                if (x < o.here and y < o.here or x > o.here and y > o.here) return x > y;
+                return x < y;
+            }
+            // Parallel arcs visit the two boxes in opposite port orders.
+            return if (x < o.here) a.edge > b.edge else a.edge < b.edge;
+        }
+    };
+};
+
+fn nestRails(a: c.Alloc, order: []usize, bank: []c.List(RailPort)) !void {
+    const positions = try a.alloc(usize, order.len);
+    for (order, 0..) |v, i| positions[v] = i;
+    // Swapping neighbors only affects pairs with one end on each box.
+    // Compare their other ends in cyclic order starting after the pair.
+    for ([_]bool{ false, true }) |reverse| {
+        for (1..order.len) |j| {
+            const i = if (reverse) order.len - j else j;
+            const left = order[i - 1];
+            const right = order[i];
+            var before: usize = 0;
+            var after: usize = 0;
+            for (bank[left].items) |p| {
+                if (p.other == left or p.other == right) continue;
+                const x = positions[p.other];
+                for (bank[right].items) |q| {
+                    if (q.other == right or q.other == left or p.other == q.other) continue;
+                    const y = positions[q.other];
+                    const crosses = if ((x < i) == (y < i)) x < y else x > y;
+                    if (crosses) before += 1 else after += 1;
+                }
+            }
+            if (after < before) {
+                std.mem.swap(usize, &order[i - 1], &order[i]);
+                std.mem.swap(usize, &positions[left], &positions[right]);
+            }
+        }
+    }
+    for (order, 0..) |v, i| {
+        const key = RailPort.Order{ .positions = positions, .here = i };
+        std.mem.sort(RailPort, bank[v].items, key, RailPort.Order.less);
+    }
+}
+
+const Rail = struct {
+    edge: usize,
+    ports: [2]usize = undefined,
+    slot: usize = 0,
+    caption: ?usize = null,
+
+    fn lo(r: Rail) usize {
+        return @min(r.ports[0], r.ports[1]);
+    }
+    fn hi(r: Rail) usize {
+        return @max(r.ports[0], r.ports[1]);
+    }
+    fn shorter(_: void, p: Rail, q: Rail) bool {
+        return p.hi() - p.lo() < q.hi() - q.lo();
+    }
+
+    // Only stubs reaching farther rails can interrupt the caption.
+    fn captionSlot(r: Rail, outer: []const Rail, tw: usize) ?usize {
+        const len = r.hi() - r.lo() - 1;
+        if (len < tw + paths.embed_padding) return null;
+        const x = r.lo() + 1 + (len - tw - 2) / 2;
+        for (outer) |other| for (other.ports) |p| {
+            if (p >= x and p < x + tw + 2) return null;
+        };
+        return x;
+    }
+};
+
 fn routed(ctx: *Ctx, model: Panel, order: []usize, hor: bool, rev: bool, maxw: usize, maxh: usize) !Grid {
     const nodes = model.nodes;
     const links = model.links;
-    const ports = try ctx.a.alloc([2]usize, links.len);
+    const rails = try ctx.a.alloc(Rail, links.len);
+    const bank = try ctx.a.alloc(c.List(RailPort), nodes.len);
+    @memset(bank, .empty);
     var gutter: usize = 0;
-    for (links) |l| {
-        const a = width(l.card[0]);
-        const b = width(l.card[1]);
-        const text = width(l.label);
-        gutter = @max(gutter, if (hor) text else @max(b, a + text + @as(usize, if (a > 0 and text > 0) 2 else 0)));
+    for (links, 0..) |l, li| {
+        rails[li] = .{ .edge = li };
+        if (!hor) {
+            const a = width(l.card[0]);
+            const text = width(l.label);
+            gutter = @max(gutter, width(l.card[1]), a + text + @as(usize, if (a > 0 and text > 0) 2 else 0));
+        }
         for (l.ends, 0..) |i, k| {
-            nodes[i].ports += 1;
-            if (hor) nodes[i].slots += (if (k == 0) a else b) + 2;
+            try bank[i].append(ctx.a, .{ .edge = li, .end = k, .other = l.ends[1 - k] });
         }
         if (model.er) {
             const n = nodes[l.ends[0]].component;
@@ -897,68 +986,91 @@ fn routed(ctx: *Ctx, model: Panel, order: []usize, hor: bool, rev: bool, maxw: u
             };
         }
     }
-    if (model.er) std.mem.sort(usize, order, nodes, component);
+    if (model.er) {
+        std.mem.sort(usize, order, nodes, component);
+    } else {
+        try nestRails(ctx.a, order, bank);
+        if (rev) for (bank) |group| std.mem.reverse(RailPort, group.items);
+    }
     if (rev) std.mem.reverse(usize, order);
     var used: usize = 0;
     for (order, 0..) |i, j| {
-        const box = nodes[i];
-        if (j > 0) used += if (hor or (model.er and box.component != nodes[order[j - 1]].component)) @as(usize, 2) else 1;
-        used += if (hor) @max(box.w, box.slots + 2) else @max(box.h, box.ports * 2 + 1);
+        const b = &nodes[i];
+        if (j > 0) used += if (hor or (model.er and b.component != nodes[order[j - 1]].component)) @as(usize, 2) else 1;
+        var slot = used + 1;
+        for (bank[i].items) |port| {
+            rails[port.edge].ports[port.end] = slot;
+            slot += 2;
+            if (hor) slot += width(links[port.edge].card[port.end]);
+        }
+        b.slots = if (hor) @max(b.w, slot - used + @intFromBool(model.er)) else @max(b.h, slot - used);
+        used += b.slots;
     }
+    // A containing arc always needs the farther rail. Disjoint vertical
+    // arcs can share a column without adding a crossing or sharing a cell.
+    if (!model.er) std.mem.sort(Rail, rails, {}, Rail.shorter);
+    var depth: usize = 0;
+    for (rails, 0..) |*r, j| {
+        if (hor or model.er) {
+            r.slot = j;
+        } else {
+            for (rails[0..j]) |inner| {
+                if (inner.hi() < r.lo() or r.hi() < inner.lo()) continue;
+                r.slot = @max(r.slot, inner.slot + 1);
+            }
+        }
+        depth = @max(depth, r.slot + 1);
+        if (hor) {
+            const tw = width(links[r.edge].label);
+            if (tw == 0) continue;
+            if (!model.er) r.caption = r.captionSlot(rails[j + 1 ..], tw);
+            if (r.caption == null) gutter = @max(gutter, tw);
+        }
+    }
+
     const rail = if (hor) maxh + 1 else maxw + gutter + 2;
     const stride: usize = if (model.er and !hor) 2 else 1;
-    var g = if (hor) try Grid.init(ctx, used + gutter + @as(usize, @intFromBool(gutter > 0)), rail + links.len) else try Grid.init(ctx, rail + (links.len - 1) * stride + 1, used);
+    var g = if (hor) try Grid.init(ctx, used + gutter + @as(usize, @intFromBool(gutter > 0)), rail + depth) else try Grid.init(ctx, rail + (depth - 1) * stride + 1, used);
     var pos: usize = 0;
     for (order, 0..) |i, j| {
         const b = nodes[i];
         if (j > 0) pos += if (hor or (model.er and b.component != nodes[order[j - 1]].component)) @as(usize, 2) else 1;
-        const w = if (hor) @max(b.w, b.slots + 2) else maxw;
-        const total_h = @max(b.h, b.ports * 2 + 1);
-        b.draw(ctx, &g, if (hor) pos else 0, if (hor) maxh - b.h else pos, w, .{ .bottom = if (hor) 0 else total_h - b.h });
-        var slot = pos + 1;
-        for (links, ports) |l, *pair| for (l.ends, 0..) |v, k| {
-            if (v != i) continue;
-            pair[k] = slot;
-            g.owner = l.element;
-            if (l.ends[0] == l.ends[1] and k == 0) {
-                if (hor) g.at(slot, maxh - 1).path_origin = true else g.at(maxw - 1, slot).path_origin = true;
-            }
-            const card = l.card[k];
-            if (hor) {
-                g.put(slot, maxh - 1, "┬", .border);
-                g.write(slot + 1, maxh, card, .edgeLabel);
-                slot += 2 + width(card);
-            } else {
-                const existing = g.at(maxw - 1, slot).stroke;
-                g.put(maxw - 1, slot, if (existing == .west) "┼" else "├", .border);
-                g.write(maxw + 1, slot - 1, card, .edgeLabel);
-                if (k == 0) g.write(maxw + 1 + if (card.len == 0) @as(usize, 0) else width(card) + 2, slot - 1, l.label, .edgeLabel);
-                slot += 2;
-            }
-        };
-        pos += if (hor) w else total_h;
+        b.draw(ctx, &g, if (hor) pos else 0, if (hor) maxh - b.h else pos, if (hor) b.slots else maxw, .{ .bottom = if (hor) 0 else b.slots - b.h });
+        pos += b.slots;
     }
-    for (links, 0..) |l, i| {
+    for (rails) |r| {
+        const l = links[r.edge];
         g.owner = l.element;
-        const track = rail + i * stride;
-        const lo = @min(ports[i][0], ports[i][1]);
-        for (ports[i], 0..) |p, k| {
+        const track = rail + r.slot * stride;
+        for (r.ports, 0..) |p, k| {
+            const gate = if (hor) g.at(p, maxh - 1) else g.at(maxw - 1, p);
+            if (l.ends[0] == l.ends[1] and k == 0) gate.path_origin = true;
+            const card = l.card[k];
             const mark = if (l.marks[k] == .none) l.stroke(!hor) else l.marks[k].glyph(!hor, true);
             if (hor) {
+                g.put(p, maxh - 1, "┬", .border);
+                g.write(p + 1, maxh, card, .edgeLabel);
                 g.put(p, maxh, mark, .edge);
                 for (maxh + 1..track) |j| g.put(p, j, l.stroke(false), .edge);
-                g.put(p, track, if (p == lo) "└" else "┘", .edge);
+                g.put(p, track, if (p == r.lo()) "└" else "┘", .edge);
             } else {
+                g.put(maxw - 1, p, if (gate.stroke == .west) "┼" else "├", .border);
+                g.write(maxw + 1, p - 1, card, .edgeLabel);
+                if (k == 0) g.write(maxw + 1 + if (card.len == 0) @as(usize, 0) else width(card) + 2, p - 1, l.label, .edgeLabel);
                 g.put(maxw, p, mark, .edge);
                 g.line(maxw + 1, track, p, l.stroke(true), .edge);
-                g.put(track, p, if (p == lo) "┐" else "┘", .edge);
+                g.put(track, p, if (p == r.lo()) "┐" else "┘", .edge);
             }
         }
-        if (hor) g.write(used + 1, track, l.label, .edgeLabel);
     }
-    for (links, 0..) |link, i| {
+    for (rails) |r| {
+        const link = links[r.edge];
         g.owner = link.element;
-        paths.rail(&g, hor, rail + i * stride, ports[i], link.stroke(hor));
+        const track = rail + r.slot * stride;
+        paths.rail(&g, hor, track, r.ports, link.stroke(hor));
+        if (r.caption) |x| {
+            if (!paths.embed(&g, x, track, link.label, width(link.label), null)) return c.layout;
+        } else if (hor) g.write(used + 1, track, link.label, .edgeLabel);
     }
     return g;
 }

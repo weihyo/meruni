@@ -7,6 +7,7 @@
 - Align shorter flowchart branches at their join and route long edges along the sides when space permits. Wrap labels beside vertical paths and reserve space only once for labels that span several columns of nodes.
 - Preserve the layout of independent flowcharts inside subgraphs when it fits without adding crossings or legend entries.
 - Keep more transition labels beside their paths in composite states and across flowchart subgraphs.
+- Reduce crossings between parallel class relationships and return paths. Reuse columns for disjoint paths and place labels on long horizontal lines.
 
 ### Bug fixes
 
