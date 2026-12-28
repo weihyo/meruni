@@ -51,6 +51,8 @@ pub fn embed(g: *Grid, x: usize, y: usize, text: Str, tw: usize, style: ?u32) bo
 }
 
 pub const max_inline_width = 24;
+// One space and at least one visible stroke on each side of the caption.
+pub const embed_padding = 4;
 
 pub fn inlineWidth(label: Str) usize {
     const w = c.width(label);
@@ -81,7 +83,9 @@ pub fn besidePort(g: *Grid, x: usize, y: usize, edge: anytype) bool {
 pub fn place(g: *Grid, wires: anytype, stride: usize, segs: []const Segment, edge: anytype) bool {
     const text = edge.label;
     const style = edge.style;
-    const tw = inlineWidth(text);
+    // The width cap limits reserved space, not a horizontal run that
+    // already has room for the whole label.
+    const tw = c.width(text);
     if (tw == 0) return false;
     var best: [2]?Segment = .{ null, null };
     for (segs) |seg| {
@@ -99,7 +103,10 @@ pub fn place(g: *Grid, wires: anytype, stride: usize, segs: []const Segment, edg
     }
     if (best[0]) |seg| {
         const len = seg.hi - seg.lo + 1;
-        if (len >= tw + 4 and embed(g, seg.lo + (len - tw - 2) / 2, seg.fixed, text, tw, style)) return true;
+        if (len >= tw + embed_padding and embed(g, seg.lo + (len - tw - 2) / 2, seg.fixed, text, tw, style)) return true;
+    }
+    if (tw > max_inline_width) return false;
+    if (best[0]) |seg| {
         const x = (seg.lo + seg.hi + 1) / 2 -| tw / 2;
         for ([_]usize{ seg.fixed -% 1, seg.fixed + 1 }) |y| {
             if (!blank(g.*, x, y, tw)) continue;

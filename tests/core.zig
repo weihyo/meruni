@@ -345,6 +345,102 @@ test "source intervals survive physical line joins, expanded edges and crossing 
     try t.expect(crossed);
 }
 
+test "unequal build branches align at the join and keep the bypass caption on its own wire" {
+    const graph =
+        \\A[项目源码] --> B[构建脚本]
+        \\B --> C[编译 server]
+        \\B --> D[获取指定版本的 worker]
+        \\D --> E[执行 prepare.sh]
+        \\A -->|PROJECT_ROOT 指向当前项目根目录| E
+        \\E --> F[修改临时副本的配置]
+        \\F --> G[生成注册代码]
+        \\G --> H[编译 worker]
+        \\C --> I[打包]
+        \\H --> I
+        \\linkStyle 4 stroke:red
+    ;
+    // Declaring the other endpoint first mirrors the forced outside lane.
+    inline for (.{ "TD", "BT" }, .{ "", "H\n" }) |dir, predeclare| {
+        const input = "flowchart " ++ dir ++ "\n" ++ predeclare ++ graph;
+        const doc = try expectOk(core.parse(run, input));
+        defer doc.release();
+        const layout = try expectOk(doc.layout(run, .{ .columns = 60, .rows = 45 }));
+        defer layout.release();
+        const frame = try expectOk(layout.render(run));
+        defer frame.release();
+        var matches = doc.elementsAt(std.mem.indexOf(u8, input, "PROJECT_ROOT").?);
+        const bypass = matches.next().?.id;
+        var captions: usize = 0;
+        var tips: usize = 0;
+        var aligned = false;
+        for (frame.lines(), 0..) |line, y| {
+            if (std.mem.indexOf(u8, line.text, "编译 server") != null) aligned = std.mem.indexOf(u8, line.text, "编译 worker") != null;
+            tips += std.mem.count(u8, line.text, if (dir[0] == 'T') "▼" else "▲");
+            try t.expect(std.mem.indexOf(u8, line.text, "╪") == null);
+            for (line.spans) |span| if (span.role == .edgeLabel) {
+                try t.expect(span.style != null);
+                const hits = layout.hitTest(.{ .x = width(line.text[0..span.start]), .y = y });
+                try t.expect(hits.contains(bypass));
+                const expected = if (captions == 0) "PROJECT_ROOT" else "指向当前项目根目录";
+                try t.expectEqualStrings(expected, line.text[span.start..span.end]);
+                captions += 1;
+            };
+        }
+        try t.expect(aligned);
+        try t.expectEqual(10, tips);
+        try t.expectEqual(2, captions);
+        for (doc.elements()) |entry| if (entry.relation != null) {
+            var segments = layout.element(entry.id).?.segments.?;
+            var length: usize = 0;
+            while (segments.next()) |seg| {
+                try t.expect(if (dir[0] == 'T') seg.from.y <= seg.to.y else seg.from.y >= seg.to.y);
+                length += @max(seg.from.y, seg.to.y) - @min(seg.from.y, seg.to.y);
+            }
+            try t.expect(length > 0);
+        };
+    }
+}
+
+test "a longer local caption wraps beside its own path without displacing a bypass" {
+    const caption = "根据项目的配置修改依赖项";
+    const chain = "; A --> B --> C -->";
+    const rest = " D[配置临时副本] --> E; A -->|PROJECT_ROOT 指向当前项目根目录| C; linkStyle 2 stroke:red";
+    inline for (.{ "TD", "BT" }) |dir| {
+        const base = try expectOk(core.render(run, "flowchart " ++ dir ++ chain ++ rest, .{}));
+        defer base.release();
+        const src = "flowchart " ++ dir ++ chain ++ "|" ++ caption ++ "|" ++ rest;
+        const doc = try expectOk(core.parse(run, src));
+        defer doc.release();
+        const layout = try expectOk(doc.layout(run, .{ .columns = base.size().width, .rows = base.size().height }));
+        defer layout.release();
+        const frame = try expectOk(layout.render(run));
+        defer frame.release();
+        var matches = doc.elementsAt(std.mem.indexOf(u8, src, caption).?);
+        const local = matches.next().?.id;
+        var offset: usize = 0;
+        var tips: usize = 0;
+        var bypass = false;
+        for (frame.lines(), 0..) |line, y| {
+            tips += std.mem.count(u8, line.text, if (dir[0] == 'T') "▼" else "▲");
+            for (line.spans) |span| {
+                if (span.role != .edgeLabel) continue;
+                const part = line.text[span.start..span.end];
+                if (span.style == null) {
+                    if (std.mem.eql(u8, part, "PROJECT_ROOT")) bypass = true;
+                    continue;
+                }
+                try t.expect(std.mem.startsWith(u8, caption[offset..], part));
+                offset += part.len;
+                const hits = layout.hitTest(.{ .x = width(line.text[0..span.start]), .y = y });
+                try t.expect(hits.contains(local));
+            }
+        }
+        try t.expectEqual(caption.len, offset);
+        try t.expect(bypass);
+        try t.expectEqual(5, tips);
+    }
+}
+
 test "every shared stem reports its own branches, in source order, after releasing the diagram" {
     for ([_][]const u8{ "flowchart LR; A --> B & C & D & E & F", "flowchart TD; A & B & C & D & E --> F" }) |input| {
         const doc = try expectOk(core.parse(run, input));

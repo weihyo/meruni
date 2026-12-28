@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Improvements
+
+- Align shorter flowchart branches at their join and route long edges along the sides when space permits. Wrap labels beside vertical paths and reserve space only once for labels that span several columns of nodes.
+- Preserve the layout of independent flowcharts inside subgraphs when it fits without adding crossings or legend entries.
+
 ### Bug fixes
 
 - CLI input loading now streams incrementally up to `max_input_bytes + 1` instead of pre-allocating the full configured byte budget, preventing memory amplification and integer overflow panics on large `--max-input-bytes` overrides.

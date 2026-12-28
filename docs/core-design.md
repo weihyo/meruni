@@ -125,6 +125,17 @@ Both width and height guide generation. Two independent `5×3` layouts with a on
 
 Diagram types compare crossings, bends, path lengths, wraps, and dimensions as needed rather than using a universal weighted score. Class diagrams compare crossings, inheritance or ownership detours, bends, length, then area. Sequence diagrams preserve message order and lifeline ownership before minimizing wraps and whitespace.
 
+### Unequal branches and edge labels
+
+In an acyclic flowchart, Meruni tries to align the last nodes of unequal branches immediately before their join. It moves only nodes with one incoming and one outgoing edge, working back from the join. Roots, forks and joins keep their original layers.
+
+The [lane planner](../src/flow_lanes.zig) routes edges that skip layers along the outside of the diagram. Edges with only one accessible side choose first. Branches from the same fork can nest on one side. Disjoint turns can share a row or column. The guides never become nodes: each edge keeps its identity, endpoints and label ownership.
+
+- In a vertical flowchart, a long edge reserves label space beside one intervening layer. A label between adjacent layers can wrap beside either port. Only that gap grows if the label needs more rows.
+- In a horizontal flowchart, one caption can span several layers. Meruni measures the full straight section between turns and adds any missing columns to one gap.
+
+If a guided layout needs a crossing, a reversal, a detached label or more space than available, Meruni retries with the general router. A leaf subgraph with no member connections across its boundary can use the same layout as a standalone graph. Meruni reserves space for the enclosing borders and keeps the frame router's layout if it avoids extra crossings or legend entries.
+
 ### What each diagram retains
 
 | Diagram | Fixed at parse time | Recomputed for each layout |

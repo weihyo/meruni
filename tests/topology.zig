@@ -382,6 +382,98 @@ test "connectivity check detects a broken wire even if the tip is still present"
     try t.expectError(error.DroppedEdge, verifyDagEdgeDrawn(a, art, 'A', 'B'));
 }
 
+test "a labeled bypass clears both ports on minimum-width boxes" {
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    // A sibling source forces the lane onto the left of the chain.
+    const art = try check.picture(a, "flowchart TD; A --> B --> C; A -->|123456789012345678901234 details| C; Z", .{ .columns = 40 });
+    defer art.release();
+    try t.expectEqual(1, count(art, "123456789012345678901234"));
+    try t.expectEqual(1, count(art, "details"));
+    try t.expectEqual(3, count(art, "▼"));
+    try t.expectEqual(0, count(art, "╪"));
+    try verifyDagEdgeDrawn(a, art, 'A', 'B');
+    try verifyDagEdgeDrawn(a, art, 'A', 'C');
+    try verifyDagEdgeDrawn(a, art, 'B', 'C');
+}
+
+test "a horizontal bypass uses the span of the whole run for one caption" {
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    inline for (.{ "LR", "RL" }, .{ "▶", "◄" }) |dir, tip| {
+        const chain = "flowchart " ++ dir ++ "; A --> B --> C --> D --> E; A -->";
+        const plain = try check.picture(a, chain ++ " E", .{});
+        defer plain.release();
+        const labeled = try check.picture(a, chain ++ "|project dir| E", .{ .columns = plain.width });
+        defer labeled.release();
+        try t.expectEqual(5, count(labeled, tip));
+        try t.expectEqual(1, count(labeled, "project dir"));
+        try t.expectEqual(0, count(labeled, "→"));
+        // Declaring the bypass before the final local edge must not
+        // exchange the incoming ports or put the caption in a legend.
+        const short = try check.picture(a, "flowchart " ++ dir ++ "; A --> B; A -->|project dir| C; B --> C", .{ .columns = 36 });
+        defer short.release();
+        try t.expectEqual(3, count(short, tip));
+        try t.expectEqual(1, count(short, "project dir"));
+        try t.expectEqual(0, count(short, "╪"));
+        try t.expectEqual(0, count(short, "→"));
+        const long = try check.picture(a, "flowchart " ++ dir ++ "; A --> B --> C --> D --> E --> F --> G; A -->|configuration directory path| G", .{ .columns = 70 });
+        defer long.release();
+        try t.expectEqual(1, count(long, "configuration directory path"));
+        try t.expectEqual(0, count(long, "→"));
+
+        const pair = try check.picture(a, "flowchart " ++ dir ++ "; A --> B --> C --> D; A -->|first| C; B -->|second| D", .{ .columns = 40 });
+        defer pair.release();
+        try t.expectEqual(5, count(pair, tip));
+        try t.expectEqual(1, count(pair, "first"));
+        try t.expectEqual(1, count(pair, "second"));
+        try t.expectEqual(0, count(pair, "╪"));
+        try t.expectEqual(0, count(pair, "→"));
+    }
+}
+
+test "an enclosing subgraph preserves the drawing of an independent branch" {
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const body = "A --> B --> C --> D; A -->|PROJECT_ROOT 指向当前项目根目录| C";
+    const plain = try check.picture(a, "flowchart TD; " ++ body, .{});
+    defer plain.release();
+    const framed = try check.picture(a, "flowchart TD; subgraph Box; " ++ body ++ "; end", .{ .columns = plain.width + 2 });
+    defer framed.release();
+    try t.expectEqual(plain.lines.len + 2, framed.lines.len);
+    try t.expectEqual(1, count(framed, "Box"));
+    for (plain.lines, framed.lines[1 .. framed.lines.len - 1]) |row, enclosed| {
+        try t.expect(std.mem.startsWith(u8, enclosed, "│") and std.mem.endsWith(u8, enclosed, "│"));
+        try t.expectEqualStrings(row, std.mem.trimEnd(u8, enclosed["│".len .. enclosed.len - "│".len], " "));
+    }
+}
+
+test "overlapping bypasses leave separate forward paths for parallel short branches" {
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const body = "flowchart TD; A --> B; B --> C; B --> D --> E --> F --> G; C & G --> I; A -->|root| E; ";
+    inline for (.{ "B --> H --> I", "B -->|extra| F" }) |extra| {
+        const art = try check.picture(a, body ++ extra, .{ .columns = 40 });
+        defer art.release();
+        try t.expectEqual(0, count(art, "╪"));
+        try t.expectEqual(1, count(art, "root"));
+        try verifyDagEdgeDrawn(a, art, 'B', 'C');
+        try verifyDagEdgeDrawn(a, art, 'A', 'E');
+        const parallel = std.mem.endsWith(u8, extra, "I");
+        try verifyDagEdgeDrawn(a, art, 'B', if (parallel) 'H' else 'F');
+        if (!parallel) try t.expectEqual(1, count(art, "extra"));
+        const row = for (art.lines) |line| {
+            if (std.mem.indexOf(u8, line, " C ") != null) break line;
+        } else return error.MissingBranch;
+        try t.expect(std.mem.indexOf(u8, row, " G ") != null);
+        if (parallel) try t.expect(std.mem.indexOf(u8, row, " H ") != null);
+    }
+}
+
 test "labeled shortcuts merge at one arrow without looping over the sources" {
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
