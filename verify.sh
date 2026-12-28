@@ -11,7 +11,11 @@ zig cc -std=c11 -Wall -Wextra -Werror -Izig-out/include examples/demo.c \
   -Lzig-out/lib -lmeruni -Wl,-rpath,"$PWD/zig-out/lib" -o zig-out/demo-c
 zig-out/demo-c
 node examples/demo.cts
-nvim --clean --headless -u NONE -i NONE -n -l tests/native.lua
+nvim_lua=(nvim --clean --headless -u NONE -i NONE -n -l)
+"${nvim_lua[@]}" tests/native.lua
+# Check the pinned Lua records even when standalone Lua 5.4 is unavailable.
+"${nvim_lua[@]}" examples/demo.lua "$PWD/zig-out/lib/meruni_native.so" >zig-out/luajit-parity.tsv
+python3 scripts/check-parity.py zig-out/luajit-parity.tsv
 
 # Lua 5.4 and LuaJIT have distinct module ABIs. Never resolve one through
 # the other host's search path. An explicitly requested host must work.

@@ -2382,185 +2382,167 @@ spanMetadata	1	5	hot	/docs
 spanMetadata	2	1	hot	/docs
 error	too_wide	the figure does not fit without truncating content
 diagram	class-complex-topology
-width	37
-line	┌───────────────┐ s1  owns
+width	34
+line	┌───────────────┐ s3  writes
 span	border	┌───────────────┐
 span	none	 
-span	edgeLabel	s1
+span	edgeLabel	s3
 span	none	  
-span	edgeLabel	owns
-line	│  Work.Model   ├◆────────────┐
+span	edgeLabel	writes
+line	│  Work.Model   ├────────────────┐
 span	border	│
 span	none	  
 span	text	Work.Model
 span	none	   
 span	border	├
-span	edge	◆────────────┐
-line	│     Owner     │ s2  refresh │
-span	border	│
-span	none	     
-span	text	Owner
-span	none	     
-span	border	│
-span	none	 
-span	edgeLabel	s2
-span	none	  
-span	edgeLabel	refresh
-span	none	 
-span	edge	│
-line	├───────────────┼╌╌╌╌╌╌╌╌╌╌╌╌╌╪┐
-span	border	├───────────────┼
-span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌╪┐
-line	│ +name: String │ t5          │╎
-span	border	│
-span	none	 
-span	text	+name: String
-span	none	 
-span	border	│
-span	none	 
-span	edgeLabel	t5
-span	none	          
-span	edge	│╎
-line	├───────────────┼◄────────────╪╪──┐
-span	border	├───────────────┼
-span	edge	◄────────────╪╪──┐
-line	│ +read()       │ s6  clones  │╎  │
-span	border	│
-span	none	 
-span	text	+read()
-span	none	       
-span	border	│
-span	none	 
-span	edgeLabel	s6
-span	none	  
-span	edgeLabel	clones
-span	none	  
-span	edge	│╎
-span	none	  
-span	edge	│
-line	│               ├─────────────╪╪──╪┐
-span	border	│
-span	none	               
-span	border	├
-span	edge	─────────────╪╪──╪┐
-line	│               │ t6          │╎  ││
-span	border	│
-span	none	               
-span	border	│
-span	none	 
-span	edgeLabel	t6
-span	none	          
-span	edge	│╎
-span	none	  
-span	edge	││
-line	│               ├─────────────╪╪──╪┘
-span	border	│
-span	none	               
-span	border	├
-span	edge	─────────────╪╪──╪┘
-line	└───────────────┘             │╎  │
-span	border	└───────────────┘
-span	none	             
-span	edge	│╎
-span	none	  
-span	edge	│
-line	                              │╎  │
-span	none	                              
-span	edge	│╎
-span	none	  
-span	edge	│
-line	┌───────────────┐ t1          │╎  │
-span	border	┌───────────────┐
-span	none	 
-span	edgeLabel	t1
-span	none	          
-span	edge	│╎
-span	none	  
-span	edge	│
-line	│  Work.Model   ├─────────────┘╎  │
-span	border	│
-span	none	  
-span	text	Work.Model
-span	none	   
-span	border	├
-span	edge	─────────────┘╎
-span	none	  
-span	edge	│
-line	│     Book      │ s3  writes   ╎  │
+span	edge	────────────────┐
+line	│     Book      │ s7  audits     │
 span	border	│
 span	none	     
 span	text	Book
 span	none	      
 span	border	│
 span	none	 
-span	edgeLabel	s3
-span	none	  
-span	edgeLabel	writes
-span	none	   
-span	edge	╎
-span	none	  
-span	edge	│
-line	│               ├──────────────╪┐ │
-span	border	│
-span	none	               
-span	border	├
-span	edge	──────────────╪┐
-span	none	 
-span	edge	│
-line	│               │ s7  audits   ╎│ │
-span	border	│
-span	none	               
-span	border	│
-span	none	 
 span	edgeLabel	s7
 span	none	  
 span	edgeLabel	audits
-span	none	   
-span	edge	╎│
-span	none	 
+span	none	     
 span	edge	│
-line	│               ├──────────────╪╪─╪─┐
+line	│               ├───────────────┐│
 span	border	│
 span	none	               
 span	border	├
-span	edge	──────────────╪╪─╪─┐
-line	└───────────────┘              ╎│ │ │
+span	edge	───────────────┐│
+line	│               │ t1            ││
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	t1
+span	none	            
+span	edge	││
+line	│               ├─────────────┐ ││
+span	border	│
+span	none	               
+span	border	├
+span	edge	─────────────┐
+span	none	 
+span	edge	││
+line	└───────────────┘             │ ││
 span	border	└───────────────┘
-span	none	              
-span	edge	╎│
-span	none	 
+span	none	             
 span	edge	│
 span	none	 
-span	edge	│
-line	                               ╎│ │ │
-span	none	                               
-span	edge	╎│
-span	none	 
+span	edge	││
+line	                              │ ││
+span	none	                              
 span	edge	│
 span	none	 
-span	edge	│
-line	┌───────────────┐ t2           ╎│ │ │
+span	edge	││
+line	┌───────────────┐ s1  owns    │ ││
 span	border	┌───────────────┐
 span	none	 
-span	edgeLabel	t2
-span	none	           
-span	edge	╎│
-span	none	 
+span	edgeLabel	s1
+span	none	  
+span	edgeLabel	owns
+span	none	    
 span	edge	│
 span	none	 
-span	edge	│
-line	│  Work.Model   ├◁╌╌╌╌╌╌╌╌╌╌╌╌╌┘│ │ │
+span	edge	││
+line	│  Work.Model   ├◆────────────┘ ││
 span	border	│
 span	none	  
 span	text	Work.Model
 span	none	   
 span	border	├
-span	edge	◁╌╌╌╌╌╌╌╌╌╌╌╌╌┘│
+span	edge	◆────────────┘
 span	none	 
+span	edge	││
+line	│     Owner     │ s6  clones    ││
+span	border	│
+span	none	     
+span	text	Owner
+span	none	     
+span	border	│
+span	none	 
+span	edgeLabel	s6
+span	none	  
+span	edgeLabel	clones
+span	none	    
+span	edge	││
+line	├───────────────┼─────────────┐ ││
+span	border	├───────────────┼
+span	edge	─────────────┐
+span	none	 
+span	edge	││
+line	│ +name: String │ t6          │ ││
+span	border	│
+span	none	 
+span	text	+name: String
+span	none	 
+span	border	│
+span	none	 
+span	edgeLabel	t6
+span	none	          
 span	edge	│
 span	none	 
-span	edge	│
-line	│     Cache     │ s4  reads     │ │ │
+span	edge	││
+line	├───────────────┼─────────────┘ ││
+span	border	├───────────────┼
+span	edge	─────────────┘
+span	none	 
+span	edge	││
+line	│ +read()       │ t5            ││
+span	border	│
+span	none	 
+span	text	+read()
+span	none	       
+span	border	│
+span	none	 
+span	edgeLabel	t5
+span	none	            
+span	edge	││
+line	│               ├◄─────────────┐││
+span	border	│
+span	none	               
+span	border	├
+span	edge	◄─────────────┐││
+line	│               │ s2  refresh  │││
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	s2
+span	none	  
+span	edgeLabel	refresh
+span	none	  
+span	edge	│││
+line	│               ├╌╌╌╌╌╌╌╌╌╌╌╌╌┐│││
+span	border	│
+span	none	               
+span	border	├
+span	edge	╌╌╌╌╌╌╌╌╌╌╌╌╌┐│││
+line	└───────────────┘             ╎│││
+span	border	└───────────────┘
+span	none	             
+span	edge	╎│││
+line	                              ╎│││
+span	none	                              
+span	edge	╎│││
+line	┌───────────────┐ t2          ╎│││
+span	border	┌───────────────┐
+span	none	 
+span	edgeLabel	t2
+span	none	          
+span	edge	╎│││
+line	│  Work.Model   ├◁╌╌╌╌╌╌╌╌╌╌╌╌┘│││
+span	border	│
+span	none	  
+span	text	Work.Model
+span	none	   
+span	border	├
+span	edge	◁╌╌╌╌╌╌╌╌╌╌╌╌┘│││
+line	│     Cache     │ s4  reads    │││
 span	border	│
 span	none	     
 span	text	Cache
@@ -2570,100 +2552,78 @@ span	none
 span	edgeLabel	s4
 span	none	  
 span	edgeLabel	reads
-span	none	     
-span	edge	│
-span	none	 
-span	edge	│
-span	none	 
-span	edge	│
-line	│               ├◇──────────────╪┐│ │
+span	none	    
+span	edge	│││
+line	│               ├◇────────────┐│││
 span	border	│
 span	none	               
 span	border	├
-span	edge	◇──────────────╪┐│
-span	none	 
-span	edge	│
-line	└───────────────┘               │││ │
+span	edge	◇────────────┐│││
+line	└───────────────┘             ││││
 span	border	└───────────────┘
-span	none	               
-span	edge	│││
-span	none	 
-span	edge	│
-line	                                │││ │
-span	none	                                
-span	edge	│││
-span	none	 
-span	edge	│
-line	┌───────────────┐ t3            │││ │
+span	none	             
+span	edge	││││
+line	                              ││││
+span	none	                              
+span	edge	││││
+line	┌───────────────┐ t4          ││││
 span	border	┌───────────────┐
 span	none	 
-span	edgeLabel	t3
-span	none	            
-span	edge	│││
-span	none	 
-span	edge	│
-line	│  Work.Model   ├◄──────────────┘││ │
+span	edgeLabel	t4
+span	none	          
+span	edge	││││
+line	│  Work.Model   ├─────────────┘│││
 span	border	│
 span	none	  
 span	text	Work.Model
 span	none	   
 span	border	├
-span	edge	◄──────────────┘││
-span	none	 
-span	edge	│
-line	│  «interface»  │ t4             ││ │
+span	edge	─────────────┘│││
+line	│  «interface»  │ s5  returns  │││
 span	border	│
 span	none	  
 span	text	«interface»
 span	none	  
 span	border	│
 span	none	 
-span	edgeLabel	t4
-span	none	             
-span	edge	││
-span	none	 
-span	edge	│
-line	│     Store     ├────────────────┘│ │
+span	edgeLabel	s5
+span	none	  
+span	edgeLabel	returns
+span	none	  
+span	edge	│││
+line	│     Store     ├──────────────┘││
 span	border	│
 span	none	     
 span	text	Store
 span	none	     
 span	border	├
-span	edge	────────────────┘│
-span	none	 
-span	edge	│
-line	│               │ s5  returns     │ │
-span	border	│
-span	none	               
-span	border	│
-span	none	 
-span	edgeLabel	s5
-span	none	  
-span	edgeLabel	returns
-span	none	     
-span	edge	│
-span	none	 
-span	edge	│
-line	│               ├─────────────────┘ │
-span	border	│
-span	none	               
-span	border	├
-span	edge	─────────────────┘
-span	none	 
-span	edge	│
-line	│               │ t7                │
+span	edge	──────────────┘││
+line	│               │ t7            ││
 span	border	│
 span	none	               
 span	border	│
 span	none	 
 span	edgeLabel	t7
-span	none	                
-span	edge	│
-line	│               ├◄──────────────────┘
+span	none	            
+span	edge	││
+line	│               ├◄──────────────┘│
 span	border	│
 span	none	               
 span	border	├
-span	edge	◄──────────────────┘
+span	edge	◄──────────────┘│
+line	│               │ t3             │
+span	border	│
+span	none	               
+span	border	│
+span	none	 
+span	edgeLabel	t3
+span	none	             
+span	edge	│
+line	│               ├◄───────────────┘
+span	border	│
+span	none	               
+span	border	├
+span	edge	◄───────────────┘
 line	└───────────────┘
 span	border	└───────────────┘
 error	too_wide	the figure does not fit without truncating content
@@ -2722,24 +2682,24 @@ line	┌───┐ inherits
 span	border	┌───┐
 span	none	 
 span	edgeLabel	inherits
-line	│ A ├◁─────────┐
+line	│ A ├◁──────────┐
 span	border	│
 span	none	 
 span	text	A
 span	none	 
 span	border	├
-span	edge	◁─────────┐
-line	│   │          │
+span	edge	◁──────────┐
+line	│   │           │
 span	border	│
 span	none	   
 span	border	│
-span	none	          
+span	none	           
 span	edge	│
-line	│   ├◄─────────╪┐
+line	│   ├◄─────────┐│
 span	border	│
 span	none	   
 span	border	├
-span	edge	◄─────────╪┐
+span	edge	◄─────────┐│
 line	└───┘          ││
 span	border	└───┘
 span	none	          
@@ -2747,9 +2707,11 @@ span	edge	││
 line	               ││
 span	none	               
 span	edge	││
-line	┌───┐          ││
+line	┌───┐ calls    ││
 span	border	┌───┐
-span	none	          
+span	none	 
+span	edgeLabel	calls
+span	none	    
 span	edge	││
 line	│ B ├──────────┘│
 span	border	│
@@ -2758,13 +2720,11 @@ span	text	B
 span	none	 
 span	border	├
 span	edge	──────────┘│
-line	│   │ calls     │
+line	│   │           │
 span	border	│
 span	none	   
 span	border	│
-span	none	 
-span	edgeLabel	calls
-span	none	     
+span	none	           
 span	edge	│
 line	│   ├───────────┘
 span	border	│
@@ -5082,98 +5042,92 @@ spanMetadata	15	5	outer
 spanMetadata	16	0	outer	
 error	too_wide	the figure does not fit without truncating content
 diagram	state-cross-scopes
-width	21
-line	  ┌ Work ┐
+width	17
+line	  ┌ Work ─┐
 span	none	  
 span	border	┌
 span	text	 Work 
-span	border	┐
-line	  │╭───╮ │
+span	border	─┐
+line	  │╭───╮  │
 span	none	  
 span	border	│╭───╮
-span	none	 
+span	none	  
 span	border	│
-line	  ││ A │◄╪─┐
+line	  ││ A │◄─╪┐
 span	none	  
 span	border	││
 span	none	 
 span	text	A
 span	none	 
 span	border	│
-span	edge	◄
+span	edge	◄─
 span	border	╪
-span	edge	─┐
-line	  │╰─┬─╯ │ │
+span	edge	┐
+line	  │╰─┬─╯  ││
 span	none	  
 span	border	│╰─┬─╯
-span	none	 
+span	none	  
 span	border	│
-span	none	 
 span	edge	│
-line	  │  │   │ │
+line	  │  │    ││
 span	none	  
 span	border	│
 span	none	  
 span	edge	│
-span	none	   
+span	none	    
 span	border	│
-span	none	 
 span	edge	│
-line	  │  ▼   │ │
+line	  │  ▼run ││
 span	none	  
 span	border	│
 span	none	  
 span	edge	▼
-span	none	   
-span	border	│
+span	edgeLabel	run
 span	none	 
+span	border	│
 span	edge	│
-line	  │╭───╮ │ │
+line	  │╭───╮  ││
 span	none	  
 span	border	│╭───╮
-span	none	 
+span	none	  
 span	border	│
-span	none	 
 span	edge	│
-line	  ││ B │ │ │
+line	  ││ B │  ││
 span	none	  
 span	border	││
 span	none	 
 span	text	B
 span	none	 
 span	border	│
-span	none	 
+span	none	  
 span	border	│
-span	none	 
 span	edge	│
-line	  │╰─┬─╯ │ │
+line	  │╰─┬─╯  ││enter
 span	none	  
 span	border	│╰─┬─╯
-span	none	 
+span	none	  
 span	border	│
-span	none	 
 span	edge	│
-line	  │  │   │ │
+span	edgeLabel	enter
+line	  │  │    ││
 span	none	  
 span	border	│
 span	none	  
 span	edge	│
-span	none	   
+span	none	    
 span	border	│
-span	none	 
 span	edge	│
-line	  └──╪───┘ │
+line	  └──╪────┘│
 span	none	  
-span	border	└──╪───┘
-span	none	 
+span	border	└──╪────┘
 span	edge	│
 line	     │     │
 span	none	     
 span	edge	│
 span	none	     
 span	edge	│
-line	     ▼     │
-span	none	     
+line	leave▼     │
+span	edgeLabel	leave
 span	edge	▼
 span	none	     
 span	edge	│
@@ -5189,15 +5143,6 @@ span	border	├
 span	edge	┘
 line	╰─────────╯
 span	border	╰─────────╯
-line	1. A > B: run
-span	text	1. A > B: 
-span	edgeLabel	run
-line	2. Outside > A: enter
-span	text	2. Outside > A: 
-span	edgeLabel	enter
-line	3. B > Outside: leave
-span	text	3. B > Outside: 
-span	edgeLabel	leave
 error	too_wide	the figure does not fit without truncating content
 diagram	state-cross-mixed
 width	25
