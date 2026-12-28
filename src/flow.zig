@@ -675,25 +675,67 @@ pub fn parse(ctx: *c.Parser, lines: []const Str, dir: Dir) c.Err![]const Scope {
     return collapseScopes(ctx, scopes.items, collapsed_flags, collapsed_tokens);
 }
 
-pub fn layout(ctx: *Ctx, active_scopes: []const Scope) c.Err!Grid {
-    if (active_scopes.len == 1) {
-        const g = active_scopes[0].graph;
-        const axis = active_scopes[0].dir;
-        return plain(ctx, g, axis) catch |err| {
-            if (err != error.TooWide or ctx.cols < 5) return err;
-            var folded = false;
-            var copy = g;
-            copy.nodes = .fromOwnedSlice(try ctx.a.dupe(Node, g.nodes.items));
-            for (copy.nodes.items) |*node| {
-                const col = c.wordWidth(node.name) orelse continue;
-                node.name = try std.mem.join(ctx.a, "\\n", try c.wrapLines(ctx.a, node.name, col));
-                folded = true;
+fn flat(ctx: *Ctx, g: Graph, axis: Dir) c.Err!Grid {
+    return plain(ctx, g, axis) catch |err| {
+        if (err != error.TooWide or ctx.cols < 5) return err;
+        var folded = false;
+        var copy = g;
+        copy.nodes = .fromOwnedSlice(try ctx.a.dupe(Node, g.nodes.items));
+        for (copy.nodes.items) |*node| {
+            const col = c.wordWidth(node.name) orelse continue;
+            node.name = try std.mem.join(ctx.a, "\\n", try c.wrapLines(ctx.a, node.name, col));
+            folded = true;
+        }
+        if (!folded) return err;
+        try ctx.work.candidate();
+        return plain(ctx, copy, axis);
+    };
+}
+
+// Keep a leaf's independent drawing if it introduces neither extra
+// crossings nor extra legend entries compared with the frame router.
+const Defects = struct {
+    crossings: usize = 0,
+    legends: usize = 0,
+
+    fn count(art: Grid) Defects {
+        var result = Defects{};
+        var last: ?usize = null;
+        for (art.cells, 0..) |cell, i| {
+            if (cell.stroke.isCrossing()) result.crossings += 1;
+            if (cell.stroke == .legend and last != i / art.w) {
+                result.legends += 1;
+                last = i / art.w;
             }
-            if (!folded) return err;
-            try ctx.work.candidate();
-            return plain(ctx, copy, axis);
-        };
+        }
+        return result;
     }
+};
+
+fn leaf(ctx: *Ctx, graph: Graph, dir: Dir) c.Err!Grid {
+    const art = flat(ctx, graph, dir) catch |err| switch (err) {
+        error.LayoutUnsupported, error.TooWide => {
+            try ctx.work.candidate();
+            return rt.render(ctx, graph, dir, true);
+        },
+        else => return err,
+    };
+    const original = Defects.count(art);
+    if (art.h <= ctx.rows and original.crossings == 0 and original.legends == 0) return art;
+    try ctx.work.candidate();
+    const alternative = rt.render(ctx, graph, dir, true) catch |err| switch (err) {
+        error.LayoutUnsupported, error.TooWide => return art,
+        else => return err,
+    };
+    if (alternative.h > ctx.rows) return art;
+    if (art.h > ctx.rows) return alternative;
+    const other = Defects.count(alternative);
+    if (original.crossings > other.crossings or original.legends > other.legends) return alternative;
+    return art;
+}
+
+pub fn layout(ctx: *Ctx, active_scopes: []const Scope) c.Err!Grid {
+    if (active_scopes.len == 1) return flat(ctx, active_scopes[0].graph, active_scopes[0].dir);
     for (active_scopes, 0..) |scope, i| {
         for (active_scopes[0..i]) |prev| for (scope.graph.nodes.items) |n| {
             if (prev.graph.index(n.id) != null) return @import("cross.zig").render(ctx, active_scopes, false);
@@ -709,7 +751,9 @@ pub fn layout(ctx: *Ctx, active_scopes: []const Scope) c.Err!Grid {
     while (i != 0) {
         i -= 1;
         const scope = &working[i];
+        var has_frames = false;
         for (active_scopes[i + 1 ..], i + 1..) |child, k| if (child.parent == i) {
+            has_frames = true;
             const id = if (child.id.len > 0) child.id else try c.fmt(ctx.a, "@{d}", .{k});
             if (scope.graph.index(id)) |v| if (scope.graph.nodes.items[v].explicit) return c.layout;
             _ = try scope.graph.add(ctx.a, .{ .element = child.element, .id = id, .name = child.title, .inner = frames[k], .explicit = true }, ctx.limits.max_nodes);
@@ -719,7 +763,21 @@ pub fn layout(ctx: *Ctx, active_scopes: []const Scope) c.Err!Grid {
         if (count > ctx.limits.max_nodes) return error.LimitNodes;
         if (link_count > ctx.limits.max_edges) return error.LimitEdges;
         if (i != 0) try ctx.work.candidate();
-        frames[i] = try rt.render(ctx, scope.graph, scope.dir, true);
+        if (has_frames or scope.graph.edges.items.len == 0) {
+            // Keep the frame router's alignment and padding for containers
+            // and isolated boxes, including on an exact-width retry.
+            frames[i] = try rt.render(ctx, scope.graph, scope.dir, true);
+            continue;
+        }
+        // An independent leaf can lay out its edges like a standalone
+        // graph within the space left by the enclosing borders.
+        var inner = ctx.*;
+        var ancestor = i;
+        while (ancestor != 0) : (ancestor = working[ancestor].parent) {
+            inner.cols -|= 2;
+            inner.rows -|= 2;
+        }
+        frames[i] = try leaf(&inner, scope.graph, scope.dir);
     }
     return frames[0];
 }

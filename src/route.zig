@@ -4,6 +4,7 @@
 const std = @import("std");
 const c = @import("common.zig");
 const paths = @import("paths.zig");
+const lanes = @import("flow_lanes.zig");
 const Str = c.Str;
 const Grid = c.Grid;
 const Alloc = c.Alloc;
@@ -127,7 +128,7 @@ pub const Point = struct {
             else => .{ .x = p.x, .y = p.y -% 1 },
         };
     }
-    fn across(p: Point, hor: bool) usize {
+    pub fn across(p: Point, hor: bool) usize {
         return if (hor) p.y else p.x;
     }
 };
@@ -140,10 +141,10 @@ pub const Rect = struct {
     rank: usize = 0,
     count: [4]usize = @splat(0),
     used: [4]usize = @splat(0),
-    fn along(r: Rect, hor: bool) usize {
+    pub fn along(r: Rect, hor: bool) usize {
         return if (hor) r.w else r.h;
     }
-    fn across(r: Rect, hor: bool) usize {
+    pub fn across(r: Rect, hor: bool) usize {
         return if (hor) r.h else r.w;
     }
     pub fn port(r: *Rect, d: usize, stride: usize) Point {
@@ -246,7 +247,7 @@ pub fn orderRanks(a: Alloc, edges: []const Edge, rs: []const Rect, last: usize) 
 
 const Seg = paths.Segment;
 
-const Port = struct {
+pub const Port = struct {
     d: usize = 0,
     d_out: usize = 0,
     d_in: usize = 0,
@@ -371,8 +372,10 @@ const Router = struct {
         return @intCast(absDiff(cell % w, end_x) + absDiff(cell / w, end_y));
     }
 
+    const Policy = union(enum) { forward: *const lanes.Lane, clear, crossing };
+
     // Bend-minimizing A* over 16-bucket Dial queue (0 <= delta_f <= 11 < 16).
-    fn searchClean(r: *Router, a: Alloc, p: *Port, e: Edge, cross: bool) !bool {
+    fn searchClean(r: *Router, a: Alloc, p: *Port, e: Edge, policy: Policy) !bool {
         const f_out = p.d_out;
         const f_enter = p.d_in ^ 2;
         const from = r.index(p.start);
@@ -412,13 +415,25 @@ const Router = struct {
                 if (straight and dir != prev) continue;
                 const nxt_pt = (Point{ .x = x, .y = y }).moved(dir);
                 if (!r.inside(nxt_pt)) continue;
+                if (policy == .forward) {
+                    if (dir == p.d_in) continue;
+                    // Turns stay in their slots. Long edges follow the
+                    // reserved lane between turns, also in reverse layouts.
+                    const lane = policy.forward;
+                    const hor = f_out % 2 == 0;
+                    const pos = nxt_pt.across(!hor);
+                    const out = absDiff(pos, p.start.across(!hor));
+                    const into = absDiff(pos, p.end.across(!hor));
+                    if (dir != f_out and out != lane.exit and into != lane.entry) continue;
+                    if (lane.side != .local and nxt_pt.across(hor) != lane.cross and out > lane.exit and into > lane.entry) continue;
+                }
                 const at = r.index(nxt_pt);
                 if (at == from) continue;
                 if (at == to) {
                     if (dir != f_enter) continue;
                 } else if (r.block[at]) continue;
                 const perp: u8 = if (dir % 2 == 0) 10 else 5;
-                if (r.wires[at].mask != 0 and (!cross or r.wires[at].mask != perp)) continue;
+                if (r.wires[at].mask != 0 and (policy != .crossing or r.wires[at].mask != perp)) continue;
                 var step_cost: u32 = if (dir == prev) 1 else 6;
                 if (r.wires[at].mask != 0) step_cost += 4;
                 const next = at * 4 + dir;
@@ -614,6 +629,13 @@ const Router = struct {
     }
 
     fn solve(r: *Router, a: Alloc, ports: []Port, edges: []const Edge, mode: Mode) !void {
+        if (mode == .guided) {
+            @memset(r.wires, .{});
+            for (edges, ports, mode.guided.lanes) |e, *p, *lane| {
+                if (!try r.searchClean(a, p, e, .{ .forward = lane })) return c.layout;
+            }
+            return;
+        }
         const order = try a.alloc(usize, ports.len);
         for (0..ports.len) |i| order[i] = i;
         std.mem.sort(usize, order, ports, less);
@@ -627,8 +649,8 @@ const Router = struct {
                 var ok = true;
                 for (0..ports.len) |j| {
                     const i = if (seq == 0) j else order[j];
-                    if (try r.searchClean(a, &ports[i], edges[i], false)) continue;
-                    if (try r.searchClean(a, &ports[i], edges[i], true)) continue;
+                    if (try r.searchClean(a, &ports[i], edges[i], .clear)) continue;
+                    if (try r.searchClean(a, &ports[i], edges[i], .crossing)) continue;
                     ok = false;
                     break;
                 }
@@ -658,7 +680,7 @@ const Router = struct {
     }
 };
 
-const Mode = enum { normal, spread, channel };
+const Mode = union(enum) { normal, spread, channel, guided: *const lanes.Plan };
 
 // Scheduled channels have no undecided cells: the two ranks use opposite
 // port parity, and overlapping tracks have already been given separate
@@ -798,6 +820,20 @@ pub fn render(ctx: *c.Ctx, graph: Graph, dir: Dir, scoped: bool) c.Err!Grid {
         };
         if (bus) |art| return art;
         try ctx.work.candidate();
+    }
+    // A guided candidate either keeps every wire forward and separate,
+    // with captions in the drawing, or yields to the general router.
+    if (!scoped and graph.edges.items.len >= 2) {
+        const rects = try ctx.a.alloc(Rect, graph.nodes.items.len);
+        @memset(rects, .{});
+        const last = try rank(ctx.a, graph.edges.items, rects);
+        if (try lanes.Plan.init(ctx.a, rects, graph.edges.items, last, dir == .lr or dir == .rl)) |plan| {
+            if (attempt(ctx, graph, dir, .{ .guided = &plan }, false, null)) |art| return art else |err| switch (err) {
+                error.LayoutUnsupported, error.TooWide => {},
+                else => return err,
+            }
+            try ctx.work.candidate();
+        }
     }
     for ([_]Mode{ .normal, .spread, .channel }) |mode| {
         if (mode != .normal) try ctx.work.candidate();
@@ -1810,16 +1846,20 @@ fn planTracks(a: Alloc, rs: []Rect, ports: []Port, edges: []const Edge, hor: boo
     return count;
 }
 
-// A shortcut and a one-rank edge can point at the same column but must leave
-// on different sides. Order ports by the projected position one rank away,
-// keeping the edge slice (and therefore label and style ownership) intact.
-fn verticalPorts(a: Alloc, rs: []Rect, ports: []Port, edges: []const Edge) !void {
+// A shortcut and a one-rank edge can point at the same position but must
+// leave on different sides. Sort ports, never the edges that own the labels.
+fn rankPorts(a: Alloc, rs: []Rect, ports: []Port, edges: []const Edge, plan: ?*const lanes.Plan) !void {
+    const hor = ports[0].d_out % 2 == 0;
     const Slope = struct {
         index: usize,
         dx: isize,
         ranks: isize,
+        side: lanes.Side,
+        column: usize,
 
         fn less(incoming: bool, lhs: @This(), rhs: @This()) bool {
+            if (lhs.side != rhs.side) return @backingInt(lhs.side) < @backingInt(rhs.side);
+            if (lhs.side != .local) return lhs.column < rhs.column;
             const l = lhs.dx * rhs.ranks;
             const r = rhs.dx * lhs.ranks;
             // Collinear shortcuts should bypass the intervening boxes on
@@ -1834,8 +1874,10 @@ fn verticalPorts(a: Alloc, rs: []Rect, ports: []Port, edges: []const Edge) !void
         const to = rs[e.to];
         item.* = .{
             .index = i,
-            .dx = @as(isize, @intCast(to.centerCross(false))) - @as(isize, @intCast(from.centerCross(false))),
+            .dx = @as(isize, @intCast(to.centerCross(hor))) - @as(isize, @intCast(from.centerCross(hor))),
             .ranks = @intCast(to.rank - from.rank),
+            .side = if (plan) |layout| layout.lanes[i].side else .local,
+            .column = if (plan) |layout| layout.lanes[i].cross else 0,
         };
     }
     for ([_]bool{ false, true }) |incoming| {
@@ -1845,7 +1887,18 @@ fn verticalPorts(a: Alloc, rs: []Rect, ports: []Port, edges: []const Edge) !void
             const p = &ports[item.index];
             const r = &rs[if (incoming) e.to else e.from];
             const d = if (incoming) p.d_in else p.d_out;
-            const point = r.port(d, r.w / (r.count[d] + 1));
+            const n = r.count[d];
+            const min_step: usize = if (plan != null and r.across(hor) >= 2 * n + 1) 2 else 1;
+            const stride = @max(r.across(hor) / (n + 1), min_step);
+            var point = r.port(d, stride);
+            // Snap a local branch to a single opposite port if its center
+            // lies inside this port's slot. Keep the outer lanes in order.
+            if (!hor and plan != null and item.side == .local and n > 1 and stride > 2) {
+                const other = rs[if (incoming) e.from else e.to];
+                const x = other.centerCross(false);
+                if (other.count[d ^ 2] == 1 and x > r.x and x + 1 < r.x + r.w and absDiff(x, point.x) <= stride / 2)
+                    point.x = x;
+            }
             if (incoming) p.b = point else p.a = point;
         }
     }
@@ -1921,11 +1974,14 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
     const all_edges = graph.edges.items;
     const f: usize = @backingInt(dir);
     const hor = f % 2 == 0;
-    const clearance: usize = if (mode == .normal) 0 else 3;
+    const guided = if (mode == .guided) mode.guided else null;
+    const clearance: usize = if (mode == .normal or guided != null) 0 else 3;
     const stride: usize = if (clearance == 0) 1 else 2;
-    const rs = try a.alloc(Rect, nodes.len);
-    @memset(rs, .{});
-    const last = try rank(a, all_edges, rs);
+    const rs = if (guided) |plan| plan.rects else try a.alloc(Rect, nodes.len);
+    const last = if (guided) |plan| plan.ranks.len - 1 else blk: {
+        @memset(rs, .{});
+        break :blk try rank(a, all_edges, rs);
+    };
     const edges = try visibleEdges(a, all_edges);
     const ports = try a.alloc(Port, edges.len);
     var feedback = false;
@@ -1962,9 +2018,11 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
 
     const isolated = f == 0 and !frames and all_edges.len == 0 and shapes;
     const use_sugiyama = !frames and mode != .channel and edges.len >= 2 and !isolated;
-    const spacing: usize = if (isolated) 1 else if (use_sugiyama and mode == .normal) 2 else 3;
+    const spacing: usize = if (isolated) 1 else if (use_sugiyama and clearance == 0) 2 else 3;
 
-    const by_rank = if (use_sugiyama)
+    const by_rank = if (guided) |plan|
+        plan.ranks
+    else if (use_sugiyama)
         try orderRanks(a, edges, rs, last)
     else blk: {
         const list = try a.alloc(c.List(usize), last + 1);
@@ -1989,7 +2047,7 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
     var label_span: usize = 0;
     // Compute per-rank gaps so sparse layers stay tight while labeled/busy layers have room.
     const rank_gaps = try a.alloc(usize, @max(1, last));
-    for (0..last) |rk| {
+    if (guided == null) for (0..last) |rk| {
         if (mode == .channel) {
             rank_gaps[rk] = edges.len + 3 + 2 * pad;
         } else if (compact) {
@@ -2019,14 +2077,28 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
         } else {
             rank_gaps[rk] = @max(2, max_ports) + 4 + clearance;
         }
-    }
+    };
 
+    var scratch = std.heap.ArenaAllocator.init(ctx.scratch);
+    defer scratch.deinit();
+    const temp = scratch.allocator();
     const snug = compact or isolated or (nodes.len == 1 and edges.len == 0 and (!frames or !hor));
     var max_cross: usize = 0;
     const cross_pos = try a.alloc(usize, nodes.len);
     if (use_sugiyama) {
         try relaxCrossPositions(a, edges, rs, by_rank, last, hor, spacing, cross_pos);
-        for (0..nodes.len) |i| max_cross = @max(max_cross, cross_pos[i] + rs[i].across(hor));
+        if (guided) |plan| {
+            max_cross = try plan.place(temp, edges, cross_pos, extent, f);
+            // Assign ports across the flow before scheduling turns.
+            // Along the flow they are still relative to their boxes.
+            for (rs, cross_pos) |*r, x| {
+                if (hor) r.y = x else r.x = x;
+            }
+            try rankPorts(temp, rs, ports, edges, plan);
+            try plan.space(a, edges, ports, rank_gaps, extent, max_cross);
+        } else {
+            for (0..nodes.len) |i| max_cross = @max(max_cross, cross_pos[i] + rs[i].across(hor));
+        }
     } else {
         const across = try a.alloc(usize, last + 1);
         @memset(across, 0);
@@ -2047,7 +2119,8 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
         }
     }
 
-    const rim = clearance + if (feedback) @as(usize, 4) else if (snug) (if (hor) @as(usize, 0) else max_cross % 2) else 1;
+    const margin: usize = if (feedback) 4 else if (snug) (if (hor) 0 else max_cross % 2) else 1;
+    const rim = if (guided != null) 0 else clearance + margin;
     var pos = rim;
     var base: usize = 0;
     for (0..last + 1) |l| {
@@ -2070,15 +2143,12 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
         }
     }
 
-    var scratch = std.heap.ArenaAllocator.init(ctx.scratch);
-    defer scratch.deinit();
-    const temp = scratch.allocator();
     if (mode == .channel) {
         // The same channel problem is transposed in TD/BT. Pack lanes when
         // the constrained *travel* axis cannot hold the independent tracks.
         const travel = if (hor) ctx.cols else ctx.rows;
-        const lanes = try planTracks(temp, rs, ports, edges, hor, f >= 2, pos - rim + 2 * pad > travel);
-        const saved = edges.len - lanes;
+        const lane_count = try planTracks(temp, rs, ports, edges, hor, f >= 2, pos - rim + 2 * pad > travel);
+        const saved = edges.len - lane_count;
         for (rs) |*r| {
             if ((r.rank == 1) != (f >= 2)) {
                 if (hor) r.x -= saved else r.y -= saved;
@@ -2103,10 +2173,22 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
         try drawNodes(ctx, &placement.grid, nodes, rs, wrapped);
         return placement.grid;
     }
-    if (shortcuts) {
+    if (guided) |plan| {
+        if (w > ctx.cols or h > ctx.rows or w > ctx.limits.max_cells / h) return c.layout;
+        for (ports, edges, plan.lanes) |*p, e, *lane| {
+            lane.offsetTurns(rs[e.from], rs[e.to], extent, f);
+            if (hor) {
+                p.a.x += rs[e.from].x;
+                p.b.x += rs[e.to].x;
+            } else {
+                p.a.y += rs[e.from].y;
+                p.b.y += rs[e.to].y;
+            }
+        }
+    } else if (shortcuts) {
         // The unused right rim is cropped before checking the display width.
         w = try spreadColumns(temp, rs, edges, w, @min(ctx.cols +| rim, ctx.limits.max_cells / h), label_span);
-        try verticalPorts(temp, rs, ports, edges);
+        try rankPorts(temp, rs, ports, edges, null);
     } else {
         for (edges, ports) |e, *p| {
             p.a = rs[e.from].port(p.d_out, stride);
@@ -2190,17 +2272,26 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
         if (hor) g.caption(p.start.x + 1, p.start.y - 1, inline_text, edges[0].style) else g.caption(p.end.x + 1, p.end.y, inline_text, edges[0].style);
         inlined[0] = true;
     } else {
-        for (ports, edges, inlined) |p, e, *placed| {
+        for (ports, edges, inlined, 0..) |p, e, *placed, i| {
             g.owner = e.element;
             if (e.label.len == 0) continue;
+            if (guided) |plan| {
+                const lane = plan.lanes[i];
+                if (lane.lines.len > 0) {
+                    if (!lane.caption(&g, rs, extent, e)) return c.layout;
+                    placed.* = true;
+                    continue;
+                }
+            }
             // A straight branch loses its old arrow. Label it just before
             // the junction, never alongside another branch's shared trunk.
             const end = p.merge_stem orelse p.end;
             if (p.merge_stem != null and end.x == p.end.x) placed.* = paths.besidePort(&g, end.x, end.y, e);
             if (!placed.*) placed.* = paths.place(&g, wires, w, p.segs, e);
-            if (!placed.* and !hor and mode == .normal) {
+            if (!placed.* and !hor and (mode == .normal or guided != null)) {
                 placed.* = paths.besidePort(&g, end.x, end.y, e) or paths.besidePort(&g, p.start.x, p.start.y, e);
             }
+            if (guided != null and !placed.*) return c.layout;
         }
     }
     return finishPaths(ctx, g, nodes, edges, inlined, mode == .channel);
