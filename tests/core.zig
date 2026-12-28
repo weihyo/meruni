@@ -471,12 +471,56 @@ test "every shared stem reports its own branches, in source order, after releasi
     }
 }
 
+test "transitions across a state frame keep their captions beside exclusive wires" {
+    const src = @embedFile("../fixtures/state-cross-scopes.mmd");
+    const doc = try expectOk(core.parse(run, src));
+    defer doc.release();
+    const layout = try expectOk(doc.layout(run, .{ .columns = 20, .rows = 16 }));
+    defer layout.release();
+    const frame = try expectOk(layout.render(run));
+    defer frame.release();
+    for ([_][]const u8{ "run", "enter", "leave" }) |label| {
+        var matches = doc.elementsAt(std.mem.indexOf(u8, src, label).?);
+        const id = matches.next().?.id;
+        for (frame.lines(), 0..) |line, y| {
+            const at = std.mem.indexOf(u8, line.text, label) orelse continue;
+            const x = width(line.text[0..at]);
+            const hits = layout.hitTest(.{ .x = x, .y = y });
+            try t.expect(hits.role == .edgeLabel and hits.contains(id));
+            for ([_]usize{ x -| 1, x + width(label) }) |col| {
+                const wire = layout.hitTest(.{ .x = col, .y = y });
+                if (wire.role == .edge and wire.ids.len == 1 and wire.contains(id)) break;
+            } else return error.DetachedCaption;
+            break;
+        } else return error.MissingCaption;
+    }
+}
+
+test "trying inline state captions cannot make a tight viewport lose a relationship" {
+    const src = "stateDiagram-v2; state Work {; A --> B : run; }; Y --> C : in; B --> Y : out; Y --> A : stop; A --> Z; B --> X : out";
+    const frame = try expectOk(core.render(run, src, .{ .columns = 18, .rows = 26 }));
+    defer frame.release();
+    var outputs: usize = 0;
+    for (frame.lines()) |line| for (line.spans) |span| {
+        if (span.role == .edgeLabel and std.mem.eql(u8, line.text[span.start..span.end], "out")) outputs += 1;
+    };
+    try t.expectEqual(2, outputs);
+}
+
 test "scoped state references and channel frames are real geometry, not phantom nodes" {
     const input = @embedFile("../fixtures/eval/state-order-lifecycle.mmd");
     const doc = try expectOk(core.parse(run, input));
     defer doc.release();
-    const plan = try expectOk(doc.layout(run, .{}));
+    const plan = try expectOk(doc.layout(run, .{ .columns = 30 }));
     defer plan.release();
+    const art = try expectOk(plan.render(run));
+    defer art.release();
+    for (art.lines()) |line| {
+        for (line.spans) |span| {
+            if (span.role != .edge) continue;
+            try t.expect(std.mem.indexOf(u8, line.text[span.start..span.end], "╪") == null);
+        }
+    }
     var packed_id: ?core.Id = null;
     var occurrences = std.mem.splitSequence(u8, input, "Packed");
     while (occurrences.next()) |_| {

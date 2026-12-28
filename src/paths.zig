@@ -69,10 +69,13 @@ fn rightOf(g: *Grid, x: usize, y: usize, edge: anytype, tw: usize) bool {
 /// At a vertical port the endpoint identifies the owner on either side.
 /// Leave a clear cell between the caption and any neighboring wire.
 pub fn besidePort(g: *Grid, x: usize, y: usize, edge: anytype) bool {
-    const tw = inlineWidth(edge.label);
+    return besideWithin(g, x, y, edge, inlineWidth(edge.label), 0, g.w);
+}
+
+pub fn besideWithin(g: *Grid, x: usize, y: usize, edge: anytype, tw: usize, left: usize, right: usize) bool {
     if (tw == 0) return false;
-    if (rightOf(g, x, y, edge, tw)) return true;
-    if (x < tw or y >= g.h) return false;
+    if (x + 1 + tw <= right and rightOf(g, x, y, edge, tw)) return true;
+    if (x < left + tw or y >= g.h) return false;
     for (x - tw -| 1..x) |i| if (g.at(i, y).role != .none) return false;
     g.caption(x - tw, y, edge.label, edge.style);
     return true;

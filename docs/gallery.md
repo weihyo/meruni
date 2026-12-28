@@ -1179,30 +1179,27 @@ B & C
 └────────────────────────────────────┘
 ```
 
-## State · Entering an internal state and returning · 21 columns
+## State · Entering an internal state and returning · 17 columns
 
 [Mermaid source](../fixtures/state-cross-scopes.mmd)
 
 ```text
-  ┌ Work ┐
-  │╭───╮ │
-  ││ A │◄╪─┐
-  │╰─┬─╯ │ │
-  │  │   │ │
-  │  ▼   │ │
-  │╭───╮ │ │
-  ││ B │ │ │
-  │╰─┬─╯ │ │
-  │  │   │ │
-  └──╪───┘ │
+  ┌ Work ─┐
+  │╭───╮  │
+  ││ A │◄─╪┐
+  │╰─┬─╯  ││
+  │  │    ││
+  │  ▼run ││
+  │╭───╮  ││
+  ││ B │  ││
+  │╰─┬─╯  ││enter
+  │  │    ││
+  └──╪────┘│
      │     │
-     ▼     │
+leave▼     │
 ╭─────────╮│
 │ Outside ├┘
 ╰─────────╯
-1. A > B: run
-2. Outside > A: enter
-3. B > Outside: leave
 ```
 
 ## State · Mixed directions across frames and styled nodes · 25 columns
