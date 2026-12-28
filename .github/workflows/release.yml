@@ -13,8 +13,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-ci:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+    permissions:
+      contents: read
+      actions: read
+    uses: weihyo/workflows/.github/workflows/release-verify.yml@v2
+
   package:
     name: Build archives, LuaJIT modules, checksums and release notes
+    needs: verify-ci
+    if: ${{ !cancelled() && (needs.verify-ci.result == 'success' || needs.verify-ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
