@@ -138,6 +138,12 @@ If a guided layout needs a crossing, a reversal, a detached label or more space 
 
 For paths that cross state or subgraph boundaries, the [frame router](../src/cross.zig) tries unused space beside an arrow or a vertical line before adding a legend entry. If a label still needs a legend, the router can try separate ports for labeled branches. It keeps the alternative only if it fits, avoids crossings and needs fewer legend entries.
 
+### Class relationships on one side
+
+When the layered class layout cannot separate parallel relationships, [the rail layout](../src/relations.zig) draws the connections along one side of the boxes. It swaps neighboring boxes only when that removes more crossings than it introduces. Parallel paths use opposite port orders at their two ends so the shorter paths nest inside the longer ones.
+
+Disjoint vertical paths can use the same column. A horizontal path can carry its own label if the text and its padding fit between the bends without covering a crossing. Otherwise the label stays at the end of the row.
+
 ### What each diagram retains
 
 | Diagram | Fixed at parse time | Recomputed for each layout |
