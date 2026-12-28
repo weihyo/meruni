@@ -992,13 +992,34 @@ fn chainRows(p: Plan, ctx: *Ctx) c.Err!?Grid {
     const h = @max(free[0], free[1]) + 1;
     p.boxes[0].rect = .{ .w = w, .h = h };
     for (1..3) |k| p.boxes[k].rect = .{ .x = if (k == left) 0 else widths[left] + 3, .w = widths[k], .h = h };
-    assignEdgeDirs(p, true, false);
+    assignEdgeDirs(p, .{ .shared = false });
     var mfence = Fence.init(a, p, ctx) catch |err| if (err == c.limit) return null else return err;
     defer for (p.edges) |*e| {
         e.segs = &.{};
     };
     mfence.solve(p, a) catch |err| if (err == c.layout) return null else return err;
     return try drawFenced(p, ctx, mfence);
+}
+
+// Short transitions may consist entirely of ports and frame gates.
+// A label can sit beside a private port, but never on a shared trunk.
+fn besideWire(g: *Grid, f: Fence, e: Edge, tw: usize, left: usize, right: usize) bool {
+    for ([_]usize{ 1, 0 }) |k| {
+        if (e.dirs[k] % 2 == 0) continue;
+        const pt = e.contacts[k].moved(e.dirs[k]);
+        if (f.wire[pt.y * f.w + pt.x].owner != e.src.element) continue;
+        if (paths.besideWithin(g, pt.x, pt.y, e.src, tw, left, right)) return true;
+    }
+    for (e.segs) |seg| {
+        if (seg.hor) continue;
+        const mid = (seg.lo + seg.hi) / 2;
+        for (0..seg.hi - seg.lo + 1) |i| {
+            const y = if (i % 2 == 0) mid - i / 2 else mid + (i + 1) / 2;
+            if (f.wire[y * f.w + seg.fixed].owner != e.src.element) continue;
+            if (paths.besideWithin(g, seg.fixed, y, e.src, tw, left, right)) return true;
+        }
+    }
+    return false;
 }
 
 fn drawFenced(p: Plan, ctx: *Ctx, f: Fence) !Grid {
@@ -1011,7 +1032,7 @@ fn drawFenced(p: Plan, ctx: *Ctx, f: Fence) !Grid {
             g.put(i % f.w, i / f.w, "╪", .border);
         } else {
             const owner = f.owners[i];
-            const shared = !owner.mixed_line and !owner.has_tail and (owner.src != Owner.multi or owner.dst != Owner.multi);
+            const shared = !owner.mixed_line and !owner.exclusive and (owner.src != Owner.multi or owner.dst != Owner.multi);
 
             g.stroke(i % f.w, i / f.w, if (wire.mask == 15 and shared) "┼" else wire.glyph(), wire.style);
         }
@@ -1039,6 +1060,28 @@ fn drawFenced(p: Plan, ctx: *Ctx, f: Fence) !Grid {
         g.owner = e.src.element;
         e.inlined = paths.place(&g, f.wire, f.w, e.segs, e.src);
     }
+    // The router works in an oversized grid. Do not turn unused margins
+    // into required columns unless we have a narrower fallback.
+    var left: usize = 0;
+    var right = g.w;
+    var measured = f.captions;
+    for (p.edges) |*e| {
+        if (e.inlined) continue;
+        const tw = paths.inlineWidth(e.src.label);
+        if (tw == 0) continue;
+        if (!measured) {
+            left = g.w;
+            right = 0;
+            for (g.cells, 0..) |cell, at| {
+                if (cell.role == .none) continue;
+                left = @min(left, at % g.w);
+                right = @max(right, at % g.w + 1);
+            }
+            measured = true;
+        }
+        g.owner = e.src.element;
+        e.inlined = besideWire(&g, f, e.*, tw, left, right);
+    }
     return p.labels(ctx, g);
 }
 
@@ -1060,7 +1103,7 @@ const Owner = struct {
     dst: u32 = 0,
     line: ?rt.Line = null,
     mixed_line: bool = false,
-    has_tail: bool = false,
+    exclusive: bool = false,
     const multi: u32 = std.math.maxInt(u32);
 
     fn tag(id: usize) u32 {
@@ -1068,20 +1111,20 @@ const Owner = struct {
     }
 
     fn canShareSrc(o: Owner, s: usize) bool {
-        return !o.mixed_line and !o.has_tail and o.src == tag(s);
+        return !o.mixed_line and !o.exclusive and o.src == tag(s);
     }
 
     fn canShareDst(o: Owner, t: usize) bool {
-        return !o.mixed_line and !o.has_tail and o.dst == tag(t);
+        return !o.mixed_line and !o.exclusive and o.dst == tag(t);
     }
 
-    fn record(o: *Owner, s: usize, t: usize, line: rt.Line, tail: rt.Head) void {
+    fn record(o: *Owner, s: usize, t: usize, line: rt.Line, exclusive: bool) void {
         const st = tag(s);
         const dt = tag(t);
         if (o.src == 0) o.src = st else if (o.src != st) o.src = multi;
         if (o.dst == 0) o.dst = dt else if (o.dst != dt) o.dst = multi;
         if (o.line == null) o.line = line else if (o.line.? != line) o.mixed_line = true;
-        if (tail != .none) o.has_tail = true;
+        if (exclusive) o.exclusive = true;
     }
 };
 
@@ -1108,6 +1151,7 @@ const Route = struct {
 };
 
 const Fence = struct {
+    captions: bool = false,
     w: usize,
     h: usize,
     zones: []Zone,
@@ -1234,6 +1278,8 @@ const Fence = struct {
     // unambiguous shared fanout (same source) and fanin (same target inside target's scope) riding.
     fn search(f: *Fence, a: c.Alloc, route: Route, e: *Edge, invert: bool) !bool {
         const edge = e.src;
+        const exclusive = edge.tail != .none or (f.captions and edge.label.len != 0);
+        const shareable = !exclusive and edge.style == null;
         const inf = std.math.maxInt(u32);
         defer {
             for (f.touched.items) |st| f.dist[st] = inf;
@@ -1269,7 +1315,7 @@ const Fence = struct {
                     const at = cur / 4;
                     const back = cur % 4 ^ 2;
                     try f.wire[at].add(f.work.a, back, out, edge);
-                    f.owners[at].record(route.src_id, route.dst_id, edge.line, edge.tail);
+                    f.owners[at].record(route.src_id, route.dst_id, edge.line, exclusive);
                     if (edge.label.len != 0 and cur != route.start and cur != route.end and f.wire[at].mask == axis(out) and f.zones[at].normal == 0)
                         try runs.add(a, f.w, at, out % 2 == 0);
 
@@ -1281,7 +1327,7 @@ const Fence = struct {
                     const gate = f.move(at, back) orelse return false;
                     if (gate != parent / 4) {
                         try f.wire[gate].add(f.work.a, back, cur % 4, edge);
-                        f.owners[gate].record(route.src_id, route.dst_id, edge.line, edge.tail);
+                        f.owners[gate].record(route.src_id, route.dst_id, edge.line, exclusive);
                     }
                     out = cur % 4;
                     cur = parent;
@@ -1293,12 +1339,13 @@ const Fence = struct {
             const turn: usize = if (invert) 1 else 3;
             const scope = f.zones[i].scope;
             const can_branch_here = (i == route.start / 4 and edge.tail == .none) or
-                (edge.tail == .none and edge.style == null and f.wire[i].style == null and f.wire[i].mask != 0 and f.wire[i].line == edge.line and f.wire[i].tip == null and f.zones[i].normal == 0 and
+                (shareable and f.wire[i].style == null and f.wire[i].mask != 0 and f.wire[i].line == edge.line and f.wire[i].tip == null and f.zones[i].normal == 0 and
                     (f.owners[i].canShareSrc(route.src_id) or (scope == route.dst_scope and f.owners[i].canShareDst(route.dst_id))));
             const must_straight = (i == route.start / 4 and edge.tail != .none) or (f.wire[i].mask != 0 and !can_branch_here);
 
             for ([_]usize{ prev, (prev + turn) % 4, (prev + 4 - turn) % 4 }) |d| {
                 if (must_straight and prev != d) continue;
+                if (f.captions and e.dirs[0] == (e.dirs[1] ^ 2) and d == e.dirs[1]) continue;
                 var at = f.move(i, d) orelse continue;
                 const zone = f.zones[at];
                 var step_cost: u32 = if (d == prev) 1 else 6;
@@ -1318,11 +1365,12 @@ const Fence = struct {
                 if (az.reserved and next != route.end and !(az.port_src == Owner.tag(route.src_id) and at == route.start / 4)) continue;
                 const wire = f.wire[at];
                 if (wire.mask != 0) {
-                    const share_src = !crossed_gate and edge.tail == .none and edge.style == null and wire.style == null and wire.line == edge.line and wire.tip == null and f.owners[at].canShareSrc(route.src_id);
-                    const share_dst = !crossed_gate and edge.tail == .none and edge.style == null and wire.style == null and wire.line == edge.line and az.scope == route.dst_scope and f.owners[at].canShareDst(route.dst_id) and (wire.tip == null or next == route.end);
+                    const compatible = shareable and !crossed_gate and wire.style == null and wire.line == edge.line;
+                    const share_src = compatible and wire.tip == null and f.owners[at].canShareSrc(route.src_id);
+                    const share_dst = compatible and az.scope == route.dst_scope and f.owners[at].canShareDst(route.dst_id) and (wire.tip == null or next == route.end);
                     if (share_src or share_dst) {
                         step_cost = if (d == prev) 1 else 2;
-                    } else if (wire.tip == null and wire.mask == axis(d ^ 1)) {
+                    } else if (!f.captions and wire.tip == null and wire.mask == axis(d ^ 1)) {
                         step_cost += 4;
                     } else {
                         continue;
@@ -1340,12 +1388,35 @@ const Fence = struct {
         return false;
     }
 
+    fn shorter(p: Plan, i: usize, j: usize) bool {
+        return span(p, i) < span(p, j);
+    }
+
+    fn span(p: Plan, i: usize) usize {
+        const u, const v = p.edges[i].ends;
+        const from = p.boxes[u].rect;
+        const to = p.boxes[v].rect;
+        return diff(from.x, to.x) + diff(from.y, to.y);
+    }
+
     fn solve(f: *Fence, p: Plan, a: c.Alloc) !void {
         const routes = try a.alloc(Route, p.edges.len);
         const order = try a.alloc(usize, p.edges.len);
-        for (p.edges, 0..) |*e, i| {
-            routes[i] = try f.prepare(a, p, e);
-            order[i] = i;
+        for (order, 0..) |*v, i| v.* = i;
+        // Assign shorter paths the inner ports at both ends. Route
+        // captioned paths first, before a shared trunk can block them.
+        if (f.captions) std.mem.sort(usize, order, p, shorter);
+        for (order) |i| routes[i] = try f.prepare(a, p, &p.edges[i]);
+        if (f.captions) {
+            @memset(f.wire, .{});
+            @memset(f.owners, .{});
+            for ([_]bool{ true, false }) |labeled| {
+                for (p.edges, routes) |*e, route| {
+                    if ((e.src.label.len != 0) != labeled) continue;
+                    if (!try f.search(a, route, e, false)) return c.layout;
+                }
+            }
+            return;
         }
         std.mem.sort(usize, order, routes, Route.less);
         const verified_ok = try a.alloc(bool, p.edges.len);
@@ -1379,7 +1450,13 @@ const Fence = struct {
     }
 };
 
-fn assignEdgeDirs(p: Plan, use_geometric: bool, allow_shared: bool) void {
+const Routing = struct {
+    geometric: bool = true,
+    shared: bool = true,
+    captions: bool = false,
+};
+
+fn assignEdgeDirs(p: Plan, mode: Routing) void {
     for (p.boxes) |*b| {
         b.rect.count = @splat(0);
         b.shared_out = @splat(false);
@@ -1399,7 +1476,7 @@ fn assignEdgeDirs(p: Plan, use_geometric: bool, allow_shared: bool) void {
             break :blk if (anc_rev) ru < rv else ru > rv;
         } else false;
 
-        if (use_geometric) {
+        if (mode.geometric) {
             if (back) {
                 const side_d: usize = if (anc_dir % 2 == 0) 1 else 0;
                 e.dirs = .{ side_d, side_d };
@@ -1420,7 +1497,7 @@ fn assignEdgeDirs(p: Plan, use_geometric: bool, allow_shared: bool) void {
     }
 
     // Independent ports do not need the per-face sharing analysis.
-    if (!allow_shared) {
+    if (!mode.shared) {
         for (p.edges) |edge| for (edge.ends, edge.dirs) |v, d| {
             p.boxes[v].rect.count[d] += 1;
         };
@@ -1443,7 +1520,7 @@ fn assignEdgeDirs(p: Plan, use_geometric: bool, allow_shared: bool) void {
             for (p.edges) |e| {
                 if (e.ends[0] == bi and e.dirs[0] == d) {
                     n_out += 1;
-                    if (e.src.style != null or e.src.tail != .none) out_ok = false;
+                    if ((mode.captions and e.src.label.len != 0) or e.src.style != null or e.src.tail != .none) out_ok = false;
                     const goes_up = !p.ancestor(b.parent, p.boxes[e.ends[1]].parent);
                     if (out_line == null) {
                         out_line = e.src.line;
@@ -1494,6 +1571,65 @@ fn signature(a: c.Alloc, p: Plan) ![]const usize {
     return sig.items;
 }
 
+const LabelStats = struct {
+    missing: usize = 0,
+    retry: bool = false,
+
+    fn count(p: Plan) LabelStats {
+        var stats = LabelStats{};
+        for (p.edges) |e| {
+            if (e.inlined or e.src.label.len == 0) continue;
+            stats.missing += 1;
+            if (paths.inlineWidth(e.src.label) != 0) stats.retry = true;
+        }
+        return stats;
+    }
+};
+
+// Retry only the first routable spacing. A private caption must not cost
+// a crossing, and an unplaceable label can still use the original legend.
+fn captioned(p: Plan, ctx: *Ctx, a: c.Alloc, sp: Spacing, cfg: Routing) !Grid {
+    try ctx.work.candidate();
+    var mode = cfg;
+    mode.captions = true;
+    assignEdgeDirs(p, mode);
+    for (p.boxes) |*b| b.rect.used = @splat(0);
+    p.computeScopePads(sp);
+    const extra = try a.alloc(usize, p.scopes.len);
+    @memset(extra, 0);
+    for (p.edges) |*e| {
+        e.segs = &.{};
+        const tw = paths.inlineWidth(e.src.label);
+        if (tw == 0) continue;
+        // Leave a blank column before a frame. For short local paths,
+        // reserve only the deficit beside the port, not the full label.
+        for (e.ends, e.dirs, e.contacts) |v, d, pt| {
+            var scope = p.boxes[v].parent;
+            if (d % 2 == 0) {
+                if (!e.inlined and scope == 0) extra[0] = @max(extra[0], tw);
+                continue;
+            }
+            if (scope != 0 and !e.inlined and scope == e.ancestor) {
+                const r = p.boxes[scope].rect;
+                const free = r.x + r.w - pt.x - 2;
+                extra[scope] = @max(extra[scope], tw + 1 -| free);
+            }
+            while (scope != e.ancestor) {
+                extra[scope] = @max(extra[scope], 1);
+                scope = p.boxes[scope].parent;
+            }
+        }
+    }
+    for (p.boxes[0..p.scopes.len], extra) |*box, n| box.pad[0] += n;
+    try p.measure2d(a, 0, sp);
+    try p.place2d(a, 0, 0, 0, sp);
+    p.alignNeighbors();
+    var f = try Fence.init(a, p, ctx);
+    f.captions = true;
+    try f.solve(p, a);
+    return drawFenced(p, ctx, f);
+}
+
 fn fenced(p: Plan, ctx: *Ctx) !Grid {
     const ladder = [_]Spacing{
         .{ .pad_m = 2, .pad_c = 1, .major = 2, .inner_major = 2, .cross = 1 },
@@ -1514,8 +1650,8 @@ fn fenced(p: Plan, ctx: *Ctx) !Grid {
     const a = arena.allocator();
     var failed: c.List([]const usize) = .empty;
     var attempted = false;
-    for ([_][2]bool{ .{ true, true }, .{ true, false }, .{ false, false } }) |cfg| {
-        assignEdgeDirs(p, cfg[0], cfg[1]);
+    for ([_]Routing{ .{}, .{ .shared = false }, .{ .geometric = false, .shared = false } }) |cfg| {
+        assignEdgeDirs(p, cfg);
         next: for (ladder) |sp| {
             if (attempted) try ctx.work.candidate();
             attempted = true;
@@ -1540,7 +1676,19 @@ fn fenced(p: Plan, ctx: *Ctx) !Grid {
                 try failed.append(ctx.a, try ctx.a.dupe(usize, sig));
                 continue;
             };
-            return drawFenced(p, ctx, f);
+            const base: ?Grid = drawFenced(p, ctx, f) catch |err| if (err == error.TooWide) null else return err;
+            const stats = LabelStats.count(p);
+            if (stats.retry and ctx.work.candidates > 0) {
+                _ = arena.reset(.retain_capacity);
+                const alternative: ?Grid = captioned(p, ctx, a, sp, cfg) catch |err| switch (err) {
+                    error.TooWide, error.LayoutUnsupported, error.ResourceLimit => null,
+                    else => return err,
+                };
+                if (alternative) |art| {
+                    if (art.h <= ctx.rows and LabelStats.count(p).missing < stats.missing) return art;
+                }
+            }
+            return base orelse error.TooWide;
         }
     }
     return c.layout;

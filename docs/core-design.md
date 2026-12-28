@@ -136,6 +136,8 @@ The [lane planner](../src/flow_lanes.zig) routes edges that skip layers along th
 
 If a guided layout needs a crossing, a reversal, a detached label or more space than available, Meruni retries with the general router. A leaf subgraph with no member connections across its boundary can use the same layout as a standalone graph. Meruni reserves space for the enclosing borders and keeps the frame router's layout if it avoids extra crossings or legend entries.
 
+For paths that cross state or subgraph boundaries, the [frame router](../src/cross.zig) tries unused space beside an arrow or a vertical line before adding a legend entry. If a label still needs a legend, the router can try separate ports for labeled branches. It keeps the alternative only if it fits, avoids crossings and needs fewer legend entries.
+
 ### What each diagram retains
 
 | Diagram | Fixed at parse time | Recomputed for each layout |
