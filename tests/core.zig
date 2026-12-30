@@ -441,6 +441,90 @@ test "a longer local caption wraps beside its own path without displacing a bypa
     }
 }
 
+test "horizontal bypasses with labeled local branches stay inline, monotonic and crossing-free" {
+    const graph =
+        \\Ext["外部模块"]
+        \\Cmd["cmd/app (package main)"]
+        \\Pub["公开包 (根子目录 或 pkg/)"]
+        \\Int["internal/ (私有实现)"]
+        \\Cmd -->|"入口装配"| Pub
+        \\Cmd -->|"入口装配"| Int
+        \\Pub -->|"封装内部实现"| Int
+        \\Ext -->|"允许导入"| Pub
+        \\Ext -.->|"编译禁止"| Int
+    ;
+    inline for (.{ "LR", "RL" }, .{ "▶", "◄" }, .{ " ▶", "◄ " }) |dir, tip, bare_tip| {
+        const doc = try expectOk(core.parse(run, "flowchart " ++ dir ++ "\n" ++ graph));
+        defer doc.release();
+        const elements = doc.elements();
+
+        // Natural and wrapped widths use the guided lane layout with all labels embedded.
+        for ([_]?usize{ null, 90 }) |cols| {
+            const layout = try expectOk(doc.layout(run, .{ .columns = cols }));
+            defer layout.release();
+            const frame = try expectOk(layout.render(run));
+            defer frame.release();
+            if (cols) |limit| try t.expect(frame.size().width <= limit);
+
+            var tips: usize = 0;
+            var captions: usize = 0;
+            for (frame.lines(), 0..) |line, y| {
+                tips += std.mem.count(u8, line.text, tip);
+                try t.expect(std.mem.indexOf(u8, line.text, "╪") == null);
+                try t.expect(std.mem.indexOf(u8, line.text, "→") == null);
+                try t.expect(std.mem.indexOf(u8, line.text, bare_tip) == null);
+                for (line.spans) |span| if (span.role == .edgeLabel) {
+                    const hits = layout.hitTest(.{ .x = width(line.text[0..span.start]), .y = y });
+                    try t.expectEqual(1, hits.ids.len);
+                    try t.expectEqual(.relationship, elements[hits.ids[0].index()].kind);
+                    captions += 1;
+                };
+            }
+            try t.expectEqual(5, tips);
+            try t.expectEqual(5, captions);
+
+            var bypasses: usize = 0;
+            for (elements) |entry| if (entry.relation) |rel| {
+                var segments = layout.element(entry.id).?.segments.?;
+                var count_segs: usize = 0;
+                while (segments.next()) |seg| {
+                    try t.expect(if (dir[0] == 'L') seg.from.x <= seg.to.x else seg.from.x >= seg.to.x);
+                    count_segs += 1;
+                }
+                try t.expect(count_segs > 0);
+                // Both bypasses leave straight along their outer lanes and turn once at the target.
+                if (std.mem.eql(u8, elements[rel.ends[1].index()].key, "Int") and
+                    !std.mem.eql(u8, elements[rel.ends[0].index()].key, "Pub"))
+                {
+                    try t.expect(count_segs <= 3);
+                    bypasses += 1;
+                }
+            };
+            try t.expectEqual(2, bypasses);
+        }
+
+        // Between the natural guided width and the wrapped reflow threshold,
+        // the general router still sorts horizontal ports so paths stay crossing-free.
+        const natural = try expectOk(doc.layout(run, .{}));
+        defer natural.release();
+        const fallback = try expectOk(doc.layout(run, .{ .columns = natural.size().width - 1 }));
+        defer fallback.release();
+        const frame = try expectOk(fallback.render(run));
+        defer frame.release();
+        try t.expect(frame.size().width <= natural.size().width - 1);
+        for (frame.lines()) |line| try t.expect(std.mem.indexOf(u8, line.text, "╪") == null);
+        for (elements) |entry| if (entry.relation != null) {
+            var segments = fallback.element(entry.id).?.segments.?;
+            var count_segs: usize = 0;
+            while (segments.next()) |seg| {
+                try t.expect(if (dir[0] == 'L') seg.from.x <= seg.to.x else seg.from.x >= seg.to.x);
+                count_segs += 1;
+            }
+            try t.expect(count_segs > 0);
+        };
+    }
+}
+
 test "every shared stem reports its own branches, in source order, after releasing the diagram" {
     for ([_][]const u8{ "flowchart LR; A --> B & C & D & E & F", "flowchart TD; A & B & C & D & E --> F" }) |input| {
         const doc = try expectOk(core.parse(run, input));

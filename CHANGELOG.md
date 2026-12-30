@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Bug fixes
+
+- Horizontal flowcharts with bypass edges now reserve enough column gap for embedded local edge labels, keep symmetric arrow spacing in RL layouts, align outer bypass tracks with their source ports, and sort horizontal ports on fallback to avoid crossings and detours.
+
 ## [0.1.2]
 
 ### Improvements

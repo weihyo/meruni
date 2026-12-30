@@ -147,6 +147,11 @@ pub const Rect = struct {
     pub fn across(r: Rect, hor: bool) usize {
         return if (hor) r.h else r.w;
     }
+    pub fn portStride(r: Rect, hor: bool, count: usize, guided: bool) usize {
+        const len = r.across(hor);
+        const min_step: usize = if (guided and len >= 2 * count + 1) 2 else 1;
+        return @max(len / (count + 1), min_step);
+    }
     pub fn port(r: *Rect, d: usize, stride: usize) Point {
         const idx = r.used[d] * stride;
         r.used[d] += 1;
@@ -1888,8 +1893,7 @@ fn rankPorts(a: Alloc, rs: []Rect, ports: []Port, edges: []const Edge, plan: ?*c
             const r = &rs[if (incoming) e.to else e.from];
             const d = if (incoming) p.d_in else p.d_out;
             const n = r.count[d];
-            const min_step: usize = if (plan != null and r.across(hor) >= 2 * n + 1) 2 else 1;
-            const stride = @max(r.across(hor) / (n + 1), min_step);
+            const stride = r.portStride(hor, n, plan != null);
             var point = r.port(d, stride);
             // Snap a local branch to a single opposite port if its center
             // lies inside this port's slot. Keep the outer lanes in order.
@@ -2043,7 +2047,8 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
         (edges[0].line == .thick or (edges[0].line == .dotted and edges[0].label.len > 0) or edges[0].tail != .none or edges[0].head == .cross or edges[0].head == .circle or shapes);
     const inline_text = if (compact) edges[0].label else "";
 
-    const shortcuts = skips_rank and !hor and !frames and !feedback and mode == .normal;
+    const sort_ports = skips_rank and !frames and !feedback and mode == .normal;
+    const shortcuts = sort_ports and !hor;
     var label_span: usize = 0;
     // Compute per-rank gaps so sparse layers stay tight while labeled/busy layers have room.
     const rank_gaps = try a.alloc(usize, @max(1, last));
@@ -2095,7 +2100,7 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
                 if (hor) r.y = x else r.x = x;
             }
             try rankPorts(temp, rs, ports, edges, plan);
-            try plan.space(a, edges, ports, rank_gaps, extent, max_cross);
+            try plan.space(a, edges, ports, rank_gaps, extent, max_cross, f);
         } else {
             for (0..nodes.len) |i| max_cross = @max(max_cross, cross_pos[i] + rs[i].across(hor));
         }
@@ -2185,9 +2190,9 @@ fn attempt(ctx: *c.Ctx, graph: Graph, dir: Dir, mode: Mode, frames: bool, bands:
                 p.b.y += rs[e.to].y;
             }
         }
-    } else if (shortcuts) {
+    } else if (sort_ports) {
         // The unused right rim is cropped before checking the display width.
-        w = try spreadColumns(temp, rs, edges, w, @min(ctx.cols +| rim, ctx.limits.max_cells / h), label_span);
+        if (shortcuts) w = try spreadColumns(temp, rs, edges, w, @min(ctx.cols +| rim, ctx.limits.max_cells / h), label_span);
         try rankPorts(temp, rs, ports, edges, null);
     } else {
         for (edges, ports) |e, *p| {
