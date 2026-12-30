@@ -192,9 +192,12 @@ pub const Plan = struct {
             const lane = &plan.lanes[skip.index];
             const from = plan.rects[e.from];
             const to = plan.rects[e.to];
-            const u = xs[e.from] + (from.across(plan.hor) - 1) / 2;
-            const v = xs[e.to] + (to.across(plan.hor) - 1) / 2;
             const right = lane.side == .right;
+            const out_count = from.count[f];
+            const stride = from.portStride(plan.hor, out_count, true);
+            const port_span = (out_count -| 1) * stride + 1;
+            const u = xs[e.from] + (from.across(plan.hor) - port_span) / 2 + if (right) port_span - 1 else 0;
+            const v = xs[e.to] + (to.across(plan.hor) - 1) / 2;
             const width = c.measureLines(lane.lines)[0];
             if (width > paths.max_inline_width) return c.layout;
             var label_bound: ?usize = null;
@@ -247,7 +250,7 @@ pub const Plan = struct {
         }
     };
 
-    pub fn space(plan: Plan, a: c.Alloc, edges: []const rt.Edge, ports: []const rt.Port, gaps: []usize, extent: []const usize, width: usize) !void {
+    pub fn space(plan: Plan, a: c.Alloc, edges: []const rt.Edge, ports: []const rt.Port, gaps: []usize, extent: []const usize, width: usize, dir: usize) !void {
         @memset(gaps, 2);
         var turns: c.List(Turn) = .empty;
         for (edges, ports, plan.lanes) |e, p, *lane| {
@@ -274,18 +277,30 @@ pub const Plan = struct {
             if (lane.entry > 0) lane.entry = gaps[plan.rects[e.to].rank - 1] - 1 - lane.entry;
         }
         if (plan.hor) {
-            plan.horizontalGaps(edges, gaps, extent);
+            plan.horizontalGaps(edges, gaps, extent, dir);
         } else {
             try plan.localCaptions(a, edges, ports, gaps, width);
         }
     }
 
-    fn horizontalGaps(plan: Plan, edges: []const rt.Edge, gaps: []usize, extent: []const usize) void {
+    fn horizontalGaps(plan: Plan, edges: []const rt.Edge, gaps: []usize, extent: []const usize, dir: usize) void {
         for (gaps) |*gap| gap.* = @max(4, gap.*);
         for (edges, plan.lanes) |e, lane| {
             if (lane.side != .local or e.label.len == 0) continue;
-            const k = plan.rects[e.from].rank;
-            gaps[k] = @max(gaps[k], paths.inlineWidth(e.label) + 3);
+            const lw = paths.inlineWidth(e.label);
+            if (lw == 0) continue;
+            const from = plan.rects[e.from];
+            const to = plan.rects[e.to];
+            const k = from.rank;
+            const inset_from = Lane.inset(extent[k] - from.w, dir < 2);
+            const inset_to = Lane.inset(extent[k + 1] - to.w, dir >= 2);
+            const tip: usize = @intFromBool(e.head != .none);
+            const need = lw + paths.embed_padding + tip;
+            if (lane.exit == 0) {
+                gaps[k] = @max(gaps[k], need -| (inset_from + inset_to));
+            } else if (inset_from + lane.exit < lw + paths.embed_padding) {
+                gaps[k] = @max(gaps[k], (need + lane.exit + 1) -| inset_to);
+            }
         }
         // A bypass has one straight run across all intervening ranks.
         // Count both end turns and let existing boxes and gaps pay for

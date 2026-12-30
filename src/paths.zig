@@ -106,7 +106,11 @@ pub fn place(g: *Grid, wires: anytype, stride: usize, segs: []const Segment, edg
     }
     if (best[0]) |seg| {
         const len = seg.hi - seg.lo + 1;
-        if (len >= tw + embed_padding and embed(g, seg.lo + (len - tw - 2) / 2, seg.fixed, text, tw, style)) return true;
+        if (len >= tw + embed_padding) {
+            var x = seg.lo + (len - tw - 2) / 2;
+            if (x == seg.lo + 1 and !g.at(seg.lo, seg.fixed).stroke.isHorizontal() and x + tw + 2 < seg.hi) x += 1;
+            if (embed(g, x, seg.fixed, text, tw, style)) return true;
+        }
     }
     if (tw > max_inline_width) return false;
     if (best[0]) |seg| {
