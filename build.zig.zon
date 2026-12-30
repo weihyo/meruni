@@ -1,6 +1,6 @@
 .{
     .name = .meruni,
-    .version = "0.1.2",
+    .version = "0.1.3",
     .fingerprint = 0x8661863204282bf,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{},
