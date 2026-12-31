@@ -1,0 +1,11 @@
+flowchart LR
+  Ext["外部模块"]
+  Cmd["cmd/app (package main)"]
+  Pub["公开包 (根子目录 或 pkg/)"]
+  Int["internal/ (私有实现)"]
+
+  Cmd -->|"入口装配"| Pub
+  Cmd -->|"入口装配"| Int
+  Pub -->|"封装内部实现"| Int
+  Ext -->|"允许导入"| Pub
+  Ext -.->|"编译禁止"| Int

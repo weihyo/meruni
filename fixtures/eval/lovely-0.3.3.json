@@ -718,7 +718,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.3552
+      "medianMs": 0.34
     },
     "flow-microservices-collapsed": {
       "status": "art",
@@ -1437,7 +1437,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.3192
+      "medianMs": 0.3153
     },
     "flow-ci-cd-pipeline": {
       "status": "art",
@@ -1874,7 +1874,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1616
+      "medianMs": 0.1421
     },
     "flow-event-sourcing-loop": {
       "status": "art",
@@ -2283,7 +2283,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1616
+      "medianMs": 0.1525
     },
     "flow-mixed-nested-subgraphs": {
       "status": "art",
@@ -3075,7 +3075,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1603
+      "medianMs": 0.1553
     },
     "flow-dense-bipartite-scoped": {
       "status": "art",
@@ -4356,7 +4356,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1396
+      "medianMs": 0.136
     },
     "flow-rich-v2-metadata": {
       "status": "art",
@@ -4636,7 +4636,332 @@
           "stroke": "#c33"
         }
       },
-      "medianMs": 0.1013
+      "medianMs": 0.1203
+    },
+    "flow-go-module-visibility": {
+      "status": "art",
+      "width": 99,
+      "lines": [
+        "┌──────────┐",
+        "│ 外部模块 ├──────────────┐          ┌─────────────────────┐",
+        "└─────┬────┘              │入口装配  │ 公开包 (根子目录 或 │ 封装内部实现  ┌──────────────────────┐",
+        "      ╎                   ├─────────▶│        pkg/)        ├──────────────▶│ internal/ (私有实现) │",
+        "┌────────────────────────┐│          └─────────────────────┘               └──────────────────────┘",
+        "│ cmd/app (package main) ├┘                                                            ▲",
+        "└────────────┬───────────┘                                                             │",
+        "      ╎      │                                                                         │",
+        "      ╎      └─────────────────────────────── 入口装配 ────────────────────────────────┤",
+        "      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ 编译禁止 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘"
+      ],
+      "spans": [
+        [
+          [
+            "┌──────────┐",
+            "border"
+          ]
+        ],
+        [
+          [
+            "│",
+            "border"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "外部模块",
+            "text"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "├",
+            "border"
+          ],
+          [
+            "──────────────┐",
+            "edge"
+          ],
+          [
+            "          ",
+            "none"
+          ],
+          [
+            "┌─────────────────────┐",
+            "border"
+          ]
+        ],
+        [
+          [
+            "└─────┬────┘",
+            "border"
+          ],
+          [
+            "              ",
+            "none"
+          ],
+          [
+            "│",
+            "edge"
+          ],
+          [
+            "入口装配",
+            "edgeLabel"
+          ],
+          [
+            "  ",
+            "none"
+          ],
+          [
+            "│",
+            "border"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "公开包 (根子目录 或",
+            "text"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "│",
+            "border"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "封装内部实现",
+            "edgeLabel"
+          ],
+          [
+            "  ",
+            "none"
+          ],
+          [
+            "┌──────────────────────┐",
+            "border"
+          ]
+        ],
+        [
+          [
+            "      ",
+            "none"
+          ],
+          [
+            "╎",
+            "edge"
+          ],
+          [
+            "                   ",
+            "none"
+          ],
+          [
+            "├─────────▶",
+            "edge"
+          ],
+          [
+            "│",
+            "border"
+          ],
+          [
+            "        ",
+            "none"
+          ],
+          [
+            "pkg/)",
+            "text"
+          ],
+          [
+            "        ",
+            "none"
+          ],
+          [
+            "├",
+            "border"
+          ],
+          [
+            "──────────────▶",
+            "edge"
+          ],
+          [
+            "│",
+            "border"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "internal/ (私有实现)",
+            "text"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "│",
+            "border"
+          ]
+        ],
+        [
+          [
+            "┌────────────────────────┐",
+            "border"
+          ],
+          [
+            "│",
+            "edge"
+          ],
+          [
+            "          ",
+            "none"
+          ],
+          [
+            "└─────────────────────┘",
+            "border"
+          ],
+          [
+            "               ",
+            "none"
+          ],
+          [
+            "└──────────────────────┘",
+            "border"
+          ]
+        ],
+        [
+          [
+            "│",
+            "border"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "cmd/app (package main)",
+            "text"
+          ],
+          [
+            " ",
+            "none"
+          ],
+          [
+            "├",
+            "border"
+          ],
+          [
+            "┘",
+            "edge"
+          ],
+          [
+            "                                                            ",
+            "none"
+          ],
+          [
+            "▲",
+            "edge"
+          ]
+        ],
+        [
+          [
+            "└────────────┬───────────┘",
+            "border"
+          ],
+          [
+            "                                                             ",
+            "none"
+          ],
+          [
+            "│",
+            "edge"
+          ]
+        ],
+        [
+          [
+            "      ",
+            "none"
+          ],
+          [
+            "╎",
+            "edge"
+          ],
+          [
+            "      ",
+            "none"
+          ],
+          [
+            "│",
+            "edge"
+          ],
+          [
+            "                                                                         ",
+            "none"
+          ],
+          [
+            "│",
+            "edge"
+          ]
+        ],
+        [
+          [
+            "      ",
+            "none"
+          ],
+          [
+            "╎",
+            "edge"
+          ],
+          [
+            "      ",
+            "none"
+          ],
+          [
+            "└───────────────────────────────",
+            "edge"
+          ],
+          [
+            " 入口装配 ",
+            "edgeLabel"
+          ],
+          [
+            "────────────────────────────────┤",
+            "edge"
+          ]
+        ],
+        [
+          [
+            "      ",
+            "none"
+          ],
+          [
+            "└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌",
+            "edge"
+          ],
+          [
+            " 编译禁止 ",
+            "edgeLabel"
+          ],
+          [
+            "╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘",
+            "edge"
+          ]
+        ]
+      ],
+      "warnings": [],
+      "classDefs": {},
+      "medianMs": 0.1198
     },
     "seq-oauth-pkce-flow": {
       "status": "art",
@@ -7930,7 +8255,7 @@
         "dropped, unreadable statement: \"refresh_token\""
       ],
       "classDefs": {},
-      "medianMs": 0.6246
+      "medianMs": 0.6332
     },
     "seq-distributed-saga": {
       "status": "art",
@@ -10151,7 +10476,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.3283
+      "medianMs": 0.3386
     },
     "state-order-lifecycle": {
       "status": "art",
@@ -11207,7 +11532,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1976
+      "medianMs": 0.2119
     },
     "state-parallel-media-player": {
       "status": "art",
@@ -12512,7 +12837,7 @@
           "stroke": "#0284c7"
         }
       },
-      "medianMs": 0.2169
+      "medianMs": 0.2191
     },
     "class-compiler-ir": {
       "status": "art",
@@ -13152,7 +13477,7 @@
           "stroke": "#336"
         }
       },
-      "medianMs": 0.2149
+      "medianMs": 0.2135
     },
     "class-plugin-architecture-lr": {
       "status": "art",
@@ -13492,7 +13817,7 @@
         "dropped, unreadable statement: \"Plugin \"1\" <--> \"1\" EventBus : routes\""
       ],
       "classDefs": {},
-      "medianMs": 0.1451
+      "medianMs": 0.1564
     },
     "er-ecommerce-schema": {
       "status": "art",
@@ -14379,7 +14704,7 @@
         "dropped, unreadable statement: \"direction LR\""
       ],
       "classDefs": {},
-      "medianMs": 0.2422
+      "medianMs": 0.2592
     },
     "er-social-graph-cycles": {
       "status": "art",
@@ -14557,7 +14882,7 @@
         "dropped, unreadable statement: \"\"R&amp;D Group\" only one optionally to zero or more \"Core Member\" : moderates\""
       ],
       "classDefs": {},
-      "medianMs": 0.0547
+      "medianMs": 0.0534
     },
     "git-release-train": {
       "status": "art",
@@ -14795,7 +15120,7 @@
         "dropped, unreadable statement: \"merge \"release/2.0\" id: \"ship-2.0\" tag: \"v2.0.0\"\""
       ],
       "classDefs": {},
-      "medianMs": 0.0834
+      "medianMs": 0.0936
     },
     "timeline-product-roadmap": {
       "status": "art",
@@ -14995,7 +15320,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1339
+      "medianMs": 0.1316
     },
     "mindmap-system-architecture": {
       "status": "art",
@@ -15123,7 +15448,7 @@
       ],
       "warnings": [],
       "classDefs": {},
-      "medianMs": 0.1078
+      "medianMs": 0.1071
     },
     "pie-latency-breakdown": {
       "status": "art",
@@ -15305,7 +15630,7 @@
         "dropped, unreadable statement: \"Tail Breakdown\""
       ],
       "classDefs": {},
-      "medianMs": 0.115
+      "medianMs": 0.1147
     },
     "gantt-release-schedule": {
       "status": "null"

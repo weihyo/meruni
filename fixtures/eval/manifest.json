@@ -145,6 +145,25 @@
     ]
   },
   {
+    "id": "flow-go-module-visibility",
+    "kind": "flowchart",
+    "title": "Go module package visibility with dual horizontal bypasses",
+    "focus": "Two labeled horizontal bypasses, three labeled local branches, dotted vs solid arrows, reversed edge order, and 80-column word wrapping",
+    "narrowCols": 80,
+    "mustContain": [
+      "外部模块",
+      "cmd/app (package main)",
+      "公开包",
+      "根子目录",
+      "pkg/",
+      "internal/ (私有实现)",
+      "入口装配",
+      "封装内部实现",
+      "允许导入",
+      "编译禁止"
+    ]
+  },
+  {
     "id": "seq-oauth-pkce-flow",
     "kind": "sequence",
     "title": "OAuth2 and PKCE authorization sequence",
