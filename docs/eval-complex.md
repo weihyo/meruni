@@ -1,46 +1,47 @@
 # Complex diagram comparison (Meruni vs lovely-mermaid 0.3.3)
 
-These 21 complex Mermaid examples cover all 11 diagram types. They compare the native Meruni renderer with the frozen offline `lovely-mermaid@0.3.3` baseline. See the [side-by-side color preview](eval-complex.html). The inputs and baseline are in `fixtures/eval/`.
+These 22 complex Mermaid examples cover all 11 diagram types. They compare the native Meruni renderer with the frozen offline `lovely-mermaid@0.3.3` baseline. See the [side-by-side color preview](eval-complex.html). The inputs and baseline are in `fixtures/eval/`.
 
 ## Summary
 
 | Metric | lovely-mermaid 0.3.3 | Meruni (current) | Notes |
 | --- | ---: | ---: | --- |
-| Rendered | 19 / 21 | 21 / 21 | All 11 types (the reference lacks Gantt and XY charts) |
-| All required elements present | 6 / 21 | 21 / 21 | Each case uses `mustContain` to check nodes, labels, attributes, and branch names |
-| Within narrow width | 10 / 21 | 21 / 21 | `lovely-mermaid` does not reflow, so only its natural width counts |
+| Rendered | 20 / 22 | 22 / 22 | All 11 types (the reference lacks Gantt and XY charts) |
+| All required elements present | 6 / 22 | 22 / 22 | Each case uses `mustContain` to check nodes, labels, attributes, and branch names |
+| Within narrow width | 10 / 22 | 22 / 22 | `lovely-mermaid` does not reflow, so only its natural width counts |
 | Total warnings | 18 | 5 | Meruni reports omitted icons, static animation steps, and explicit collapse |
 
 ## Results by case
 
 | Case | Type | lovely-mermaid (W×H / warnings / missing) | Meruni (W×H / warnings / missing) | Meruni narrow layout | Time (lovely vs Meruni, ms) |
 | --- | --- | --- | --- | --- | --- |
-| [flow-microservices-gateway](#flow-microservices-gateway) | flowchart | 126×16 / 0 / 0 | 79×19 / 0 / 0 | 70 columns → 70×18 | 0.355 vs 0.327 (1.1×) |
-| [flow-microservices-collapsed](#flow-microservices-collapsed) | flowchart | 126×16 / 0 / 1 | 75×15 / 2 / 0 | 80 columns → 75×15 | 0.319 vs 0.813 (0.4×) |
-| [flow-ci-cd-pipeline](#flow-ci-cd-pipeline) | flowchart | 105×10 / 0 / 0 | 107×10 / 0 / 0 | 80 columns → 79×12 | 0.162 vs 0.034 (4.7×) |
-| [flow-event-sourcing-loop](#flow-event-sourcing-loop) | flowchart | 122×10 / 0 / 0 | 123×10 / 0 / 0 | 90 columns → 88×12 | 0.162 vs 0.035 (4.7×) |
-| [flow-mixed-nested-subgraphs](#flow-mixed-nested-subgraphs) | flowchart | 27×39 / 0 / 0 | 50×24 / 0 / 0 | 80 columns → 50×24 | 0.160 vs 0.079 (2.0×) |
-| [flow-dense-bipartite-scoped](#flow-dense-bipartite-scoped) | flowchart | 28×26 / 0 / 0 | 63×98 / 0 / 0 | 60 columns → 45×98 | 0.140 vs 0.368 (0.4×) |
-| [flow-rich-v2-metadata](#flow-rich-v2-metadata) | flowchart | 66×15 / 1 / 2 | 83×4 / 2 / 0 | 80 columns → 67×5 | 0.101 vs 0.042 (2.4×) |
-| [seq-oauth-pkce-flow](#seq-oauth-pkce-flow) | sequence | 174×51 / 1 / 7 | 102×61 / 0 / 0 | 120 columns → 102×61 | 0.625 vs 0.139 (4.5×) |
-| [seq-distributed-saga](#seq-distributed-saga) | sequence | 81×54 / 0 / 0 | 75×54 / 0 / 0 | 120 columns → 75×54 | 0.328 vs 0.103 (3.2×) |
-| [state-order-lifecycle](#state-order-lifecycle) | state | 43×43 / 0 / 1 | 37×64 / 0 / 0 | 80 columns → 37×64 | 0.198 vs 1.619 (0.1×) |
-| [state-parallel-media-player](#state-parallel-media-player) | state | 42×39 / 0 / 1 | 60×33 / 0 / 0 | 45 columns → 22×68 | 0.217 vs 0.091 (2.4×) |
-| [class-compiler-ir](#class-compiler-ir) | class | 70×28 / 0 / 4 | 69×33 / 0 / 0 | 80 columns → 69×33 | 0.215 vs 0.064 (3.4×) |
-| [class-plugin-architecture-lr](#class-plugin-architecture-lr) | class | 101×9 / 1 / 1 | 78×11 / 0 / 0 | 100 columns → 78×11 | 0.145 vs 0.045 (3.2×) |
-| [er-ecommerce-schema](#er-ecommerce-schema) | er | 106×17 / 4 / 4 | 104×35 / 0 / 0 | 80 columns → 54×39 | 0.242 vs 0.079 (3.1×) |
-| [er-social-graph-cycles](#er-social-graph-cycles) | er | 21×9 / 3 / 4 | 38×25 / 0 / 0 | 60 columns → 38×25 | 0.055 vs 0.041 (1.3×) |
-| [git-release-train](#git-release-train) | gitgraph | 47×9 / 7 / 4 | 58×15 / 0 / 0 | 80 columns → 58×15 | 0.083 vs 0.025 (3.3×) |
-| [timeline-product-roadmap](#timeline-product-roadmap) | timeline | 50×11 / 0 / 2 | 37×16 / 0 / 0 | 32 columns → 32×16 | 0.134 vs 0.021 (6.4×) |
-| [mindmap-system-architecture](#mindmap-system-architecture) | mindmap | 23×11 / 0 / 3 | 29×12 / 1 / 0 | 32 columns → 29×12 | 0.108 vs 0.015 (7.4×) |
-| [pie-latency-breakdown](#pie-latency-breakdown) | pie | 60×7 / 1 / 1 | 60×7 / 0 / 0 | 44 columns → 44×7 | 0.115 vs 0.013 (8.8×) |
+| [flow-microservices-gateway](#flow-microservices-gateway) | flowchart | 126×16 / 0 / 0 | 79×19 / 0 / 0 | 70 columns → 70×18 | 0.340 vs 0.347 (1.0×) |
+| [flow-microservices-collapsed](#flow-microservices-collapsed) | flowchart | 126×16 / 0 / 1 | 75×15 / 2 / 0 | 80 columns → 75×15 | 0.315 vs 0.885 (0.4×) |
+| [flow-ci-cd-pipeline](#flow-ci-cd-pipeline) | flowchart | 105×10 / 0 / 0 | 107×10 / 0 / 0 | 80 columns → 79×12 | 0.142 vs 0.035 (4.1×) |
+| [flow-event-sourcing-loop](#flow-event-sourcing-loop) | flowchart | 122×10 / 0 / 0 | 123×10 / 0 / 0 | 90 columns → 88×12 | 0.152 vs 0.035 (4.4×) |
+| [flow-mixed-nested-subgraphs](#flow-mixed-nested-subgraphs) | flowchart | 27×39 / 0 / 0 | 50×24 / 0 / 0 | 80 columns → 50×24 | 0.155 vs 0.080 (1.9×) |
+| [flow-dense-bipartite-scoped](#flow-dense-bipartite-scoped) | flowchart | 28×26 / 0 / 0 | 63×98 / 0 / 0 | 60 columns → 45×98 | 0.136 vs 0.383 (0.4×) |
+| [flow-rich-v2-metadata](#flow-rich-v2-metadata) | flowchart | 66×15 / 1 / 2 | 82×4 / 2 / 0 | 80 columns → 66×5 | 0.120 vs 0.029 (4.2×) |
+| [flow-go-module-visibility](#flow-go-module-visibility) | flowchart | 99×10 / 0 / 1 | 111×10 / 0 / 0 | 80 columns → 71×11 | 0.120 vs 0.043 (2.8×) |
+| [seq-oauth-pkce-flow](#seq-oauth-pkce-flow) | sequence | 174×51 / 1 / 7 | 102×61 / 0 / 0 | 120 columns → 102×61 | 0.633 vs 0.143 (4.4×) |
+| [seq-distributed-saga](#seq-distributed-saga) | sequence | 81×54 / 0 / 0 | 75×54 / 0 / 0 | 120 columns → 75×54 | 0.339 vs 0.107 (3.2×) |
+| [state-order-lifecycle](#state-order-lifecycle) | state | 43×43 / 0 / 1 | 28×58 / 0 / 0 | 80 columns → 28×58 | 0.212 vs 1.702 (0.1×) |
+| [state-parallel-media-player](#state-parallel-media-player) | state | 42×39 / 0 / 1 | 60×33 / 0 / 0 | 45 columns → 22×68 | 0.219 vs 0.091 (2.4×) |
+| [class-compiler-ir](#class-compiler-ir) | class | 70×28 / 0 / 4 | 69×33 / 0 / 0 | 80 columns → 69×33 | 0.213 vs 0.064 (3.3×) |
+| [class-plugin-architecture-lr](#class-plugin-architecture-lr) | class | 101×9 / 1 / 1 | 78×11 / 0 / 0 | 100 columns → 78×11 | 0.156 vs 0.046 (3.4×) |
+| [er-ecommerce-schema](#er-ecommerce-schema) | er | 106×17 / 4 / 4 | 104×35 / 0 / 0 | 80 columns → 54×39 | 0.259 vs 0.080 (3.3×) |
+| [er-social-graph-cycles](#er-social-graph-cycles) | er | 21×9 / 3 / 4 | 38×25 / 0 / 0 | 60 columns → 38×25 | 0.053 vs 0.043 (1.3×) |
+| [git-release-train](#git-release-train) | gitgraph | 47×9 / 7 / 4 | 58×15 / 0 / 0 | 80 columns → 58×15 | 0.094 vs 0.026 (3.6×) |
+| [timeline-product-roadmap](#timeline-product-roadmap) | timeline | 50×11 / 0 / 2 | 37×16 / 0 / 0 | 32 columns → 32×16 | 0.132 vs 0.021 (6.2×) |
+| [mindmap-system-architecture](#mindmap-system-architecture) | mindmap | 23×11 / 0 / 3 | 29×12 / 1 / 0 | 32 columns → 29×12 | 0.107 vs 0.015 (7.4×) |
+| [pie-latency-breakdown](#pie-latency-breakdown) | pie | 60×7 / 1 / 1 | 60×7 / 0 / 0 | 44 columns → 44×7 | 0.115 vs 0.013 (8.6×) |
 | [gantt-release-schedule](#gantt-release-schedule) | gantt | Unsupported (`null`) | 73×13 / 0 / 0 | 56 columns → 56×13 | — vs 0.024 |
-| [xychart-throughput-latency](#xychart-throughput-latency) | xychart | Unsupported (`null`) | 38×15 / 0 / 0 | 42 columns → 38×15 | — vs 0.034 |
+| [xychart-throughput-latency](#xychart-throughput-latency) | xychart | Unsupported (`null`) | 38×15 / 0 / 0 | 42 columns → 38×15 | — vs 0.035 |
 
 ## Verification commands
 
 ```sh
-# Check invariants for all 21 examples offline without npm packages.
+# Check invariants for all 22 examples offline without npm packages.
 node scripts/eval-complex.mjs --check
 
 # Print the comparison and regenerate the Markdown and HTML previews.
@@ -454,7 +455,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 **Mermaid v2 shapes, multiline Markdown, and style metadata** (flowchart) — Node properties, multiline Markdown labels, multi-key edge annotations, linkStyle, classes, and safe links. Source: [flow-rich-v2-metadata.mmd](../fixtures/eval/flow-rich-v2-metadata.mmd)
 
 - `lovely-mermaid@0.3.3`: 66×15 (cells: 990, crossings: 0, bends: 2, warnings: 1; missing from reference: `Check`, `[1]`)
-- `Meruni`: 83×4 (cells: 332, crossings: 1, bends: 6, legends: 0, warnings: 2); at 80 columns, reflows to 67×5
+- `Meruni`: 82×4 (cells: 328, crossings: 0, bends: 4, legends: 0, warnings: 2); at 80 columns, reflows to 66×5
 
 `lovely-mermaid@0.3.3` output:
 
@@ -479,10 +480,47 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 `Meruni` output:
 
 ```text
- ╭──────────────╮  [1] ╔════════════╗ lookup  ╭─────────────╮        ╔════════════╗
- │ API Gateway  ├━━━━━▶║            ╟────────▶│ Redis Cache o─────┐┌▶║            ║
- │ primary edge │      ║ Auth Check ╟╌╌╌╌╌╌╌╌┐╰─────────────╯     └╪×║ Task Queue ║
- ╰──────────────╯      ╚════════════╝        └╌╌╌╌╌╌╌ async ╌╌╌╌╌╌╌┘ ╚════════════╝
+╭──────────────╮        ╔════════════╗           ╭─────────────╮    ╔════════════╗
+│ API Gateway  ├━ [1] ━▶║            ╟─ lookup ─▶│ Redis Cache o───×║            ║
+│ primary edge │        ║ Auth Check ╟╌┐         ╰─────────────╯  ┌▶║ Task Queue ║
+╰──────────────╯        ╚════════════╝ └╌╌╌╌╌╌╌╌╌ async ╌╌╌╌╌╌╌╌╌╌┘ ╚════════════╝
+```
+
+### flow-go-module-visibility
+
+**Go module package visibility with dual horizontal bypasses** (flowchart) — Two labeled horizontal bypasses, three labeled local branches, dotted vs solid arrows, reversed edge order, and 80-column word wrapping. Source: [flow-go-module-visibility.mmd](../fixtures/eval/flow-go-module-visibility.mmd)
+
+- `lovely-mermaid@0.3.3`: 99×10 (cells: 990, crossings: 0, bends: 5, warnings: 0; missing from reference: `允许导入`)
+- `Meruni`: 111×10 (cells: 1110, crossings: 0, bends: 8, legends: 0, warnings: 0); at 80 columns, reflows to 71×11
+
+`lovely-mermaid@0.3.3` output:
+
+```text
+┌──────────┐
+│ 外部模块 ├──────────────┐          ┌─────────────────────┐
+└─────┬────┘              │入口装配  │ 公开包 (根子目录 或 │ 封装内部实现  ┌──────────────────────┐
+      ╎                   ├─────────▶│        pkg/)        ├──────────────▶│ internal/ (私有实现) │
+┌────────────────────────┐│          └─────────────────────┘               └──────────────────────┘
+│ cmd/app (package main) ├┘                                                            ▲
+└────────────┬───────────┘                                                             │
+      ╎      │                                                                         │
+      ╎      └─────────────────────────────── 入口装配 ────────────────────────────────┤
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ 编译禁止 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+```
+
+`Meruni` output:
+
+```text
+       ┌──────────┐
+       │          ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ 编译禁止 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+       │ 外部模块 ├────────┐                                                         ╎ ┌──────────────────────┐
+       └──────────┘        │             ┌───────────────────────────┐               └▶│                      │
+                           └─ 允许导入 ─▶│                           ├─ 封装内部实现 ─▶│ internal/ (私有实现) │
+                           ┌─ 入口装配 ─▶│ 公开包 (根子目录 或 pkg/) │               ┌▶│                      │
+┌────────────────────────┐ │             └───────────────────────────┘               │ └──────────────────────┘
+│                        ├─┘                                                         │
+│ cmd/app (package main) ├──────────────────────── 入口装配 ─────────────────────────┘
+└────────────────────────┘
 ```
 
 ### seq-oauth-pkce-flow
@@ -744,7 +782,7 @@ node scripts/eval-complex.mjs --refresh-ref "$ref_dir/node_modules/lovely-mermai
 **Order lifecycle across nested composite states** (state) — Nested states, cross-scope member transitions, choice pseudostates, multiline notes, and back edges. Source: [state-order-lifecycle.mmd](../fixtures/eval/state-order-lifecycle.mmd)
 
 - `lovely-mermaid@0.3.3`: 43×43 (cells: 1849, crossings: 0, bends: 6, warnings: 0; missing from reference: `SLA target: 24h`)
-- `Meruni`: 37×64 (cells: 2368, crossings: 1, bends: 16, legends: 6, warnings: 0); at 80 columns, reflows to 37×64
+- `Meruni`: 28×58 (cells: 1624, crossings: 0, bends: 19, legends: 0, warnings: 0); at 80 columns, reflows to 28×58
 
 `lovely-mermaid@0.3.3` output:
 
@@ -801,66 +839,60 @@ rejected▼ ▼out_of_stock                  │
            │ ● │
            ╰─┬─╯
              │
-             │
-             ▼
-         ╭───────╮
-         │ Draft │
-         ╰───┬───╯
-             │
             ┌┘
+            ▼
+        ╭───────╮
+        │ Draft │
+        ╰───┬───╯
+            │
+            │submit
             ▼
      ╔══════════════╗
      ║ Order Review ║
-     ╚══════╤═══════╝
-            │
-            │
-┌───────────┘
-│┌ Fulfillment ───────────┐
-││ SLA target: 24h        │
-││ auto-escalate on delay │
-││                        │
-││                        │
-││    ┌ Warehouse ──┐     │
-├╪────╪──────┐      │     │
-││    │      ▼      │     │
-││    │ ╭─────────╮ │     │
-││    │ │ Picking │ │     │
-││    │ ╰────┬────╯ │     │
-││    │     ┌┘      │     │
-││    │     ▼       │     │
-││    │ ╭────────╮  │     │
-││    │ │ Packed │  │     │
-││    │ ╰───┬┬───╯  │     │
-││    │     ││      │     │
-││    │     ││      │     │
-││    └─────╪╪──────┘     │
-││          ││            │
-││          ││            │
-││          ▼└────┐       │
-││     ╭─────────╮│       │
-││     │ Shipped ││       │
-││     ╰────┬────╯│       │
-││          │     │       │
-││          │     │       │
-│└──────────╪─────╪───────┘
-│    ┌──────┘     │
-└────╪─────┐┌─────┘
-     │     ▼▼
-     │╭───────────╮
-     ││ Cancelled │
-     │╰─────┬─────╯
-     │      │
-     └──────┤
-            ▼
-          ╭───╮
-          │ ● │
-          ╰───╯
-5. Picking > Packed: scan
-6. Packed > Shipped: handover
-2. Draft > Order Review: submit
-3. Order Review > Picking: approved
-4. Order Review > Cancelled: rejected
-9. Packed > Cancelled: out_of_stock
+     ╚══════╤╤══════╝
+            ││
+  approved  ││
+┌───────────┘└─────────────┐
+│┌ Fulfillment ───────────┐│
+││ SLA target: 24h        ││
+││ auto-escalate on delay ││
+││                        ││
+││                        ││
+││   ┌ Warehouse ───┐     ││
+└╪───╪──────┐       │     ││
+ │   │      ▼       │     ││
+ │   │ ╭─────────╮  │     ││
+ │   │ │ Picking │  │     ││
+ │   │ ╰────┬────╯  │     ││
+ │   │     ┌┘       │     ││
+ │   │     ▼scan    │     ││
+ │   │ ╭────────╮   │     ││
+ │   │ │ Packed │   │     ││
+ │   │ ╰───┬┬───╯   │     ││
+ │   │     ││       │     ││
+ │   │     ││       │     ││
+ │   └─────╪╪───────┘     ││
+ │         ││out_of_stock ││
+ │         ││             ││
+ │ handover▼└────┐        ││
+ │    ╭─────────╮│        ││
+ │    │ Shipped ││        ││
+ │    ╰────┬────╯│        ││
+ │         │     │        ││
+ │  ┌──────┘     │        ││
+ └──╪────────────╪────────┘│
+    │     ┌──────┘         │
+    │     │┌── rejected ───┘
+    │     ▼▼
+    │╭───────────╮
+    ││ Cancelled │
+    │╰─────┬─────╯
+    │      │
+    └──────┤
+           ▼
+         ╭───╮
+         │ ● │
+         ╰───╯
 ```
 
 ### state-parallel-media-player
