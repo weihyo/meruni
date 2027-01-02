@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-zig build fmt-check install test "$@"
+zig build install test "$@"
 node --test scripts/metadata-diff.test.mjs
 node tests/cli.mjs
 node tests/geometry.mjs

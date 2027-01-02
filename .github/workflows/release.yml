@@ -21,58 +21,53 @@ jobs:
     uses: weihyo/workflows/.github/workflows/release-verify.yml@v2
 
   package:
-    name: Build archives, LuaJIT modules, checksums and release notes
     needs: verify-ci
-    if: ${{ !cancelled() && (needs.verify-ci.result == 'success' || needs.verify-ci.result == 'skipped') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
-        with:
-          use-cache: false
-
-      - name: Build release directory
-        shell: bash
-        run: |
-          set -euo pipefail
-          args=()
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            args+=(--tag "$GITHUB_REF_NAME")
-          fi
-          python3 scripts/package-release.py "${args[@]}"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: release-dist
-          path: zig-out/release/
-          if-no-files-found: error
-          compression-level: 0
+    if: ${{ !cancelled() && (needs.verify-ci.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    uses: weihyo/workflows/.github/workflows/mise-release.yml@8cb0ca7fcefb1acb36f0dd96f60122535d7a8bde
+    with:
+      version: &version ${{ github.ref_type == 'tag' && github.ref_name || 'rehearsal' }}
+      artifact-name: release-dist
+      timeout-minutes: 35
 
   verify:
     needs: package
+    # A manual rehearsal skips the tag gate but still tests the assembled bundle.
+    if: ${{ !cancelled() && needs.package.result == 'success' }}
     uses: ./.github/workflows/ci.yml
     with:
-      release-artifact: release-dist
+      release-artifact-id: ${{ needs.package.outputs.artifact-id }}
+      manifest-sha256: ${{ needs.package.outputs.manifest-sha256 }}
+      release-version: *version
 
   publish:
     name: Publish GitHub Release
-    needs: verify
+    needs: [package, verify]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
       - uses: actions/download-artifact@v8
         with:
-          name: release-dist
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          merge-multiple: true
           path: dist
 
+      - name: Verify the tested distribution against its manifest
+        env:
+          MANIFEST_SHA256: ${{ needs.package.outputs.manifest-sha256 }}
+          RELEASE_VERSION: *version
+          RELEASE_REVISION: ${{ github.sha }}
+        run: python3 -I scripts/check-bundle.py dist
+
       - name: Publish the tested files without replacing an existing release
-        working-directory: dist
+        working-directory: dist/distribution
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

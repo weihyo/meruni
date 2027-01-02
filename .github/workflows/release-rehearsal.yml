@@ -1,0 +1,50 @@
+name: Rehearse release
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release*.yml
+      - mise.toml
+      - mise.lock
+      - scripts/build_release.py
+      - scripts/package-release.py
+      - scripts/check-bundle.py
+      - scripts/check-release.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    uses: weihyo/workflows/.github/workflows/mise-release.yml@8cb0ca7fcefb1acb36f0dd96f60122535d7a8bde
+    with:
+      version: rehearsal
+      artifact-name: release-dist
+      timeout-minutes: 35
+
+  verify:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          merge-multiple: true
+          path: dist
+      - name: Verify the distribution before any publishing credentials are available
+        env:
+          MANIFEST_SHA256: ${{ needs.package.outputs.manifest-sha256 }}
+          RELEASE_VERSION: rehearsal
+          RELEASE_REVISION: ${{ github.sha }}
+        run: |
+          python3 -I scripts/check-bundle.py dist
+          cd dist/distribution
+          sha256sum -c SHA256SUMS.txt

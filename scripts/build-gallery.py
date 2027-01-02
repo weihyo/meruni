@@ -1,4 +1,5 @@
 """Render the checked-in terminal snapshots as a Markdown and HTML gallery."""
+import argparse
 from html import escape
 import json
 from pathlib import Path
@@ -186,6 +187,15 @@ for source_name, snapshot, title in CASES:
 
 md.extend(["These examples cover only a subset of Mermaid syntax. See the [README](../README.md) for reference versions, limits, and verification steps.", ""])
 body.append("<p>These are static snapshots. The renderer does not run in your browser.</p></html>")
-(ROOT / "docs").mkdir(exist_ok=True)
-(ROOT / "docs/gallery.md").write_text("\n".join(md), encoding="utf-8")
-(ROOT / "preview.html").write_text("\n".join(body) + "\n", encoding="utf-8")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check", action="store_true", help="fail on stale files without writing")
+args = parser.parse_args()
+for name, content in (("docs/gallery.md", "\n".join(md)), ("preview.html", "\n".join(body) + "\n")):
+    target = ROOT / name
+    expected = content.encode("utf-8")
+    if args.check:
+        if target.read_bytes() != expected:
+            raise SystemExit(f"{name} is stale. Review the snapshots before regenerating the gallery.")
+    else:
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(expected)
