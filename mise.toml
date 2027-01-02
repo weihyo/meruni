@@ -1,2 +1,90 @@
 [tools]
 zig = "0.17.1"
+node = "24"
+"aqua:neovim/neovim" = "0.13.0"
+
+[vars]
+release = '''
+{%- set opt = get_env(name="OPTIMIZE", default="safe") -%}
+{%- if opt in ["safe", "fast", "small"] -%}
+  --release={{ opt }}
+{%- elif opt != "debug" -%}
+  {{ throw(message="Invalid OPTIMIZE") }}
+{%- endif -%}
+'''
+
+[tasks.setup]
+description = "Prepare Linux Lua 5.4 or verify the Windows LuaJIT host"
+run = '''
+set -eu
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$(uname -s)" = Linux ]; then
+  if ! command -v lua5.4 >/dev/null; then
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends lua5.4
+  fi
+  echo "LUA54=lua5.4" >> "$GITHUB_ENV"
+fi
+'''
+run_windows = """nvim --clean --headless -u NONE -i NONE -n -c "lua if not jit then vim.cmd('cquit 1') end" -c quit"""
+
+[tasks.check]
+description = "Check formatting, plus gallery sync and TypeScript declarations on Linux"
+run = [
+  { task = "fmt:check" },
+  'if [ "$(uname -s)" = Linux ]; then python3 scripts/build-gallery.py --check && ./scripts/typecheck.sh; fi',
+]
+run_windows = [{ task = "fmt:check" }]
+
+[tasks.test]
+description = "Run Zig and native binding tests, plus package and layout tests on Linux"
+run = [
+  'bash scripts/test-unix.sh {{vars.release}}',
+  '''
+  set -eu
+  if [ "$(uname -s)" = Linux ]; then
+    python3 scripts/test_release.py
+    ./scripts/check-zig-package.sh
+    node scripts/measure-layout.mjs
+    node scripts/measure-layout.mjs --stability
+  fi
+  ''',
+]
+run_windows = [
+  'zig build test install -Dbindings=true {{vars.release}}',
+  "nvim --clean --headless -u NONE -i NONE -n -l tests/native.lua",
+  "zig cc -Izig-out/include -Wall -Wextra -Werror tests/windows.c -o zig-out/check-abi.exe",
+  "node tests/windows.mjs",
+]
+
+[tasks.verify]
+description = "Run all CI checks and tests for the current host"
+run = [{ task = "check" }, { task = "test" }]
+
+[tasks]
+"check:files" = "hk check --all"
+"fmt:check" = "zig build fmt-check"
+fmt = "zig build fmt"
+typecheck = "./scripts/typecheck.sh"
+build = 'zig build install {{vars.release}}'
+"build:node" = 'zig build node {{vars.release}}'
+"build:cross" = 'zig build -Dtarget="${TARGET:?set TARGET}" -Dbindings=true -Doptimize=ReleaseSafe'
+"test:unit" = 'zig build test {{vars.release}}'
+bench = "zig build bench"
+"bench:node" = { depends = ["build:node"], run = "node scripts/bench-node.mjs" }
+eval = { depends = ["build:node"], run = "node scripts/eval-complex.mjs" }
+"eval:check" = { depends = ["build:node"], run = "node scripts/eval-complex.mjs --check" }
+"eval:docs" = { depends = ["build:node"], run = "node scripts/eval-complex.mjs --write-docs" }
+"eval:ref" = { depends = ["build:node"], run = "./scripts/check-reference.sh --refresh" }
+"compare:ref" = { depends = ["build"], run = "./scripts/check-reference.sh" }
+gallery = "python3 scripts/build-gallery.py"
+measure = { depends = ["build:node"], run = ["node scripts/measure-layout.mjs", "node scripts/measure-layout.mjs --stability"] }
+clean = "rm -rf zig-out .zig-cache"
+
+"release:plan" = "python3 scripts/package-release.py --plan"
+"build:release" = "python3 scripts/build_release.py"
+"release:package" = "python3 scripts/package-release.py --from-build"
+"release:verify" = "bash scripts/check-release.sh"
+
+[tasks."release:check-bundle"]
+run = ["python3 scripts/check-bundle.py dist", "bash scripts/check-release.sh dist/distribution"]
+run_windows = ["python scripts/check-bundle.py dist", "bash scripts/check-release.sh dist/distribution"]

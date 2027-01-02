@@ -3,10 +3,16 @@ name: CI
 on:
   workflow_call:
     inputs:
-      release-artifact:
-        description: Also test these packaged binaries on the native runners
+      release-artifact-id:
+        description: Immutable verified bundle to exercise on each native runner
         type: string
-        required: false
+        required: true
+      manifest-sha256:
+        type: string
+        required: true
+      release-version:
+        type: string
+        required: true
   workflow_dispatch:
   pull_request:
   push:
@@ -17,93 +23,33 @@ on:
 permissions:
   contents: read
 
-env:
-  NVIM_VERSION: v0.13.0
-
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  scope:
-    uses: weihyo/workflows/.github/workflows/ci-scope.yml@v2
+  checks:
+    uses: weihyo/workflows/.github/workflows/mise-ci.yml@8cb0ca7fcefb1acb36f0dd96f60122535d7a8bde
+    with:
+      lint-actions: true
+      setup: true
+      full-paths: |
+        build.zig.zon
+        scripts/test-unix.sh
+        scripts/typecheck.sh
+        scripts/check-zig-package.sh
+        scripts/build_release.py
+        scripts/check-bundle.py
+        scripts/check-release.sh
+        scripts/package-release.py
+        tests/windows.c
+        tests/windows.mjs
 
-  actions-lint:
-    uses: weihyo/workflows/.github/workflows/actions-lint.yml@v2
-
-  linux:
-    name: Verify (Linux)
-    needs: scope
-    runs-on: ${{ needs.scope.outputs.linux-runner }}
-    timeout-minutes: 30
-    env:
-      LUA54: lua5.4
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Install Neovim (Linux)
-        shell: bash
-        run: |
-          set -euo pipefail
-          dir=nvim-linux-x86_64
-          sha=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
-          curl -fsSL "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/$dir.tar.gz" -o /tmp/nvim.tar.gz
-          echo "$sha  /tmp/nvim.tar.gz" | shasum -a 256 -c -
-          mkdir -p "${RUNNER_TEMP}/nvim"
-          tar -xzf /tmp/nvim.tar.gz -C "${RUNNER_TEMP}/nvim"
-          echo "${RUNNER_TEMP}/nvim/$dir/bin" >> "${GITHUB_PATH}"
-
-      - name: Install Lua 5.4 (Linux)
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends lua5.4
-
-      - name: Check formatting and verify all entry points
-        run: ./verify.sh --release=safe
-
-      - name: Import the source archive from a separate Zig project
-        run: ./scripts/check-zig-package.sh
-
-      - name: Verify layout invariants and gallery sync
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/measure-layout.mjs
-          node scripts/measure-layout.mjs --stability
-          python3 scripts/build-gallery.py
-          git diff --exit-code docs/gallery.md preview.html
-
-      - name: Type-check TypeScript declarations and example (Linux)
-        shell: bash
-        run: ./scripts/typecheck.sh
-
-      - uses: actions/download-artifact@v8
-        if: inputs.release-artifact
-        with:
-          name: ${{ inputs.release-artifact }}
-          path: dist
-
-      - name: Run the packaged CLI and native examples
-        if: inputs.release-artifact
-        shell: bash
-        run: ./scripts/check-release.sh dist
-
+  # Release has already cross-built and unpacked every target.
   cross-compile:
-    # The release job has already built and unpacked these targets.
-    if: ${{ !inputs.release-artifact }}
-    needs: scope
+    if: ${{ !inputs.release-artifact-id }}
     name: Cross-compile (${{ matrix.target }})
-    runs-on: ${{ needs.scope.outputs.linux-runner }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -114,197 +60,67 @@ jobs:
           - aarch64-macos
           - x86_64-windows-gnu
     steps:
-      - uses: actions/checkout@v7
+      - &checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
+      - &install
+        uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
-          cache-key: cross-${{ matrix.target }}
-
+          version: "2027.1.0"
+          add_shims_to_path: false
+          cache: false
       - name: Cross-compile release artifacts
-        run: zig build -Dtarget=${{ matrix.target }} -Dbindings=true -Doptimize=ReleaseSafe
+        env:
+          TARGET: ${{ matrix.target }}
+        run: mise run --no-global --force build:cross
 
-  cross:
-    needs: [scope, linux]
-    if: ${{ needs.scope.outputs.plan != 'fast' || inputs.release-artifact != '' }}
-    name: >-
-      ${{ startsWith(matrix.os, 'windows-') && 'Verify CLI, C ABI and Neovim (Windows)'
-        || format('Verify ({0})', matrix.os) }}
+  packaged:
+    if: inputs.release-artifact-id != ''
+    needs: checks
+    name: Verify archive (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows-') && 20 || 30 }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.scope.outputs.cross-os) }}
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Install Neovim (macOS)
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          dir=nvim-macos-arm64
-          sha=e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
-          curl -fsSL "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/$dir.tar.gz" -o /tmp/nvim.tar.gz
-          echo "$sha  /tmp/nvim.tar.gz" | shasum -a 256 -c -
-          mkdir -p "${RUNNER_TEMP}/nvim"
-          tar -xzf /tmp/nvim.tar.gz -C "${RUNNER_TEMP}/nvim"
-          echo "${RUNNER_TEMP}/nvim/$dir/bin" >> "${GITHUB_PATH}"
-
-      - name: Check formatting and verify native entry points (macOS)
-        if: runner.os == 'macOS'
-        run: ./verify.sh --release=safe
-
-      - name: Install Neovim with LuaJIT
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $zip = Join-Path $env:RUNNER_TEMP 'nvim-win64.zip'
-          Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/$env:NVIM_VERSION/nvim-win64.zip" -OutFile $zip
-          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8') {
-            throw 'Neovim checksum mismatch'
-          }
-          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP
-          "$env:RUNNER_TEMP\nvim-win64\bin" >> $env:GITHUB_PATH
-
-      - name: Build and test the Windows targets
-        if: runner.os == 'Windows'
-        run: zig build fmt-check test install -Dbindings=true --release=safe
-
-      - name: Compare LuaJIT and C ABI results with the CLI in Neovim
-        if: runner.os == 'Windows'
-        run: nvim --clean --headless -u NONE -i NONE -n -l tests/native.lua
-
-      - name: Check the Windows CLI
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          node -e "
-            const assert = require('node:assert/strict');
-            const fs = require('node:fs');
-            const { spawnSync } = require('node:child_process');
-            const cli = 'zig-out/bin/meruni.exe';
-            const ver = spawnSync(cli, ['--version'], { encoding: 'utf8' });
-            assert.equal(ver.status, 0);
-            assert.match(ver.stdout, /^meruni \d+\.\d+\.\d+/);
-            const src = fs.readFileSync('fixtures/request.mmd', 'utf8');
-            const ok = spawnSync(cli, ['--json', '--columns', '26'], { input: src, encoding: 'utf8' });
-            assert.equal(ok.status, 0);
-            const result = JSON.parse(ok.stdout);
-            assert.equal(result.protocol_version, 2);
-            assert.equal(result.frame.width, 26);
-            assert.deepEqual(result.frame.lines.map(l => l.text), JSON.parse(fs.readFileSync('fixtures/cli-26.json', 'utf8')).lines);
-            const narrow = spawnSync(cli, ['--json', '--columns', '25'], { input: src, encoding: 'utf8' });
-            assert.equal(narrow.status, 2);
-            assert.equal(JSON.parse(narrow.stdout).error.code, 'no_fit');
-            assert.ok(fs.existsSync('zig-out/include/meruni.h'));
-            assert.ok(fs.existsSync('zig-out/bin/meruni.dll') || fs.existsSync('zig-out/lib/meruni.dll'));
-          "
-
-      - name: Exercise Windows C ABI DLL at runtime
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          dll="zig-out/bin/meruni.dll"
-          if [ ! -f "$dll" ]; then dll="zig-out/lib/meruni.dll"; fi
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          cat <<'EOF' > "$tmp/check_abi.c"
-          #include <assert.h>
-          #include <stddef.h>
-          #include <stdint.h>
-          #include <stdio.h>
-          #include <string.h>
-          #include <windows.h>
-          #include "meruni.h"
-
-          int main(int argc, char **argv) {
-              assert(argc == 2);
-              HMODULE mod = LoadLibraryA(argv[1]);
-              assert(mod != NULL);
-              #define LOAD(fn) __typeof__(&fn) fn##_ptr = (__typeof__(&fn))(void *)GetProcAddress(mod, #fn); assert(fn##_ptr)
-              LOAD(meruni_options_init);
-              LOAD(meruni_render);
-              LOAD(meruni_frame_size);
-              LOAD(meruni_frame_line);
-              LOAD(meruni_frame_release);
-
-              const uint8_t src[] = "flowchart LR; A --> B";
-              meruni_options opt;
-              meruni_options_init_ptr(&opt);
-              meruni_frame *frame = NULL;
-              meruni_failure failure;
-              assert(meruni_render_ptr(src, sizeof(src)-1, &opt, &frame, &failure));
-              assert(frame && meruni_frame_size_ptr(frame).width == 17);
-              meruni_line line;
-              assert(meruni_frame_line_ptr(frame, 1, &line) && line.span_count > 0);
-              meruni_frame_release_ptr(frame);
-
-              opt.limits.max_input_bytes = 4;
-              assert(!meruni_render_ptr(src, sizeof(src)-1, &opt, &frame, &failure));
-              assert(!frame && failure.has_maximum && failure.maximum == 4);
-              assert(failure.code.len == strlen("limit_exceeded"));
-              assert(!memcmp(failure.code.ptr, "limit_exceeded", failure.code.len));
-              FreeLibrary(mod);
-              puts("Windows C ABI runtime smoke test passed.");
-              return 0;
-          }
-          EOF
-          zig cc -Izig-out/include -Wall -Wextra -Werror "$tmp/check_abi.c" -o "$tmp/check_abi.exe"
-          "$tmp/check_abi.exe" "$dll"
-
+      - *checkout
+      - *install
+      - run: mise run --no-global --force setup
       - uses: actions/download-artifact@v8
-        if: inputs.release-artifact
         with:
-          name: ${{ inputs.release-artifact }}
+          artifact-ids: ${{ inputs.release-artifact-id }}
+          merge-multiple: true
           path: dist
-
-      - name: Run the packaged CLI and native examples
-        if: inputs.release-artifact
-        shell: bash
-        run: ./scripts/check-release.sh dist
+      - name: Verify the manifest and run the packaged CLI and native examples
+        env:
+          MANIFEST_SHA256: ${{ inputs.manifest-sha256 }}
+          RELEASE_VERSION: ${{ inputs.release-version }}
+          RELEASE_REVISION: ${{ github.sha }}
+        run: mise run --no-global --force release:check-bundle
 
   gate:
     name: CI
     if: always()
-    needs: [scope, actions-lint, linux, cross-compile, cross]
+    needs: [checks, cross-compile, packaged]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require a valid plan and every planned job
+      - name: Require every planned job
         shell: bash
         env:
-          PLAN: ${{ needs.scope.outputs.plan }}
-          REASON: ${{ needs.scope.outputs.reason }}
-          SCOPE_RESULT: ${{ needs.scope.result }}
-          ACTIONS_LINT: ${{ needs.actions-lint.result }}
-          LINUX_RESULT: ${{ needs.linux.result }}
-          CROSS_RESULT: ${{ needs.cross.result }}
+          CHECKS: ${{ needs.checks.result }}
+          PLAN: ${{ needs.checks.outputs.plan }}
           CROSS_COMPILE: ${{ needs.cross-compile.result }}
-          PACKAGED: ${{ inputs.release-artifact && 'yes' || 'no' }}
+          PACKAGED: ${{ needs.packaged.result }}
+          RELEASE: ${{ inputs.release-version && 'yes' || 'no' }}
         run: |
           set -euo pipefail
-          [[ "$PLAN" == full || ( ( "$GITHUB_EVENT_NAME" == pull_request || ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ) ) && "$PLAN" == fast && "$PACKAGED" == no ) ]]
-          [[ "$SCOPE_RESULT" == success && "$ACTIONS_LINT" == success && "$LINUX_RESULT" == success ]]
-          if [[ "$PLAN" == full || "$PACKAGED" == yes ]]; then
-            [[ "$CROSS_RESULT" == success ]]
+          [[ "$CHECKS" == success ]]
+          if [[ "$RELEASE" == yes ]]; then
+            [[ "$PLAN" == full && "$CROSS_COMPILE" == skipped && "$PACKAGED" == success ]]
           else
-            [[ "$CROSS_RESULT" == skipped ]]
+            [[ "$CROSS_COMPILE" == success && "$PACKAGED" == skipped ]]
           fi
-          if [[ "$PACKAGED" == yes ]]; then
-            [[ "$CROSS_COMPILE" == skipped ]]
-          else
-            [[ "$CROSS_COMPILE" == success ]]
-          fi
-          echo "Passed $PLAN plan ($REASON)." >> "$GITHUB_STEP_SUMMARY"

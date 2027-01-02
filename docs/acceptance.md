@@ -17,7 +17,20 @@ Since v0.1.1, Windows CI must also load the source-built LuaJIT module in offici
 
 ## Release rehearsal
 
-Run from the repository root on macOS or Linux. Packaging uses Zig and the Python standard library and needs no GitHub write access. Use an empty output directory to exclude stale artifacts.
+[Packaging PRs](../.github/workflows/release-rehearsal.yml) rehearse the five-target build on Linux with read-only permissions. They verify the downloaded manifest, revision, version and checksums. Manual and tagged release runs also exercise the downloaded archives on macOS and Windows.
+
+Run from the repository root on macOS or Linux. The release workflow schedules one Linux build for the whole distribution. Use these tasks to rehearse it locally. The build replaces `zig-out/release-build` and the packaging step reads these binaries without rebuilding them.
+
+```sh
+mise install --locked
+export RELEASE_PLAN="$(mktemp)" RELEASE_DIR="$(mktemp -d)" RELEASE_VERSION=rehearsal
+mise run release:plan
+mise run build:release
+mise run release:package
+mise run release:verify
+```
+
+For a standalone rehearsal, the native commands below use Zig and the Python standard library to package the distribution. Use an empty output directory to exclude stale artifacts.
 
 ```sh
 ./scripts/check-zig-package.sh
@@ -29,24 +42,25 @@ python3 scripts/package-release.py --output "$dist"
 - The [Zig integration check](../scripts/check-zig-package.sh) creates a source archive with `git archive HEAD` and runs `zig fetch` and the [example](../examples/zig/main.zig) in a temporary project. It tests the committed package manifest, not uncommitted library changes.
 - The [packaging script](../scripts/package-release.py) cross-builds five targets from the working tree. It produces four tar.gz archives, one ZIP, and five standalone LuaJIT modules extracted from those archives. `meruni-licenses.txt` combines licenses and notices for the modules. `SHA256SUMS.txt` records asset hashes. `RELEASE.md` contains the release notes. The version comes from [build.zig.zon](../build.zig.zon) and the notes from the matching section of [CHANGELOG.md](../CHANGELOG.md). Pass `--tag vX.Y.Z` to check the intended tag before building.
 - The [artifact check](../scripts/check-release.sh) verifies checksums, extracts the host archive, and runs the CLI and C example. It requires Neovim with LuaJIT. After comparing the bundled and standalone modules byte for byte, it loads each by path in a separate process and compares the [same example](../examples/demo.lua) against the pinned TSV. Unix also requires Node.js 24+. Set `LUA54` to a command name or absolute path to test standalone Lua 5.4. These runs say nothing about other architectures.
-- After merging the release commit, manually trigger [Release](../.github/workflows/release.yml) in GitHub Actions. Manual runs rehearse without publishing. Check [CI](../.github/workflows/ci.yml), extracted package runs on all three systems, and the files and notes in `release-dist`. To publish, separately push a tag matching the package version and still pointing to the built commit. If upload stops, inspect existing drafts and assets first. Never overwrite a published version.
+- After merging the release commit, manually trigger [Release](../.github/workflows/release.yml) in GitHub Actions. Manual runs rehearse without publishing. Check [CI](../.github/workflows/ci.yml), extracted package runs on all three systems, and the files and notes in the `distribution/` directory of `release-dist`. CI downloads the same artifact ID on each host and checks the manifest digest, revision, version and file contents before running the examples. To publish, separately push a tag matching the package version and still pointing to the built commit. If upload stops, inspect existing drafts and assets first. Never overwrite a published version.
 
 ## Local checks
 
 Run from the project root. Scripts read checked-in expectations without regenerating baselines. If standalone Lua 5.4 is missing, its check is skipped. Set `LUA54=/path/to/lua5.4` to require it.
 
 ```sh
-./verify.sh --release=safe --summary all
-hk check --all
-node scripts/measure-layout.mjs
-node scripts/measure-layout.mjs --stability
-zig build bench
-node scripts/bench-node.mjs
+mise install --locked
+mise run verify
+mise run check:files
 ```
 
-- [Zig tests](../test.zig) and binding argument tests total 85 cases, plus four [metadata comparison tests](../scripts/metadata-diff.test.mjs). [Core object tests](../tests/core.zig) cover repeated layout for eleven types, independent release, concurrent reads, retries, budgets, cancellation, and allocation failures.
+[Project tasks](../mise.toml) use the same `check` and `test` entry points locally and in CI. `verify` runs them in that order. Linux also checks the gallery without writing files, installs temporary TypeScript dependencies through npm, imports the committed Zig package, tests the release scripts, and measures layout and stability. The Linux CI `setup` task requires standalone Lua 5.4. On Windows the native suite exercises the CLI, C DLL and Neovim. Run `mise run check:files` separately for the repository hooks.
+
+Run `mise tasks` to see all commands. To run just the unit tests, use `mise run test:unit` or the native `zig build test`. `mise run build` defaults to ReleaseSafe. Set `OPTIMIZE` to `debug`, `fast` or `small` to try another mode. Use `mise run bench`, `mise run bench:node` and `mise run measure` for the benchmarks and layout measurements.
+
+- The suite runs [Zig tests](../test.zig), [binding argument tests](../bindings/bridge.zig) and [metadata comparison tests](../scripts/metadata-diff.test.mjs). [Core object tests](../tests/core.zig) cover repeated layout for eleven types, independent release, concurrent reads, retries, budgets, cancellation, and allocation failures.
 - [CLI tests](../tests/cli.mjs) read 142 pinned JSON files: 69 diagrams at 120 and 1 columns, plus the single request at 1, 26, 27, and 120. They compare protocol v2 frames with native Node results, then use [offline conversion](../scripts/observations.mjs) to check legacy text, roles, styles, links, and warnings. One column below natural width, 26 diagrams reflow and the rest explicitly fail. Tests also check exit status, stdout, stderr, 10 reference snapshots, and 146 syntax records.
-- [Geometry tests](../tests/geometry.mjs) check regular and complex cases at natural width, 40, 72, 80, and 120 columns, and exact viewports. They also cover self-loop direction, duplicate names across frames, shared trunks, collapse, and hidden relationships. This run checked 1322 visible paths for endpoint adjacency, per-cell hits, and continuity. All 21 [complex diagrams](../scripts/eval-complex.mjs) passed invariant checks.
+- [Geometry tests](../tests/geometry.mjs) check regular and complex cases at natural width, 40, 72, 80, and 120 columns, and exact viewports. They also cover self-loop direction, duplicate names across frames, shared trunks, collapse, and hidden relationships. They check visible paths for endpoint adjacency, per-cell hits, and continuity. The [complex diagram suite](../scripts/eval-complex.mjs) checks layout invariants.
 - The [C example](../examples/demo.c) compiles and links against the installed header and shared library. [Neovim / LuaJIT](../tests/native.lua) reads FFI declarations from that header and compares structured Lua and C results with the CLI field by field. All 142 matched. The run also checked 36 C exports. [Standalone Lua 5.4](../examples/demo.lua) and LuaJIT example output passed the [pinned TSV](../fixtures/lua-parity.tsv) and snapshot checks.
 - The [TypeScript example](../examples/demo.cts) ran on both Node major versions. A separate `tsc --strict --noEmit` run checked the [declarations](../examples/meruni-native.d.cts) and example. Runtime type stripping does not replace static checks.
 - The [gallery script](../scripts/build-gallery.py) builds the [Markdown gallery](gallery.md) and [HTML preview](../preview.html) from reviewed snapshots. Acceptance tests never refresh reference data or rewrite `fixtures/`.
@@ -59,7 +73,7 @@ A separate check used one column less than natural width. Two previously rejecte
 
 Seed 42 generated 3000 flowcharts, class diagrams, and state diagrams across four directions. Of these, 2980 succeeded and 20 flowcharts returned `layout_unsupported`, the same 20 as the pinned baseline. Checks found no gaps, reversed directions, or endpoint adjacency errors in 14838 successful relationships. This sample does not establish support for every topology.
 
-Temporary programs forced Lua 5.4.8 allocation failures during handle creation or result conversion and Node exceptions during property assignment. Existing diagrams and layouts still rendered after 217 Lua memory errors and 256 Node exceptions. This did not simulate Node VM memory exhaustion. These cases are outside `verify.sh`.
+Temporary programs forced Lua 5.4.8 allocation failures during handle creation or result conversion and Node exceptions during property assignment. Existing diagrams and layouts still rendered after 217 Lua memory errors and 256 Node exceptions. This did not simulate Node VM memory exhaustion. These cases are outside `mise run verify`.
 
 ## Connections and markers
 
@@ -73,7 +87,7 @@ printf '%s\n' 'flowchart LR; A --> B; A <--> C' | zig-out/bin/meruni
 
 [Topology tests](../tests/topology.zig) trace the final frame, continuing straight through `╪`. They deliberately delete a cell to verify gap detection. Across 36 complete bipartite graphs from 4×4 to 12×12 in four directions, each of 2544 endpoint pairs must appear exactly once. Tests also cover 128 directed acyclic graphs, narrow track reuse, frame gates, and independent chains with mixed directions.
 
-This independent review predates the refactor. It reran the same inputs after changes against baseline `9305305`. These are experimental results, not `verify.sh` counts.
+This independent review predates the refactor. It reran the same inputs after changes against baseline `9305305`. These experimental results are separate from the current verification suite.
 
 | Input set | Inputs | Successful after changes | Issues before → after |
 | --- | ---: | ---: | --- |
@@ -152,7 +166,7 @@ Small diagrams did not consistently render faster in single calls. With parse re
 
 ## Reference package and Unicode
 
-Run full acceptance before the optional reference comparison. These commands keep downloads and audit output in a temporary directory without replacing pinned snapshots.
+Run full acceptance before the optional reference comparison. Use `mise run compare:ref` or the commands below. Set `REF_PKG` to an existing package directory to skip the download. The comparison keeps downloads and audit output in a temporary directory without replacing pinned snapshots.
 
 ```sh
 ref_dir=$(mktemp -d)

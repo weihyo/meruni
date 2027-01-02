@@ -2,7 +2,7 @@
 # Run against the unpacked binaries, not the build tree used to produce them.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
-cd "${1:-$repo/zig-out/release}"
+cd "${1:-${RELEASE_DIR:-$repo/zig-out/release}}"
 if command -v sha256sum >/dev/null; then
   sha256sum -c SHA256SUMS.txt
 else

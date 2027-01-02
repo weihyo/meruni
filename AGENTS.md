@@ -4,15 +4,15 @@ Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes
 
 ## Project guide
 
-- Requirements: `minimum_zig_version` in [build.zig.zon](build.zig.zon) sets the minimum Zig version. [mise.toml](mise.toml) pins the same version locally. Full cross-interface acceptance also requires Node.js 24+, Python 3.10+, and Neovim with LuaJIT. Standalone Lua 5.4 is optional. Set `LUA54` to specify its path. File checks require `hk` (see [hk.pkl](hk.pkl)), `uv`, and `python3`.
+- Requirements: `minimum_zig_version` in [build.zig.zon](build.zig.zon) sets the minimum Zig version. On supported CI platforms, `mise install --locked` installs the matching Zig toolchain, Node.js and Neovim with LuaJIT from [mise.toml](mise.toml) and [mise.lock](mise.lock). Full acceptance also requires Python 3.10+. Standalone Lua 5.4 is optional. Set `LUA54` to specify its path. File checks require the tools listed in [hk.pkl](hk.pkl).
 - Code and tests: the library entry point is `src/meruni.zig`. See `src/core.zig` and [Core design](docs/core-design.md) for object lifetimes. The CLI starts in `src/main.zig`. C, Lua, and Node bindings live in `bindings/` and `include/meruni.h`. Zig tests live in `test.zig` and `tests/*.zig`. CLI and host acceptance tests live in `tests/cli.mjs` and `tests/native.lua`. See `examples/` for callers, `scripts/` for reference comparisons, audits, and gallery generation, and `fixtures/` for snapshots and test inputs.
 - Local checks:
   - Check formatting without writing: `zig build fmt-check`. Format in place: `zig build fmt`.
   - Core unit tests: `zig build test`.
-  - Full cross-interface acceptance: `./verify.sh --release=safe` or `./scripts/verify-release.sh`.
-  - Repository file and format checks: `hk check --all`. Run `hk install` to enable pre-commit hooks.
+  - Full host verification: `mise run verify` runs read-only quality checks (`check`) followed by the platform suites (`test`). Linux also needs npm access for typechecking.
+  - Repository file and format checks: `mise run check:files` (`hk check --all`). Run `hk install` to enable pre-commit hooks.
   - Benchmarks: `zig build bench`.
-  - Shortcuts: see the [Makefile](Makefile). Run `make help` for build, acceptance, and reference comparison targets.
+  - Run `mise tasks` for the [project tasks](mise.toml). Keep platform commands in mise tasks or focused scripts. Keep fixes out of `check`.
 - Documentation: [Usage](README.md), [acceptance tests](docs/acceptance.md), [syntax coverage and differences](docs/syntax-parity.md), and [gallery](docs/gallery.md).
 
 ## Working rules
@@ -28,10 +28,10 @@ Meruni is a Zig layout core for Mermaid diagrams on character grids. It includes
 For any change intended for commit, read [contribute](.agents/skills/contribute/SKILL.md) before starting. Keep the [pinned copy](.agents/contribute.lock.json) unchanged between upgrades. Put project rules here.
 
 - Write PRs in English.
-- For documentation alone, run `hk check --all`. Otherwise run the [local checks](#project-guide) for formatting, core tests, full cross-interface acceptance (`make verify` is equivalent) and repository files (`make check`).
-- For layout or gallery inputs, run `make measure` and, with approval to regenerate the gallery, `python3 scripts/build-gallery.py` followed by `git diff --exit-code docs/gallery.md preview.html`. Report any pending approval. Run `make typecheck` for changes to `examples/meruni-native.d.cts` or `examples/demo.cts` and `./scripts/check-zig-package.sh` for Zig package exports.
+- For documentation alone, run `hk check --all`. Otherwise run `mise run verify` and `mise run check:files` as described in [local checks](#project-guide).
+- For layout or gallery inputs, run `mise run measure` and, with approval to regenerate the gallery, `python3 scripts/build-gallery.py` followed by `git diff --exit-code docs/gallery.md preview.html`. Report any pending approval. Run `mise run typecheck` for changes to `examples/meruni-native.d.cts` or `examples/demo.cts` and `./scripts/check-zig-package.sh` for Zig package exports.
 - Compare the Zig API, C ABI, Node-API and Lua bindings, CLI flags, output, exit codes and JSON protocol, Mermaid syntax, layouts, diagnostics, resource limits and release archives against the latest release for [the changelog](CHANGELOG.md). Include ABI and protocol migrations. At release, move entries from `## Unreleased` to `## [X.Y.Z]` for `scripts/package-release.py`.
-- Before merge, require the `CI` gate and every planned [CI](.github/workflows/ci.yml) job to pass on the latest PR head. All PRs require classification, Actions lint, Linux verification (including layout invariants, gallery sync, TypeScript typecheck and Lua 5.4) and all cross-compilation targets (including `aarch64-macos`). Only non-platform PRs classified as `fast` and lockfile-free pushes to `main` omit Stage 2 native macOS and Windows verification. Code PRs, lockfile updates on `main`, manual runs and weekly schedules run Stage 2 after Linux succeeds. Tagged releases verify full 3-OS CI coverage via `release-verify.yml@v2` before packaging and testing the release archives on all three platforms.
+- Before merge, require the `CI` gate and every planned [CI](.github/workflows/ci.yml) job to pass on the latest PR head. All PRs require classification, Actions lint, Linux verification (including layout invariants, gallery sync, TypeScript typecheck and Lua 5.4) and all cross-compilation targets (including `aarch64-macos`). Only non-platform PRs classified as `fast` and pushes to `main` without changes to mise inputs or CI `full-paths` omit Stage 2 native macOS and Windows verification. Code PRs, updates to those inputs on `main`, manual runs and weekly schedules run Stage 2 after Linux succeeds. Tagged releases verify full 3-OS CI coverage via `release-verify.yml@v2` before packaging and testing the release archives on all three platforms.
 
 ## Project constraints
 

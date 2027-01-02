@@ -2,20 +2,15 @@
 
 import argparse
 import hashlib
+import json
+import os
 import re
 import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-TARGETS = (
-    "x86_64-linux-gnu",
-    "aarch64-linux-gnu",
-    "aarch64-macos",
-    "x86_64-macos",
-    "x86_64-windows-gnu",
-)
+from build_release import BUILD, ROOT, TARGETS, build
+
 NOTICES = (
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -98,22 +93,9 @@ def copy_resources(stage, tag):
         copy_doc(stage, name, tag)
 
 
-def package(target, tag, work, dist):
+def package(target, tag, work, dist, prefixes):
     stage = work / f"meruni-{tag}-{target}"
-    print(f"Building {stage.name}", flush=True)
-    subprocess.run(
-        [
-            "zig",
-            "build",
-            f"-Dtarget={target}",
-            "-Dbindings=true",
-            "--release=safe",
-            "--prefix",
-            stage,
-        ],
-        cwd=ROOT,
-        check=True,
-    )
+    shutil.copytree(prefixes / target, stage, symlinks=True)
     copy_resources(stage, tag)
     windows = "-windows-" in target
     archive = Path(
@@ -152,15 +134,26 @@ def package(target, tag, work, dist):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--plan", action="store_true", help="validate the version and write RELEASE_PLAN")
+    mode.add_argument("--from-build", action="store_true", help="package existing build:release outputs")
     parser.add_argument("--tag", help="require an exact match with the package version")
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "zig-out/release",
+        default=os.environ.get("RELEASE_DIR", ROOT / "zig-out/release"),
         help="new or empty directory",
     )
     args = parser.parse_args()
-    tag, notes = release_info(args.tag)
+    version = os.environ.get("RELEASE_VERSION")
+    if version == "rehearsal":
+        version = None
+    tag, notes = release_info(args.tag if args.tag is not None else version)
+    if args.plan:
+        # One Linux runner cross-compiles all five targets and creates one checksum list.
+        plan = [{"runner": "ubuntu-latest", "target": "distribution"}]
+        Path(os.environ["RELEASE_PLAN"]).write_text(json.dumps(plan), encoding="utf-8")
+        return
     output = args.output.absolute()
     if output.exists():
         if not output.is_dir():
@@ -172,9 +165,12 @@ def main():
         work = Path(tmp)
         dist = work / "dist"
         dist.mkdir()
+        prefixes = BUILD if args.from_build else work / "build"
+        if not args.from_build:
+            build(prefixes)
         assets = []
         for target in TARGETS:
-            assets.extend(package(target, tag, work, dist))
+            assets.extend(package(target, tag, work, dist, prefixes))
         notices = dist / "meruni-licenses.txt"
         notices.write_bytes(b"\n".join((ROOT / name).read_bytes() for name in NOTICES))
         assets.append(notices)
