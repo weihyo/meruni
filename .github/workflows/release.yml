@@ -23,7 +23,7 @@ jobs:
   package:
     needs: verify-ci
     if: ${{ !cancelled() && (needs.verify-ci.result == 'success' || github.event_name == 'workflow_dispatch') }}
-    uses: weihyo/workflows/.github/workflows/mise-release.yml@42ee23ea3e40347f641574c345c0bb3fb3b40fd6
+    uses: weihyo/workflows/.github/workflows/mise-release.yml@b9fa90187b2475fc20c133fa761b3b0d69fe3115
     with:
       version: &version ${{ github.ref_type == 'tag' && github.ref_name || 'rehearsal' }}
       artifact-name: release-dist
